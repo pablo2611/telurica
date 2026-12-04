@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES } from "@/features/terrain/assessment";
+import { terrainConclusion, slopeZoneGeoJSON, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES } from "@/features/terrain/assessment";
 import { decodeTerrarium, terrainGradient, tilePixel } from "@/features/terrain/elevation.client";
 import type { SeismicEvent } from "@/features/seismic/types";
 
@@ -37,5 +37,20 @@ describe("terrain observations are not construction approvals", () => {
     expect(pending[0]?.title).toContain("geotécnico");
     expect(pending).toHaveLength(4);
     expect(terrainRecommendations({ elevation: 100, slopeDegrees: 25, slopePercent: 46, sampleSpanMeters: 300, sampledAt: "2026-11-24T12:00:00Z" })[1]?.title).toContain("estabilidad");
+  });
+});
+
+
+describe("terrain evidence conclusions", () => {
+  it("does not turn missing or low slope into construction permission", () => {
+    expect(terrainConclusion(null).title).toContain("insuficiente");
+    expect(terrainConclusion({ elevation: 100, slopeDegrees: 2, slopePercent: 3.5, sampleSpanMeters: 300, sampledAt: "2026-12-03T12:00:00Z" }).detail).toContain("no puede concluirse");
+  });
+  it("prioritizes a measured steep slope without claiming instability", () => {
+    expect(terrainConclusion({ elevation: 100, slopeDegrees: 25, slopePercent: 46, sampleSpanMeters: 300, sampledAt: "2026-12-03T12:00:00Z" }).title).toContain("desfavorable");
+    const data = slopeZoneGeoJSON([{ longitude: -82.43, latitude: 8.77, slope: 25, elevation: 100 }]);
+    expect(data.features[0]?.properties.slope).toBe(25);
+    const ring = data.features[0]?.geometry.coordinates[0];
+    expect(ring?.[0]).toEqual(ring?.[4]);
   });
 });
