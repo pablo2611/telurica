@@ -38,7 +38,7 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     for (const line of wrapped) { space(size * 1.55); page.drawText(line, { x: margin, y, size, font, color }); y -= size * 1.55; }
     y -= gap;
   };
-  const section = (title: string) => { space(110); y -= 8; page.drawLine({ start: { x: margin, y: y + 5 }, end: { x: width - margin, y: y + 5 }, thickness: 0.8, color: rule }); y -= 20; paragraph(title, 16, true, accent); };
+  const section = (title: string) => { space(160); y -= 8; page.drawLine({ start: { x: margin, y: y + 5 }, end: { x: width - margin, y: y + 5 }, thickness: 0.8, color: rule }); y -= 20; paragraph(title, 16, true, accent); };
   paragraph("TELÚRICA", 13, true, accent);
   paragraph("Informe del entorno seleccionado", 24, true);
   paragraph(`${report.province ?? "Panamá"} | ${report.point.latitude.toFixed(6)}, ${report.point.longitude.toFixed(6)} | WGS84`, 12, true);
@@ -72,7 +72,10 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     for (const block of report.analysis.answer.split(/\n+/).filter(Boolean)) paragraph(block);
   } else paragraph("No hay una respuesta de IA válida para este punto en el momento de exportar. El informe conserva las observaciones disponibles y no las presenta como un análisis de IA.");
   section("3. Estudios y verificaciones pendientes");
-  for (const item of report.recommendations) { paragraph(item.title, 12, true); paragraph(item.body); }
+  for (const item of report.recommendations) {
+    space(lines(item.title, 12, content, bold).length * 12 * 1.55 + lines(item.body, 11.5, content).length * 11.5 * 1.55 + 14);
+    paragraph(item.title, 12, true); paragraph(item.body);
+  }
   section("Contexto complementario: cobertura y relieve");
   paragraph(`Cobertura / entorno: ${report.land.label}. ${report.land.evidence}`);
   paragraph(report.reading ? `Elevación aproximada: ${Math.round(report.reading.elevation)} m. Pendiente regional: ${report.reading.slopeDegrees.toFixed(1)} grados, ventana de ${report.reading.sampleSpanMeters} m. Medida: ${fmtDateTime(report.reading.sampledAt)}.` : "Topografía sin dato disponible; no equivale a terreno llano.");
