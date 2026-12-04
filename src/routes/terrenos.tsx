@@ -19,6 +19,8 @@ import { fmtDateTime, fmtMag, placeOf } from "@/features/seismic/format";
 import { terrainConclusion, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { useHydrated } from "@/hooks/use-hydrated";
 
+const createTerrainPdf = createClientOnlyFn(async (report: Parameters<typeof import("@/features/terrain/pdf.client").terrainPdf>[0], image: MapCapture) => (await import("@/features/terrain/pdf.client")).terrainPdf(report, image));
+
 export const Route = createFileRoute("/terrenos")({
   validateSearch: (search: Record<string, unknown>): { lat?: number; lon?: number } => {
     const lat = search["lat"] == null ? NaN : Number(search["lat"]), lon = search["lon"] == null ? NaN : Number(search["lon"]);
@@ -143,7 +145,7 @@ function Terrenos() {
       const image = await captureRef.current();
       if (selectionVersion.current !== version) throw new Error("La ubicación cambió durante la captura. Vuelve a descargar el informe.");
       setExportStage("Creando el PDF con imagen, observaciones y fuentes…");
-      const bytes = await (await import("@/features/terrain/pdf.client")).terrainPdf(snapshot, image);
+      const bytes = await createTerrainPdf(snapshot, image);
       const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
       if (viewer && !viewer.closed) viewer.location.href = url;
       else { const link = document.createElement("a"); link.href = url; link.download = `telurica-terreno-${snapshot.point.latitude.toFixed(5)}-${snapshot.point.longitude.toFixed(5)}.pdf`; link.click(); }
