@@ -1022,3 +1022,7 @@
 }
 @media (max-width:600px) { .monitor-timeline-dates > span:nth-child(2), .monitor-timeline-dates > span:nth-child(3), .monitor-timeline-dates > span:nth-child(5) { display: none; } .monitor-timeline-title { display: block; } .monitor-timeline-title > span { display: block; } }
 @media (min-width:1200px) and (max-width:1439px) { .monitor-workspace { block-size: calc(100dvh - 4rem - 5.5rem - env(safe-area-inset-bottom)); min-block-size: 0; } }
+.monitor-latest { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding: 4px 20px; font-size: 15px; }
+.monitor-latest > span { flex: none; white-space: nowrap; }
+.monitor-latest > button { flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; text-align: start; }
+.monitor-workspace button { scroll-margin-block: 80px 112px; }

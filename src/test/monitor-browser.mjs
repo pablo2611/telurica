@@ -40,10 +40,17 @@ try {for(const [width,height] of [[390,844],[1024,768],[1366,768],[1920,900]]){
   await page.locator('.monitor-tools').screenshot({path:`test-results/monitor/${width}-filters.png`});
   await page.locator('.monitor-timeline button[aria-label^="M "]').first().waitFor({timeout:45000});
   await page.locator('.monitor-workspace').screenshot({path:`test-results/monitor/${width}-expanded.png`});
-  await page.locator('.monitor-timeline button[aria-label^="M "]').first().click();
+  const latestButton=page.getByRole('button',{name:'Ver último sismo',exact:true});
+  await latestButton.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await latestButton.click();
   await page.getByRole('complementary',{name:'Detalle del evento',exact:true}).waitFor();
   await separated(page);
   await page.locator('.monitor-workspace').screenshot({path:`test-results/monitor/${width}-detail.png`});
+  await page.getByRole('button',{name:'Cerrar detalle',exact:true}).click();
+  const point=page.locator('.monitor-timeline button[aria-label^="M "]').last();
+  await point.focus();await point.press('Enter');
+  await page.getByRole('complementary',{name:'Detalle del evento',exact:true}).waitFor();
+  await separated(page);
   await page.getByRole('button',{name:'Cerrar detalle',exact:true}).click();
   await tools.click();
   const closed=await separated(page);assert.equal(await page.locator('.monitor-tools-body').count(),0);

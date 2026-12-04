@@ -52,12 +52,12 @@ function Timeline({ events, start, end, selectedId, onSelect }: { events: Seismi
     <div className="monitor-timeline-plot">
       <div className="relative h-full">
         {[0, 1, 2, 3].map((i) => <div key={i} className="absolute inset-x-0 border-t border-hairline" style={{ top: `${(i / 3) * 100}%` }} />)}
-        {events.map((e) => {
+        {[...events].reverse().map((e) => {
           const x = ((Date.parse(e.primary.occurredAtUtc) - start) / span) * 100;
           const m = e.primary.magnitude ?? 0;
           const y = 100 - Math.min(1, Math.max(0, (m - 1) / 6)) * 100;
           return (
-            <button key={e.id} type="button" onClick={() => onSelect(e.id)} aria-label={`M ${m.toFixed(1)} ${placeOf(e)} ${fmtDate(e.primary.occurredAtUtc)}`}
+            <button key={e.id} type="button" onClick={() => onSelect(e.id)} aria-label={`M ${m.toFixed(1)} ${placeOf(e)} ${fmtDate(e.primary.occurredAtUtc)} ${fmtTime(e.primary.occurredAtUtc)}`}
               className={cn("absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:scale-150", magBg(e.primary.magnitude), selectedId === e.id && "scale-[2] ring-2 ring-foreground", e.classification === "maritima" && "opacity-70")}
               style={{ left: `${x}%`, top: `${y}%` }} />
           );
@@ -214,9 +214,9 @@ function Monitor() {
         </button>
         {timelineOpen && (visible.length ? <Timeline events={visible} start={start} end={end} selectedId={selected?.id ?? null} onSelect={selectEvent} /> : <p className="px-4 pb-4 text-sm text-muted-foreground">{isLoading ? "Cargando…" : "Sin eventos con los filtros actuales."}</p>)}
         {timelineOpen && latest && (
-          <div className="flex items-center gap-2 border-t border-hairline px-4 py-2 text-sm">
+          <div className="monitor-latest">
             <span className="meta">Último:</span>
-            <button type="button" onClick={() => selectEvent(latest.id)} className="min-w-0 truncate hover:text-primary">
+            <button type="button" onClick={() => selectEvent(latest.id)} className="min-w-0 truncate hover:text-primary" aria-label="Ver último sismo">
               <MagValue m={latest.primary.magnitude} /> · {placeOf(latest)} · {fmtDate(latest.primary.occurredAtUtc)} {fmtTime(latest.primary.occurredAtUtc)}
             </button>
           </div>
