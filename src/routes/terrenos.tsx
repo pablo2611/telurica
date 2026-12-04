@@ -172,7 +172,7 @@ function Terrenos() {
 
   return <main className="terrain-page">
     <header className="terrain-header">
-      <div><p className="terrain-kicker"><ScanSearch aria-hidden="true" /> Evaluación sísmica previa a construir</p><h1>Antes de construir, <em>conoce el lugar.</em></h1><p>Analiza las fallas regionales y los sismos registrados alrededor del sitio antes de proyectar una casa, edificio o instalación de empresa.</p></div>
+      <div><p className="terrain-kicker"><ScanSearch aria-hidden="true" /> Evaluación sísmica previa a construir</p><h1>Antes de construir, <em>conoce el lugar.</em></h1><p>Explora las fallas y los sismos cercanos a tu proyecto.</p></div>
 
     </header>
 
@@ -180,10 +180,10 @@ function Terrenos() {
       <section className="terrain-controls" aria-label="Elegir ubicación y contexto">
         <div className="terrain-location-row">
           <div className="terrain-location-field"><label htmlFor="terrain-place">Lugar de referencia</label><select id="terrain-place" disabled={!hydrated} value={TERRAIN_PLACES.find(place => place.latitude === point?.latitude && place.longitude === point?.longitude)?.name ?? "custom"} onChange={event => { const place = TERRAIN_PLACES.find(item => item.name === event.target.value); if (place) { choose(place); setBuildings(false); } }}><option value="custom" disabled>Punto elegido en el mapa</option>{TERRAIN_PLACES.map(place => <option value={place.name} key={place.name}>{place.name}</option>)}</select></div>
-          <div className="terrain-location-field"><label htmlFor="terrain-radius">Radio alrededor del punto</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value) as 5 | 25 | 50)}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div>
-          <button type="button" className="terrain-location" disabled={!hydrated || gpsPending} onClick={locate}><LocateFixed aria-hidden="true" />{gpsPending ? "Obteniendo ubicación…" : "Usar mi ubicación"}</button>
+          <div className="terrain-location-field"><label htmlFor="terrain-radius">Radio de consulta</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value) as 5 | 25 | 50)}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div>
+          <button type="button" className="terrain-location" aria-label="Usar mi ubicación" disabled={!hydrated || gpsPending} onClick={locate}><LocateFixed aria-hidden="true" />{gpsPending ? "Obteniendo ubicación…" : "Mi ubicación"}</button>
         </div>
-        <p className="terrain-reference-note">Punto de referencia, no una parcela evaluada. Toca el mapa para cambiarlo o elige una localidad.</p>
+        <p className="terrain-reference-note">Toca el mapa para cambiar el punto de referencia.</p>
         <details className="terrain-control-details"><summary>Coordenadas y opciones del análisis</summary>
           <form onSubmit={submit} className="terrain-coordinate-form">
             <label htmlFor="terrain-latitude">Latitud<input id="terrain-latitude" inputMode="decimal" required value={latitude} onChange={event => setLatitude(event.target.value)} /></label>

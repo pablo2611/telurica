@@ -28,6 +28,7 @@ try {
     assert.equal(await page.getByLabel("Lugar de referencia", { exact: true }).inputValue(), "Ciudad de Panamá");
     await page.locator('.terrain-viewport[data-distance-ring-count="3"]').waitFor();
     assert.equal(await page.locator(".terrain-layer-options[open], .terrain-city-disclosure[open], .terrain-control-details[open]").count(), 0);
+    await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
     await page.locator(".terrain-viewport").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `test-results/terrain/${width}-initial-clean.png` });
     await page.getByRole("button", { name: "Acercar al punto", exact: true }).click();
@@ -42,9 +43,9 @@ try {
     assert.equal(await page.locator(".terrain-viewport").getAttribute("data-distance-ring-tone"), "distance");
     await page.getByRole("heading", { name: "Actividad por distancia", exact: true }).waitFor();
     assert.equal(await page.locator(".terrain-band").count(), 3);
-    await page.getByLabel("Radio alrededor del punto", { exact: true }).selectOption("50");
+    await page.getByLabel("Radio de consulta", { exact: true }).selectOption("50");
     assert.equal(await page.locator(".terrain-band").count(), 4);
-    await page.getByLabel("Radio alrededor del punto", { exact: true }).selectOption("25");
+    await page.getByLabel("Radio de consulta", { exact: true }).selectOption("25");
     await page.getByText("Comparar ciudades y actividad reciente", { exact: true }).click();
     await page.getByRole("button", { name: "Grandes localidades", exact: true }).click();
     await page.locator(".terrain-city-list").getByText("Ciudad de Panamá", { exact: true }).waitFor();

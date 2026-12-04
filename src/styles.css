@@ -918,7 +918,7 @@
 .terrain-construction-detail { margin-top: 20px; border-top: 1px solid var(--border); }
 @media (max-width: 620px) {
  .terrain-location-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
- .terrain-location-row .terrain-location { grid-column: 1 / -1; }
+ .terrain-location-field:first-child { grid-column: 1 / -1; }
  .terrain-control-details .terrain-context { grid-template-columns: 1fr; }
  .terrain-page .terrain-header { margin-bottom: 20px; }
  .terrain-map-section .terrain-viewport { height: 440px; min-height: 440px; }
