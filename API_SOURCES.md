@@ -58,14 +58,14 @@ Para amenaza probabilística se enlaza el visor oficial de GEM [Global Seismic H
 
 ## Análisis orientativo de pendientes · 03/12/2026
 
-La acción voluntaria «Analizar pendientes del entorno» calcula nueve celdas adyacentes de 300 m (900×900 m) usando el DEM Terrarium ya documentado, a zoom fijo 13. Se procesa secuencialmente para reutilizar la caché; cambiar de punto cancela el cálculo y retira la capa. No se muestran resultados parciales como completos. Los cortes de color <15°, 15–30° y ≥30° son bandas visuales de pendiente, no categorías de peligro ni límites legales. Los edificios conservan su color OSM: no se les atribuye seguridad o daño estructural.
+La acción voluntaria «Medir pendientes del entorno» calcula nueve muestras separadas 300 m en un entorno de 900×900 m usando el DEM Terrarium ya documentado, a zoom fijo 13. Se procesa secuencialmente para reutilizar la caché; cambiar de punto cancela el cálculo y retira la capa. No se muestran resultados parciales como completos. Los cortes de color <15°, 15–30° y ≥30° son bandas visuales de pendiente, no categorías de peligro ni límites legales. Los edificios conservan su color OSM: no se les atribuye seguridad o daño estructural.
 
 Fuente metodológica consultada: [USGS, What is a landslide hazard map?](https://www.usgs.gov/faqs/what-a-landslide-hazard-map). La susceptibilidad requiere considerar historial de deslizamientos, resistencia de suelo/roca y pendiente. [IPDE](https://www.ipde.gob.pa/geoservicios/) y GEM siguen como fuentes de consulta externa, sin extrapolar valores de provincia a parcela. La conclusión del panel distingue condiciones topográficas observadas, datos pendientes y prioridades profesionales, sin aprobar construcción.
 
 
 ## Seguimiento sísmico del terreno · diciembre 2026
 
-Terrenos reutiliza el catálogo consolidado con refresco de 60 s en primer plano y las invalidaciones del puente EMSC/USGS existente. No añade otro WebSocket ni llamadas a la IA. Estado y fecha de consulta visibles; una fuente caída o una consulta fallida no se convierten en cero sismos. La capa cubre 49 celdas fijas de 1 km en torno al punto: recuento de epicentros del período (verde 1, amarillo 2–4, rojo ≥5), o distancia aproximada a la traza cortical regional más próxima (rojo <2 km, amarillo 2–5 km, verde ≥5 km). Los umbrales son bandas descriptivas elegidas para la interfaz, no probabilidades, retiros normativos ni clases de peligro. No combinamos esas variables en un índice de riesgo inventado. Una celda incluye epicentros, no intensidad de sacudida en el sitio.
+Terrenos reutiliza el catálogo consolidado con refresco de 60 s en primer plano y las invalidaciones del puente EMSC/USGS existente. No añade otro WebSocket. Una fuente caída o una consulta fallida no se convierten en cero sismos. Se retiraron las cuadrículas de recuentos y distancia: no delimitan parcelas ni franjas de seguridad. Los sismos se agrupan al alejarse mediante clustering nativo de MapLibre; tocar un grupo amplía su vista. Las fallas son trazas discontinuas ámbar, con la más cercana resaltada. La distancia no se traduce en colores de aptitud.
 
 El material del suelo se selecciona voluntariamente como **declarado por el usuario y no verificado**. No se infiere geología ni composición estructural desde OSM o imágenes. La explicación se apoya en [USGS, The 2023 National Seismic Hazard Model — What's Shaking?](https://www.usgs.gov/programs/earthquake-hazards/science/2023-national-seismic-hazard-model-whats-shaking): la sacudida depende de magnitud, distancia a la ruptura y condiciones locales del suelo/roca, entre otros factores. Para probabilidades a largo plazo se mantiene el enlace a GEM; no hay modelo local de recurrencia ni curvas de amenaza integradas. La app no determina daño esperado de un edificio ni aptitud constructiva.
 
@@ -74,11 +74,11 @@ Fuentes incluye animación explicativa secuencial del recorrido, pausable, deten
 
 ## Lectura visual de Terrenos · diciembre de 2026
 
-Terrenos pasa a una vista cenital fija, con norte arriba y sin extrusión ni desplazamiento vertical del relieve. Los contornos de edificios son opcionales. La elevación sigue midiéndose mediante Terrain Tiles para los indicadores y las nueve celdas; no depende de la cámara. Las imágenes Esri conservan el máximo nativo de zoom 16 y se amplían al acercarse.
+Terrenos pasa a una vista cenital fija, con norte arriba y sin extrusión ni desplazamiento vertical del relieve. Los contornos de edificios son opcionales. La elevación sigue midiéndose mediante Terrain Tiles para los indicadores y las nueve muestras; no depende de la cámara. Las imágenes Esri conservan el máximo nativo de zoom 16 y se amplían al acercarse.
 
 El contexto del punto se obtiene de las capas `landuse` y `landcover` del proveedor OpenFreeMap, según el [esquema OpenMapTiles](https://openmaptiles.org/docs/schema/). Las etiquetas residenciales/comerciales/industriales indican entorno urbano; farmland/farm/orchard/vineyard indican entorno agrícola; bosque o pasto se muestran como cobertura vegetal. Sin etiqueta se mantiene «sin clasificar», nunca se deduce un campo por ausencia de edificios. Es cartografía general, no zonificación oficial, identificación de materiales ni geología del subsuelo. OpenMapTiles y OpenStreetMap se atribuyen en el visor.
 
-La leyenda comparte texto, símbolos y tokens de color dentro y fuera del mapa. Rojo, amarillo y verde describen mayor/intermedia/menor medida en cada capa; los límites siguen siendo orientativos. Verde en fallas significa mayor distancia a las trazas regionales, y en pendiente significa pendiente suave; **no significa terreno seguro**. La capa de recuentos no clasifica peligro. El resumen visual muestra entorno, inclinación, distancia y un histograma del catálogo. Las cifras desconocidas se mantienen sin dato y la aptitud constructiva permanece sin determinar. Los detalles, fuentes y exportación se conservan desplegables. No se añaden consultas a IA ni otro canal de tiempo real.
+La leyenda aparece una sola vez fuera del mapa. Las pendientes se muestran como muestras con valor numérico, sin colorear superficies: azul para suave, ámbar para marcada y naranja para muy marcada. La vecindad entre dos muestras no define una frontera de estabilidad. El resumen muestra entorno, inclinación, distancia y un histograma del catálogo. Las cifras desconocidas permanecen sin dato y la aptitud constructiva sin determinar.
 
 ## Recuperación de NVIDIA · 03/12/2026
 
@@ -95,5 +95,13 @@ Se usa solo como respaldo visual si OSM no identifica el entorno. No calcula geo
 
 
 ### Organización de controles de Terrenos
+
+### Interpretación del punto e informe del área seleccionada
+
+Savia recibe coordenadas y radio validados como territorio panameño. El servidor calcula los registros cercanos y la falla regional más próxima; topografía y cobertura aportadas por el navegador se etiquetan como tales y el suelo declarado como no verificado. La interpretación considera las pendientes vecinas, la escala, los datos ausentes y próximos estudios. La caché v13 distingue el punto y la revisión del catálogo.
+
+El seguimiento de IA empieza al pulsar Analizar o solicitar el PDF. Con actualización activa, solo vuelve a consultar si cambian observaciones relevantes mientras la página está visible. Un refresco idéntico no dispara otra llamada. Se conserva cancelación, espera máxima de 45 s en cliente y dos intentos de proveedor de 12 s. Un fallo no se sustituye por una interpretación ficticia.
+
+La rueda del ratón controla el zoom sin Ctrl; la cámara permanece cenital y norte arriba. El informe se crea en el navegador con pdf-lib 1.17.1, cargado bajo demanda. Captura el canvas real durante un render y añade el marcador y atribuciones. Conserva encuadre, coordenadas, fechas, radio, catálogo, muestras, interpretación disponible, limitaciones y fuentes. Se verifica la selección antes y después de capturar. No se envían imágenes a un servicio PDF ni se captura toda la página. El PDF es estático y fechado; la web continúa actualizándose.
 
 Las acciones de cámara y selección se sitúan antes del mapa. La leyenda principal se muestra una sola vez debajo del visor; los detalles de una celda y los mensajes de carga/proveedor también quedan fuera de la imagen. Dentro solo permanecen controles nativos de zoom, pantalla completa, escala y atribuciones. La barra externa admite teclado mediante focusgroup nativo o un respaldo de foco itinerante sin dependencias. Los cambios son visuales y no añaden llamadas a servicios ni a la IA.

@@ -185,14 +185,16 @@ El visor de Terrenos incluye controles manuales de giro 0–360°, inclinación 
 
 ### Análisis de terreno y conversación · diciembre 2026
 
-La ficha muestra una conclusión directa según los datos disponibles: pendiente marcada observada o información insuficiente, con prioridad de estudios y sin permiso de construcción. La acción «Analizar pendientes del entorno» añade nueve celdas de 300 m con valores reales de elevación, leyenda y tabla accesible. Se ejecuta solo bajo petición en el navegador y cancela al cambiar de punto. El color representa pendiente, no peligro ni estado estructural del edificio. Ver metodología y fuentes USGS en API_SOURCES.md.
+La ficha muestra una conclusión directa según los datos disponibles: pendiente marcada observada o información insuficiente, con prioridad de estudios y sin permiso de construcción. La acción «Medir pendientes del entorno» añade nueve muestras separadas 300 m con valores reales de elevación, leyenda y tabla accesible. Se ejecuta solo bajo petición en el navegador y cancela al cambiar de punto. El color representa pendiente, no peligro ni estado estructural del edificio. Ver metodología y fuentes USGS en API_SOURCES.md.
 
 Savia presenta una mesa de análisis con guía de alcance, fuentes, conversación y formulario persistente. Conserva limpieza, cancelación, tiempos y errores con reintento manual. Las preguntas sobre geotecnia, inundación, licuefacción y construcción en Panamá son admitidas con referencias metodológicas; la IA no recibe autoridad para aprobar terrenos ni convierte un dato declarado por el usuario en medición verificada. Los cálculos, campos numéricos y tablas siguen separados de su explicación.
 
 
 El flujo de Fuentes incluye paquetes animados que recorren sus conexiones en secuencia. Se puede pausar y se detiene fuera de pantalla o con la pestaña oculta; reduced-motion mantiene la vista estática. Es ilustrativo, con los estados reales separados.
 
-Terrenos añade seguimiento del catálogo cada 60 s en primer plano y tras señales EMSC/USGS, material del suelo declarado y capa sísmica de 7×7 km con dos métricas separadas (recuento observado o proximidad regional a trazas corticales). Las celdas muestran sus valores al tocarlas y la cámara permite encuadrar toda la cuadrícula. No se deducen probabilidad del próximo sismo, suelo real del predio ni vulnerabilidad estructural a partir de esos colores. Véase API_SOURCES.md.
+Terrenos comparte el catálogo en vivo y su refresco de 60 s en primer plano. Los sismos se agrupan, las fallas se dibujan como trazas y las pendientes como muestras numéricas, sin cuadrículas ni franjas verdes de seguridad. Savia interpreta el punto y las pendientes vecinas con registros calculados por el servidor y procedencia explícita de los datos del navegador. Tras una primera consulta voluntaria puede actualizarse ante cambios relevantes, sin llamadas repetidas por refrescos idénticos.
+
+«Descargar informe PDF» captura automáticamente el mapa elegido y crea un documento paginado con coordenadas, fechas, radio, observaciones, registros, interpretación disponible y fuentes. «Abrir PDF para imprimir» abre ese mismo documento. El PDF no se actualiza tras descargarse. La generación ocurre en el navegador y se carga bajo demanda. La rueda del ratón controla el zoom sin Ctrl. No se determina aptitud constructiva ni probabilidad del próximo sismo. Véase API_SOURCES.md.
 
 
 ### Lectura y tipografía

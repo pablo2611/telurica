@@ -22,6 +22,8 @@ jobs:
       - run: npm run build
       - run: npm test
       - name: Lint
+        if: ${{ !cancelled() }}
         run: npm run lint
       - name: Typecheck
+        if: ${{ !cancelled() }}
         run: npm run typecheck
