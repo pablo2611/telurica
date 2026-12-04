@@ -10,9 +10,9 @@ import { nearestRegionalFault, slopeZoneGeoJSON, type SlopeZone, type TerrainPoi
 import type { SeismicEvent } from "@/features/seismic/types";
 import { cssColor } from "@/lib/css-color";
 import { TerrainSlopeReading } from "./TerrainSlopeReading";
-import { consultationCircle, consultationBounds } from "@/features/terrain/construction";
+import { consultationBounds } from "@/features/terrain/construction";
 import { haversineKm } from "@/features/seismic/dedupe";
-import { distanceBands, distanceRingGeoJSON, type CatalogRange } from "@/features/terrain/distance-bands";
+import { distanceRadii, distanceRingGeoJSON } from "@/features/terrain/distance-bands";
 
 interface Props {
   point: TerrainPoint | null;
@@ -27,14 +27,12 @@ interface Props {
   buildings: boolean;
   captureRef: MutableRefObject<(() => Promise<MapCapture>) | null>;
   radiusKm?: number;
-  catalogRange?: CatalogRange | undefined;
 }
 
-export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric = "activity", seismicEvents, slopeZones, events, onPick, satellite, onLandContext, buildings, captureRef, radiusKm = 25, catalogRange }: Props) {
+export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric = "activity", seismicEvents, slopeZones, events, onPick, satellite, onLandContext, buildings, captureRef, radiusKm = 25 }: Props) {
   const contextCallback = useRef(onLandContext); contextCallback.current = onLandContext;
   const selectedPoint = useRef(point); selectedPoint.current = point;
-  const [pickMode, setPickMode] = useState(false);
-  const selecting = useRef(false); selecting.current = pickMode;
+  const pickedOnMap = useRef<TerrainPoint | null>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -100,8 +98,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
         marker.current = new ml.Marker({ element: pin, anchor: "bottom" });
         instance.on("click", event => {
           if (!instance) return;
-          if (!selecting.current) {
-            const feature = instance.queryRenderedFeatures(event.point, { layers: ["terrain-clusters", "terrain-events", "slope-areas", "consultation-outline"] .filter(id => !!instance?.getLayer(id)) }).sort((a, b) => Number(a.layer.id === "consultation-outline") - Number(b.layer.id === "consultation-outline"))[0];
+          {
+            const feature = instance.queryRenderedFeatures(event.point, { layers: ["terrain-clusters", "terrain-events", "slope-areas"] .filter(id => !!instance?.getLayer(id)) })[0];
             const props = feature?.properties;
             if (props?.["cluster_id"] != null && feature?.geometry.type === "Point") {
               const center = feature.geometry.coordinates as [number, number];
@@ -109,11 +107,11 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
             }
             if (props?.["slope"] != null) { setSelectedInfo(""); setSelectedSlope({ slope: Number(props["slope"]), elevation: Number(props["elevation"]), longitude: Number(props["longitude"]), latitude: Number(props["latitude"]) }); instance.setFilter("slope-active-border", ["==", ["get", "cell"], Number(props["cell"])]); return; }
             if (props?.["eventId"]) { setSelectedInfo(`Sismo M ${props["magnitude"] ?? "sin dato"} · ${props["place"]} · ${props["time"]} · ${props["distance"] == null ? "distancia sin dato" : `${Number(props["distance"]).toFixed(1)} km del punto`} · profundidad ${props["depth"] == null ? "no informada" : `${props["depth"]} km`}. Epicentro registrado, no intensidad de sacudida en tu terreno.`); return; }
-            if (props?.["outerKm"] != null) { setSelectedInfo(`Franja de ${props["innerKm"]} a ${props["outerKm"]} km: ${props["count"] == null ? "catálogo pendiente" : `${props["count"]} sismos registrados`}. Mayor magnitud: ${props["maxMagnitude"] == null ? "sin dato" : `M ${props["maxMagnitude"]}`}. El color no califica la seguridad para construir.`); return; }
-            if (selectedPoint.current) return;
           }
-          setPickMode(false); setSelectedInfo(""); setSelectedSlope(null);
-          pick.current({ longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: Math.max(13, instance.getZoom()) });
+          setSelectedInfo(""); setSelectedSlope(null);
+          const next = { longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: instance.getZoom() };
+          pickedOnMap.current = next;
+          pick.current(next);
         });
         instance.on("error", event => {
           if (disposed) return;
@@ -125,17 +123,15 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
           instance.addSource("city", { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap" });
           for (const sourceLayer of ["landuse", "landcover"]) instance.addLayer({ id: `terrain-${sourceLayer}`, type: "fill", source: "city", "source-layer": sourceLayer, minzoom: 12, paint: { "fill-opacity": 0.001, "fill-color": cssColor("--foreground") } });
           instance.addSource("terrain-faults", { type: "geojson", data: faultsGeoJSON() });
-          instance.addSource("consultation-region", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          instance.addLayer({ id: "consultation-fill", type: "fill", source: "consultation-region", paint: { "fill-color": cssColor("--primary"), "fill-opacity": .045 } });
           instance.addSource("consultation-rings", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           instance.addSource("consultation-labels", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          instance.addLayer({ id: "consultation-outline", type: "line", source: "consultation-rings", paint: { "line-color": ["step", ["coalesce", ["get", "maxMagnitude"], -1], cssColor("--mag-0"), 0, cssColor("--mag-1"), 3, cssColor("--mag-2"), 4, cssColor("--mag-3"), 5, cssColor("--mag-4"), 6, cssColor("--mag-5")], "line-width": 3, "line-opacity": .95 } });
+          instance.addLayer({ id: "consultation-outline", type: "line", source: "consultation-rings", paint: { "line-color": cssColor("--primary"), "line-width": 1.5, "line-dasharray": [3, 3], "line-opacity": .85 } });
           instance.addLayer({ id: "consultation-labels", type: "symbol", source: "consultation-labels", layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 17, "text-padding": 8 }, paint: { "text-color": cssColor("--foreground"), "text-halo-color": cssColor("--background"), "text-halo-width": 4 } });
           instance.addLayer({ id: "terrain-faults", type: "line", source: "terrain-faults", paint: { "line-color": cssColor("--warn"), "line-width": 2, "line-dasharray": [3, 2], "line-opacity": 0.8 } });
           instance.addLayer({ id: "terrain-nearest-fault", type: "line", source: "terrain-faults", filter: ["==", ["get", "id"], ""], paint: { "line-color": cssColor("--warn"), "line-width": 4, "line-dasharray": [3, 2] } });
           instance.addSource("terrain-events", { type: "geojson", cluster: true, clusterMaxZoom: 15, clusterRadius: 48, data: { type: "FeatureCollection", features: [] } });
-          instance.addLayer({ id: "terrain-clusters", type: "circle", source: "terrain-events", filter: ["has", "point_count"], paint: { "circle-color": cssColor("--primary"), "circle-radius": ["step", ["get", "point_count"], 18, 20, 24, 100, 30], "circle-stroke-color": cssColor("--foreground"), "circle-stroke-width": 1.5 } });
-          instance.addLayer({ id: "terrain-cluster-count", type: "symbol", source: "terrain-events", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Regular"], "text-size": 17 }, paint: { "text-color": cssColor("--background") } });
+          instance.addLayer({ id: "terrain-clusters", type: "circle", source: "terrain-events", filter: ["has", "point_count"], paint: { "circle-color": cssColor("--background"), "circle-radius": ["step", ["get", "point_count"], 14, 20, 18, 100, 22], "circle-stroke-color": cssColor("--primary"), "circle-stroke-width": 1.5 } });
+          instance.addLayer({ id: "terrain-cluster-count", type: "symbol", source: "terrain-events", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Regular"], "text-size": 15 }, paint: { "text-color": cssColor("--foreground") } });
           instance.addLayer({ id: "terrain-events", type: "circle", source: "terrain-events", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["step", ["coalesce", ["get", "magnitude"], -1], cssColor("--mag-0"), 0, cssColor("--mag-1"), 3, cssColor("--mag-2"), 4, cssColor("--mag-3"), 5, cssColor("--mag-4"), 6, cssColor("--mag-5")], "circle-radius": ["interpolate", ["linear"], ["coalesce", ["get", "magnitude"], 0], 0, 4, 6, 12], "circle-stroke-color": cssColor("--foreground"), "circle-stroke-width": 1.5 } });
           instance.addSource("slope-areas", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           instance.addLayer({ id: "slope-areas", type: "fill", source: "slope-areas", paint: { "fill-color": ["step", ["get", "slope"], cssColor("--terrain-low"), 15, cssColor("--warn"), 30, cssColor("--terrain-high")], "fill-opacity": ["step", ["get", "slope"], .26, 15, .4, 30, .5] } });
@@ -155,6 +151,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     const instance = map.current;
     if (!ready || !instance || !point) return;
     marker.current?.setLngLat([point.longitude, point.latitude]).addTo(instance);
+    const clicked = pickedOnMap.current; pickedOnMap.current = null;
+    if (clicked && clicked.latitude === point.latitude && clicked.longitude === point.longitude) return;
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
     if (seismicOverlay) instance.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14, duration });
     else instance.flyTo({ center: [point.longitude, point.latitude], zoom: Math.min(point.zoom ?? 13.5, 15), pitch: 0, bearing: 0, duration });
@@ -188,7 +186,6 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     const showEvents = seismicOverlay && seismicMetric === "activity";
     for (const id of ["terrain-events", "terrain-clusters", "terrain-cluster-count"]) instance.setLayoutProperty(id, "visibility", showEvents ? "visible" : "none");
     const showFaults = seismicOverlay;
-    instance.getSource<GeoJSONSource>("consultation-region")?.setData(point && seismicOverlay ? consultationCircle(point, radiusKm) : { type: "FeatureCollection", features: [] });
     for (const id of ["terrain-faults", "terrain-nearest-fault"]) instance.setLayoutProperty(id, "visibility", showFaults ? "visible" : "none");
     const trace = point ? nearestRegionalFault(point) : null;
     instance.setFilter("terrain-nearest-fault", ["==", ["get", "id"], trace?.id ?? ""]);
@@ -196,10 +193,10 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
 
   useEffect(() => {
     const instance = map.current; if (!ready || !instance) return;
-    const rings = point && seismicOverlay ? distanceRingGeoJSON(point, distanceBands(point, radiusKm, seismicEvents, catalogRange)) : { type: "FeatureCollection" as const, features: [] };
+    const rings = point && seismicOverlay ? distanceRingGeoJSON(point, radiusKm) : { type: "FeatureCollection" as const, features: [] };
     instance.getSource<GeoJSONSource>("consultation-rings")?.setData(rings);
     instance.getSource<GeoJSONSource>("consultation-labels")?.setData({ type: "FeatureCollection", features: rings.features.map((feature, index) => ({ type: "Feature", properties: feature.properties, geometry: { type: "Point", coordinates: feature.geometry.coordinates[0]![[63, 9, 27, 45][index]!]! } })) });
-  }, [ready, point, radiusKm, seismicOverlay, seismicEvents, catalogRange]);
+  }, [ready, point, radiusKm, seismicOverlay]);
 
   useEffect(() => {
     const bar = toolbar.current;
@@ -268,8 +265,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
   }, [ready, events, point]);
 
   return <div className="terrain-map-shell">
-    {ready && <div className="terrain-map-actions"><p>{pickMode ? "Toca el mapa para elegir otro punto" : "Vista desde arriba · norte arriba"}</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-pressed={pickMode} onClick={() => setPickMode(value => !value)}>Cambiar punto</button><button type="button" aria-disabled={!point} onClick={() => { if (!point) return; if (seismicOverlay) map.current?.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14 }); else orient({ center: [point.longitude, point.latitude], zoom: 14, pitch: 0, bearing: 0 }); }}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div></div>}
-    <div className="terrain-viewport" data-slope-format="terrain-areas" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-areas" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
+    {ready && <div className="terrain-map-actions"><p>Vista desde arriba · norte arriba</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-disabled={!point} onClick={() => { if (!point) return; if (seismicOverlay) map.current?.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14 }); else orient({ center: [point.longitude, point.latitude], zoom: 14, pitch: 0, bearing: 0 }); }}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div></div>}
+    <div className="terrain-viewport" data-distance-ring-tone="distance" data-distance-ring-count={point && seismicOverlay ? distanceRadii(radiusKm).length : 0} data-slope-format="terrain-areas" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-areas" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
     <div ref={host} className="terrain-canvas" role="region" aria-label="Mapa desde arriba para explorar terrenos de Panamá" />
     {!ready && !failure && <p className="terrain-map-loading" role="status">Cargando el visor de Panamá…</p>}
     {failure && <p className="terrain-map-loading">{failure}</p>}

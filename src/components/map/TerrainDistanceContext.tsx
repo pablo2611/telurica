@@ -1,8 +1,8 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Building2, Radio, Target } from "lucide-react";
+import { Building2, Radio } from "lucide-react";
 import { cityActivity, distanceBands, type CatalogRange } from "@/features/terrain/distance-bands";
-import { fmtDateTime, fmtMag, magClass } from "@/features/seismic/format";
+import { fmtDateTime, fmtMag } from "@/features/seismic/format";
 import type { TerrainPoint } from "@/features/terrain/assessment";
 import type { SeismicEvent } from "@/features/seismic/types";
 
@@ -11,15 +11,15 @@ export function TerrainDistanceBands({ point, events, range, radius }: Props) {
   const bands = useMemo(() => point ? distanceBands(point, radius, events, range) : [], [point, radius, events, range]);
   if (!point) return null;
   return <section className="terrain-distance-bands" aria-labelledby="distance-title">
-    <div className="terrain-distance-heading"><Target aria-hidden="true" /><div><h3 id="distance-title">Qué ocurre alrededor de tu punto</h3><p>Cada línea de la diana representa una distancia. Su color indica la mayor magnitud registrada dentro de esa franja.</p></div></div>
-    <div className="terrain-band-grid">{bands.map((band, i) => <article className="terrain-band" key={band.outerKm} style={{ "--band-color": `var(--mag-${magClass(band.maxMagnitude)})` } as CSSProperties}>
-      <span className="terrain-band-number" aria-hidden="true">{i + 1}</span><h4>{band.innerKm === 0 ? `Hasta ${band.outerKm} km` : `De ${band.innerKm} a ${band.outerKm} km`}</h4>
-      <p className="terrain-band-count">{band.count ?? "—"}<span>{band.count == null ? "catálogo pendiente" : band.count === 1 ? "sismo registrado" : "sismos registrados"}</span></p>
-      <p>Mayor magnitud: <strong>{band.maxMagnitude == null ? "sin dato" : `M ${fmtMag(band.maxMagnitude)}`}</strong></p>
-    </article>)}</div>
-    <p className="terrain-distance-note">Los recuentos son por franja y no se repiten. Una línea verde puede representar un sismo M 3–3.9: no significa terreno seguro. Ni la distancia ni este catálogo determinan si puedes construir.</p>
-    {range && <p className="terrain-distance-note">Período: {fmtDateTime(range.start)} — {fmtDateTime(range.end)} · hora de Panamá.</p>}
+    <div className="terrain-distance-heading"><h2 id="distance-title">Actividad por distancia</h2><span>{range ? `${fmtDateTime(range.start).slice(0, 10)} — ${fmtDateTime(range.end).slice(0, 10)}` : "Catálogo pendiente"}</span></div>
+    <dl className="terrain-band-grid">{bands.map(band => <div className="terrain-band" key={band.outerKm}>
+      <dt>{band.innerKm === 0 ? `Hasta ${band.outerKm} km` : `Más de ${band.innerKm}, hasta ${band.outerKm} km`}</dt>
+      <dd className="terrain-band-count">{band.count ?? "—"}<span>{band.count == null ? "pendiente" : band.count === 1 ? "sismo" : "sismos"}</span></dd>
+      <dd>Mayor magnitud: <strong>{band.maxMagnitude == null ? "sin dato" : `M ${fmtMag(band.maxMagnitude)}`}</strong></dd>
+    </div>)}</dl>
+    <p className="terrain-distance-note">Los anillos solo miden distancia. Cada evento se cuenta una vez; no son zonas seguras o peligrosas.</p>
   </section>;
+
 }
 export function TerrainCities({ point, events, range }: Omit<Props, "radius">) {
   const [mode, setMode] = useState<"activity" | "major">("activity");

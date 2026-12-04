@@ -13,7 +13,7 @@ describe("distance-ring observations", () => {
     const bands = distanceBands(point, 25, [event("centre", 0), event("five", 5), event("ten", 10, 5), event("twentyfive", 25, null), event("far", 26), event("old", 1, 7, "2026-10-04T00:00:00Z"), event("future", 1, 7, "2026-12-05T00:00:00Z")], range);
     expect(bands.map(b => b.count)).toEqual([2, 1, 1]);
     expect(bands.map(b => b.maxMagnitude)).toEqual([4, 5, null]);
-    expect(distanceRingGeoJSON(point, bands).features.map(f => f.properties.outerKm)).toEqual([5,10,25]);
+    expect(distanceRingGeoJSON(point, 25).features.map(f => f.properties.radiusKm)).toEqual([5,10,25]);
   });
   it("distinguishes unavailable, zero events and unknown magnitudes", () => {
     expect(distanceBands(point, 5, undefined, range).every(b => b.count === null)).toBe(true);

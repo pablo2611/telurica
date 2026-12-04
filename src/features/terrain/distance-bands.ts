@@ -24,8 +24,8 @@ export function distanceBands(point: TerrainPoint, radius: number, events: Seism
     return { innerKm, outerKm, ...observations(members), count: available ? members.length : null };
   });
 }
-export function distanceRingGeoJSON(point: TerrainPoint, bands: ReturnType<typeof distanceBands>) {
-  return { type: "FeatureCollection" as const, features: bands.map(band => ({ ...consultationCircle(point, band.outerKm).features[0]!, properties: { ...band, label: `${band.outerKm} km` } })) };
+export function distanceRingGeoJSON(point: TerrainPoint, radius: number) {
+  return { type: "FeatureCollection" as const, features: distanceRadii(radius).map(radiusKm => ({ ...consultationCircle(point, radiusKm).features[0]!, properties: { radiusKm, label: `${radiusKm} km` } })) };
 }
 /** All centres use the same 25 km window. Overlapping buffers must not be summed. */
 export function cityActivity(point: TerrainPoint | null, events: SeismicEvent[] | undefined, range: CatalogRange | undefined, days: 7 | 30) {
