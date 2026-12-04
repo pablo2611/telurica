@@ -18,7 +18,7 @@ try {
       const input = route.request().postDataJSON();
       if (!input.terrain) return route.continue();
       const t = input.terrain;
-      await route.fulfill({ json: { answer: "Las pendientes vecinas requieren revisión conjunta. La traza regional no define una frontera de seguridad.\n\nFaltan sondeos y un estudio de estabilidad para evaluar la construcción.", mode: "ai", generatedAt: new Date().toISOString(), total: 0, maxMagnitude: null, provinces: [], days: [], events: [], sources: [], mapTruncated: false, range: { start: new Date().toISOString(), end: new Date().toISOString() }, terrainContext: { latitude: t.latitude, longitude: t.longitude, radiusKm: t.radiusKm, count: 0, maxMagnitude: null, faultName: null, faultDistanceKm: null } } });
+      await route.fulfill({ json: { answer: "Las pendientes vecinas requieren revisión conjunta. La traza regional no define una frontera de seguridad.\n\nFaltan sondeos y un estudio de estabilidad para evaluar la construcción.", mode: "ai", generatedAt: new Date().toISOString(), total: 0, maxMagnitude: null, provinces: [], days: [], events: [], sources: [], mapTruncated: false, range: { start: new Date().toISOString(), end: new Date().toISOString() }, terrainContext: { latitude: t.latitude, longitude: t.longitude, radiusKm: t.radiusKm, projectType: t.projectType, count: 0, maxMagnitude: null, faultName: null, faultDistanceKm: null } } });
     });
     page.on("pageerror", error => errors.push(error.message));
     page.on("request", request => { const tile = request.url().match(/World_Imagery\/MapServer\/tile\/(\d+)\//); if (tile) satelliteLevels.push(Number(tile[1])); if (request.method() === "POST" && request.url().endsWith("/api/chat")) aiCalls++; });
@@ -26,6 +26,12 @@ try {
     await page.getByRole("heading", { name: "Antes de construir, conoce el lugar." }).waitFor();
     await page.getByRole("button", { name: "Boquete Montaña", exact: true }).click();
     await page.getByRole("heading", { name: "Chiriquí", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Evaluación sísmica del sitio", exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "Sismos y fallas", exact: true }).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".terrain-complementary[open]").count(), 0);
+    await page.getByLabel("¿Qué quieres construir?", { exact: true }).selectOption("building");
+    await page.locator(".terrain-construction-verdict").getByText("Definir altura", { exact: false }).waitFor();
+    await page.getByText("Información complementaria: cobertura y relieve", { exact: true }).click();
     await page.locator(".terrain-readout").nth(1).locator("strong").filter({ hasText: /^(Casi plano|Subida suave|Empinado|Muy empinado)$/ }).waitFor({ timeout: 25000 });
     await page.getByText("Vista desde arriba · norte arriba", { exact: true }).waitFor();
     const viewport = page.locator(".terrain-viewport");
@@ -33,9 +39,11 @@ try {
     assert.equal(await viewport.getAttribute("data-camera-pitch"), "0");
     assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
     await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
+    await page.locator(".terrain-construction").screenshot({ path: `test-results/terrain/${width}-construction.png` });
     await page.getByRole("button", { name: "Cercanía a fallas", exact: true }).click();
     await page.locator(".terrain-map-section > .terrain-legend li").filter({ hasText: "Línea discontinua" }).waitFor();
-    await page.getByRole("button", { name: "Zonas del terreno", exact: true }).click();
+    await page.getByText("Topografía complementaria · medir pendientes", { exact: true }).click();
+    await page.getByRole("button", { name: "Medir pendientes del entorno", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
     await page.locator('.terrain-viewport[data-map-layer="slope-areas"][data-map-settled="true"]').waitFor({ timeout: 45000 });

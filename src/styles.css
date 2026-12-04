@@ -842,3 +842,37 @@
 .terrain-area-legend li small { font-size: .9375rem; color: var(--muted-foreground); line-height: 1.6; }
 @media(max-width:800px) { .terrain-area-legend ul { grid-template-columns: 1fr; } }
 @media(forced-colors:active) { .terrain-area-legend li, .terrain-area-swatch { border-color: CanvasText; } }
+/* Construction context starts with fault proximity and the actual earthquake catalog. */
+.terrain-construction { margin-top: 32px; border: 1px solid var(--border); border-radius: 16px; padding: clamp(20px,3vw,32px); background: var(--surface); }
+.terrain-construction h2 { font-family: var(--font-display); font-size: clamp(1.875rem,calc(1.2rem + 2vw),2.75rem); margin-top: 10px; }
+.terrain-construction h3 { color: var(--foreground); font-size: 1.25rem; font-weight: 600; }
+.terrain-construction p { color: var(--foreground); line-height: 1.75; margin-top: 12px; }
+.terrain-construction-date { font-size: var(--type-caption); }
+.terrain-construction-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 24px; }
+.terrain-construction-stats article { min-width: 0; padding: 24px; border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 12px; background: var(--background); }
+.terrain-construction-stats article:first-child { border-top-color: var(--warn); }
+.terrain-construction-stats svg { color: var(--primary); width: 24px; height: 24px; margin-bottom: 16px; }
+.terrain-construction-stats article > strong { display: block; font-size: clamp(1.875rem,calc(1rem + 2vw),2.75rem); line-height: 1.2; margin-top: 16px; color: var(--foreground); }
+.terrain-construction-stats small { display: block; color: var(--muted-foreground); font-size: var(--type-caption); line-height: 1.6; margin-top: 14px; }
+.terrain-construction-verdict { display: flex; gap: 20px; border: 1px solid var(--border); border-left: 4px solid var(--warn); padding: 24px; border-radius: 12px; }
+.terrain-construction-verdict > svg { flex: 0 0 24px; color: var(--warn); }
+.terrain-construction-verdict > div { min-width: 0; }
+.terrain-construction-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 28px; }
+.terrain-construction-columns > article { min-width: 0; }
+.terrain-fault-ranking { list-style: decimal; padding-left: 22px; margin-top: 12px; }
+.terrain-fault-ranking li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.terrain-fault-ranking li > span, .terrain-fault-ranking small, .terrain-fault-ranking a { display: block; }
+.terrain-fault-ranking strong { color: var(--foreground); }
+.terrain-fault-ranking small { font-size: var(--type-caption); color: var(--muted-foreground); line-height: 1.6; margin-block: 6px; }
+.terrain-construction a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; display: inline-block; padding-block: 6px; }
+.terrain-construction-latest { font-size: 1.5rem; font-weight: 600; }
+.terrain-construction-events { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
+.terrain-construction-events summary, .terrain-complementary > summary { cursor: pointer; min-height: 44px; padding-block: 12px; font-weight: 600; }
+.terrain-complementary { margin-top: 32px; }
+.terrain-seismic-legend ul { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.terrain-seismic-legend li { display: flex; align-items: center; gap: 8px; }
+.terrain-seismic-legend li > i { width: 14px; height: 14px; border: 1px solid var(--foreground); border-radius: 50%; flex: 0 0 auto; }
+.terrain-seismic-legend li > .terrain-fault-key { width: 28px; height: 0; border: 0; border-top: 3px dashed var(--warn); border-radius: 0; }
+.terrain-seismic-legend li > .terrain-radius-key { width: 24px; height: 24px; border: 2px dashed var(--primary); background: transparent; }
+@media(max-width:900px) { .terrain-construction-stats, .terrain-construction-columns { grid-template-columns: 1fr; } }
+@media(max-width:620px) { .terrain-construction-verdict { flex-direction: column; gap: 12px; padding: 18px; } }

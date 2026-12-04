@@ -202,3 +202,7 @@ Terrenos comparte el catálogo en vivo y su refresco de 60 s en primer plano. Lo
 ### Lectura y tipografía
 
 La interfaz usa cuerpo de 18 px equivalentes en rem, controles de 16–17 px y texto auxiliar de al menos 15 px (navegación móvil de 14 px). Blanco y gris claro sustituyen el texto secundario azulado. La escala comparte tokens CSS/Tailwind; gráficas y ventanas de mapas usan la misma jerarquía. Los tamaños rem respetan preferencias de fuente y el menú cambia de formato antes de comprimir las etiquetas. Educación comparte el fondo oscuro y las explicaciones de sus diagramas también existen como texto HTML. No implica una certificación WCAG; se comprueban reflujo, contraste y navegación en las rutas principales.
+
+### Evaluación sísmica previa a construir
+
+Terrenos abre con fallas y eventos dentro del radio elegido. La ficha prioriza tres trazas corticales próximas, actividad de 24 h / 7 días, evento más reciente, más fuerte y más cercano, con magnitud, profundidad y distancia. El uso previsto (casa, edificio o empresa) orienta estudios de suelo, cimentación y estructura; no constituye aprobación constructiva. Savia recalcula los antecedentes en el servidor y el PDF conserva ese contexto. El relieve se mantiene en información complementaria, cerrado por defecto. No se asigna riesgo a partir del color de una pendiente ni se estima una probabilidad desde el catálogo reciente.

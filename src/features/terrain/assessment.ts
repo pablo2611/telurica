@@ -22,10 +22,11 @@ export function pointProblem(point: TerrainPoint): string | null {
 }
 
 /** Regional traces only. Do not expose a parcel-scale setback or construction threshold. */
-export function nearestRegionalFault(point: TerrainPoint) {
-  let best: { id: string; name: string; distanceKm: number } | null = null;
+export function regionalFaultDistances(point: TerrainPoint) {
+  const ranked: { id: string; name: string; distanceKm: number }[] = [];
   const kx = 111.32 * Math.cos(point.latitude * Math.PI / 180), ky = 110.57;
   for (const fault of FAULTS.filter(f => f.k === "cortical")) {
+    let closest = Infinity;
     for (let i = 1; i < fault.p.length; i++) {
       const a = fault.p[i - 1]!, b = fault.p[i]!;
       const ax = (a[0] - point.longitude) * kx, ay = (a[1] - point.latitude) * ky;
@@ -33,11 +34,13 @@ export function nearestRegionalFault(point: TerrainPoint) {
       const length = dx * dx + dy * dy;
       const t = length ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length)) : 0;
       const distanceKm = Math.hypot(ax + t * dx, ay + t * dy);
-      if (!best || distanceKm < best.distanceKm) best = { id: fault.id, name: fault.n, distanceKm };
+      closest = Math.min(closest, distanceKm);
     }
+    if (Number.isFinite(closest)) ranked.push({ id: fault.id, name: fault.n, distanceKm: closest });
   }
-  return best;
+  return ranked.sort((a, b) => a.distanceKm - b.distanceKm);
 }
+export function nearestRegionalFault(point: TerrainPoint) { return regionalFaultDistances(point)[0] ?? null; }
 
 export function nearbySeismicity(point: TerrainPoint, events: SeismicEvent[], radiusKm: number) {
   const nearby = events.map(event => ({ event, distanceKm: haversineKm(point.latitude, point.longitude, event.primary.latitude, event.primary.longitude) }))

@@ -8,15 +8,17 @@ import type { PeriodId } from "@/features/seismic/periods";
 import { fmtDateTime } from "@/features/seismic/format";
 import { nearbySeismicity, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import type { LandContext } from "@/features/terrain/visual-context";
+import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
 
 interface Props {
   point: TerrainPoint; period: PeriodId; radius: 5 | 25 | 50; reading: TerrainReading | null; zones: SlopeZone[]; land: LandContext;
   catalog: SeismicPayload | undefined; available: boolean;
   onResult: (reply: AssistantReply | null) => void;
   analysisRef: MutableRefObject<(() => Promise<AssistantReply | null>) | null>;
+  project: ConstructionUse;
 }
-export function TerrainSavia({ point, period, radius, reading, zones, land, catalog, available, onResult, analysisRef }: Props) {
-  const [question, setQuestion] = useState("Analiza este terreno y su entorno: qué observaciones requieren revisión conjunta y qué estudios faltan antes de decidir una construcción.");
+export function TerrainSavia({ point, period, radius, reading, zones, land, catalog, available, onResult, analysisRef, project }: Props) {
+  const [question, setQuestion] = useState("Evalúa los antecedentes sísmicos de este sitio antes de construir: fallas cercanas, eventos registrados, magnitudes, profundidades y distancias. Qué implican para el proyecto y qué estudios faltan.");
   const [ground, setGround] = useState<TerrainEvidence["ground"]>("unknown");
   const [reply, setReply] = useState<AssistantReply | null>(null);
   const [answeredQuestion, setAnsweredQuestion] = useState("");
@@ -34,11 +36,11 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
   useEffect(() => { if (!pending) return; const timer = window.setInterval(() => setSeconds(value => value + 1), 1000); return () => clearInterval(timer); }, [pending]);
   const eventSignature = useMemo(() => JSON.stringify(available && catalog ? nearbySeismicity(point, catalog.events, radius).nearby.map(row => [row.event.id, row.event.primary.updatedAt, row.event.primary.magnitude, row.event.primary.latitude, row.event.primary.longitude]) : null), [point, radius, catalog, available]);
   const revision = useMemo(() => { let hash = 2166136261; for (const char of eventSignature) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return (hash >>> 0).toString(16).padStart(8, "0"); }, [eventSignature]);
-  const evidence = useMemo<TerrainEvidence>(() => ({ latitude: point.latitude, longitude: point.longitude, radiusKm: radius, ground, catalogRevision: revision,
+  const evidence = useMemo<TerrainEvidence>(() => ({ latitude: point.latitude, longitude: point.longitude, radiusKm: radius, ground, projectType: project, catalogRevision: revision,
     reading: reading ? { elevation: reading.elevation, slopeDegrees: reading.slopeDegrees, sampleSpanMeters: 300, sampledAt: reading.sampledAt } : null,
     surroundings: zones.length === 9 ? { minSlope: Math.min(...zones.map(zone => zone.slope)), maxSlope: Math.max(...zones.map(zone => zone.slope)), samples: 9 } : null,
     landKind: land.kind, landSource: land.kind === "unknown" ? "unknown" : land.sourceLabel ? "satellite2025" : "osm",
-  }), [point, radius, ground, reading, zones, land, revision]);
+  }), [point, radius, ground, project, reading, zones, land, revision]);
   const autoSignature = JSON.stringify([period, evidence, eventSignature]);
   const signature = JSON.stringify([autoSignature, question]);
   const run = useCallback((): Promise<AssistantReply | null> => {
@@ -77,7 +79,7 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
   const currentPhase = PHASES.find(item => item.id === phase)!;
   return <section className="terrain-savia-panel" aria-labelledby="terrain-savia-title">
     <div className="terrain-watch-heading"><div><p className="terrain-kicker"><Bot aria-hidden="true" /> Savia · interpretación del punto</p><h2 id="terrain-savia-title">De los datos a lo que conviene revisar.</h2></div><span>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</span></div>
-    <p>La IA cruza los registros cercanos y la falla regional calculados en el servidor con las mediciones del navegador. Considera también las pendientes vecinas. No decide aptitud constructiva ni predice un próximo sismo.</p>
+    <p>Proyecto: <strong>{CONSTRUCTION_USES[project].label}</strong>. Savia contrasta fallas cercanas, los eventos recientes y sus magnitudes, profundidades y distancias, calculados en el servidor. Explica qué revisar en suelo, cimentación y estructura; la pendiente queda como dato complementario.</p>
     <details className="terrain-ai-options"><summary>Personalizar la pregunta y declarar el suelo</summary><label htmlFor="terrain-ai-ground">¿Qué sabes del suelo? · declaración sin verificar<select id="terrain-ai-ground" value={ground} onChange={event => setGround(event.target.value as TerrainEvidence["ground"])}><option value="unknown">No tengo estudio del suelo</option><option value="rock">Roca aparente</option><option value="soft">Sedimentos blandos</option><option value="fill">Relleno artificial</option></select></label>
     <label htmlFor="terrain-ai-question">Pregunta sobre este punto<textarea id="terrain-ai-question" maxLength={2000} value={question} onChange={event => setQuestion(event.target.value)} /></label></details>
     <div className="terrain-ai-actions"><button type="button" className="terrain-primary" disabled={pending || !available || !question.trim()} onClick={() => void run()}><Bot aria-hidden="true" />{pending ? "Analizando el punto…" : error ? "Reintentar análisis" : "Analizar con Savia"}</button><label><input type="checkbox" checked={follow} onChange={event => setFollow(event.target.checked)} /> Actualizar el análisis cuando cambien los datos</label></div>

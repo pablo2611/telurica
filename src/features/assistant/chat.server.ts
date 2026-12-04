@@ -1,4 +1,5 @@
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
+import { constructionEvidence, CONSTRUCTION_USES } from "@/features/terrain/construction";
 import { setTimeout as delay } from "node:timers/promises";
 import { spatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
@@ -81,7 +82,7 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v13:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v14:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
@@ -108,19 +109,23 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     };
     const terrainQuestion = !!input.terrain || /constru|terreno|ladera|pendiente|licuefac|geot[eé]c|inundaci/i.test(input.question);
     if (terrainQuestion) resultData.sources.push(
+      { name: "USGS · factores de sacudida y riesgo", url: "https://www.usgs.gov/programs/earthquake-hazards/science/2023-national-seismic-hazard-model-whats-shaking", state: "referencia metodológica" },
       { name: "USGS · susceptibilidad a deslizamientos", url: "https://www.usgs.gov/faqs/what-a-landslide-hazard-map", state: "referencia metodológica" },
       { name: "IPDE · geoservicios de Panamá", url: "https://www.ipde.gob.pa/geoservicios/", state: "consulta externa" },
       { name: "GEM · amenaza probabilística", url: "https://maps.openquake.org/map/gshm-v2026_1/", state: "consulta externa" },
     );
     const trace = input.terrain ? nearestRegionalFault(input.terrain) : null;
+    const site = input.terrain ? constructionEvidence(input.terrain, catalog.events, input.terrain.radiusKm, resultData.range) : null;
+    const eventContext = (row: NonNullable<typeof site>["latest"]) => row ? { magnitude: row.event.primary.magnitude, depthKm: row.event.primary.depthKm, epicentralDistanceKm: row.distanceKm, time: row.event.primary.occurredAtUtc } : null;
     const pointContext = input.terrain ? {
       location: { latitude: input.terrain.latitude, longitude: input.terrain.longitude }, radiusKm: input.terrain.radiusKm,
-      serverComputed: { count: summary.total, maxMagnitude: summary.maxMag, regionalFault: trace, source: "Catálogo USGS/EMSC y trazas regionales de Telúrica. Proximidad calculada en el servidor." },
+      constructionProject: { kind: input.terrain.projectType, ...CONSTRUCTION_USES[input.terrain.projectType], verification: "Uso previsto declarado por el usuario; faltan dimensiones, sistema estructural y suelo verificados." },
+      serverComputed: { count: summary.total, maxMagnitude: summary.maxMag, regionalFault: trace, nearbyFaults: site?.faults, last24h: site?.last24h, last7d: site?.last7d, latestEvent: eventContext(site?.latest ?? null), strongestEvent: eventContext(site?.strongest ?? null), closestEvent: eventContext(site?.closest ?? null), source: "Catálogo USGS/EMSC y trazas regionales de Telúrica. Proximidad calculada en el servidor." },
       browserReported: { reading: input.terrain.reading, surroundings: input.terrain.surroundings, landKind: input.terrain.landKind, landSource: input.terrain.landSource, ground: input.terrain.ground,
         provenance: "Mediciones de topografía y cobertura aportadas por el navegador, no recalculadas por el servidor. El material del suelo está declarado por el usuario, no verificado. La cobertura satelital corresponde a 2025." },
       limitations: "Las trazas son regionales; no definen retiros ni franjas seguras. Las muestras de pendiente son mediciones, no parcelas ni zonas de riesgo. El límite entre colores no es un límite físico de seguridad. Sin sondeos, modelo de sacudida, microzonificación ni inventario estructural no hay dictamen de aptitud ni daño esperado.",
     } : null;
-    if (input.terrain) resultData.terrainContext = { latitude: input.terrain.latitude, longitude: input.terrain.longitude, radiusKm: input.terrain.radiusKm, count: summary.total, maxMagnitude: summary.maxMag, faultName: trace?.name ?? null, faultDistanceKm: trace?.distanceKm ?? null, ground: input.terrain.ground };
+    if (input.terrain) resultData.terrainContext = { latitude: input.terrain.latitude, longitude: input.terrain.longitude, radiusKm: input.terrain.radiusKm, count: summary.total, maxMagnitude: summary.maxMag, faultName: trace?.name ?? null, faultDistanceKm: trace?.distanceKm ?? null, ground: input.terrain.ground, projectType: input.terrain.projectType };
     const context = { terrainPoint: pointContext,
       terrainGuidance: terrainQuestion ? { source: "USGS: What is a landslide hazard map?", evidence: "La susceptibilidad depende de deslizamientos previos, resistencia de suelo/roca y pendiente. Pendiente aislada no determina estabilidad. IPDE y GEM son referencias externas, no capas verificadas de la parcela.", missing: "No hay sondeos, nivel freático, PGA local ni estudio de estabilidad verificados para el predio. Información de terreno escrita por el usuario es declarada y no verificada.", instruction: "Responde con: conclusión preliminar, condiciones que requieren revisión, datos faltantes y próximos estudios. No repitas una descripción sísmica general ante una pregunta de terreno. No asignes riesgo numérico ni declares aptitud." } : null,
       generatedAt: catalog.generatedAt, query: queryRange.label, range: resultData.range,
@@ -144,7 +149,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
           headers: { Authorization: `Bearer ${process.env["NVIDIA_API_KEY"]}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-            messages: [{ role: "system", content: (input.terrain ? SYSTEM.replace("máximo 180 palabras", "máximo 320 palabras") + "\nAnaliza específicamente el punto terrainPoint. Redacta cuatro párrafos breves: qué observaciones requieren atención conjunta, por qué los datos del entorno vecino también importan, qué falta para evaluar el terreno y próximos estudios concretos. Explica variación de pendientes y escala de muestreo, sin asignar seguridad por un color, ni inferir riesgo por pertenecer a ciudad/campo. No repitas instrucciones internas ni hables en imperativo al modelo. No declares que el suelo, el edificio o un lugar es seguro. Usa orientación cualitativa; las cifras verificadas se muestran aparte." : SYSTEM) + (attempt ? "\nRepara el formato o contenido: usa solo cifras presentes en authoritativeData, no afirmes alertas activas ni seguridad. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: attempt ? { terrainPoint: pointContext, scope: terrainQuestion ? "Evaluación preliminar de terrenos en Panamá. Explica conclusión, datos faltantes y estudios; pendiente sola no determina estabilidad." : "Panamá y su zona marítima", hasRecords: catalog.events.length > 0, sources: context.sources.map(source => ({ name: source.name, state: source.state })), note: "La interfaz presenta todas las cifras, fechas y registros. Responde con orientación cualitativa, sin cifras ni tablas." } : context }) }],
+            messages: [{ role: "system", content: (input.terrain ? SYSTEM.replace("máximo 180 palabras", "máximo 320 palabras") + "\nAnaliza específicamente el punto terrainPoint. Redacta cuatro párrafos breves centrados en la evaluación sísmica previa a construir: interpretación de las trazas próximas, interpretación conjunta de los eventos y sus magnitudes/profundidades/distancias, condiciones de suelo y estructura que faltan, y estudios para el uso constructionProject. El evento más cercano, el más fuerte y el más reciente pueden ser diferentes. No atribuyas un evento a una falla por proximidad ni conviertas recuentos recientes en amenaza futura. No centres la respuesta en pendientes o dibujos de relieve: son información secundaria salvo pregunta expresa. No repitas instrucciones internas ni hables en imperativo al modelo. No declares que el suelo, el edificio o un lugar es seguro. Usa orientación cualitativa; las cifras verificadas se muestran aparte." : SYSTEM) + (attempt ? "\nRepara el formato o contenido: usa solo cifras presentes en authoritativeData, no afirmes alertas activas ni seguridad. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: attempt ? { terrainPoint: pointContext, scope: terrainQuestion ? "Evaluación preliminar de terrenos en Panamá. Explica conclusión, datos faltantes y estudios; pendiente sola no determina estabilidad." : "Panamá y su zona marítima", hasRecords: catalog.events.length > 0, sources: context.sources.map(source => ({ name: source.name, state: source.state })), note: "La interfaz presenta todas las cifras, fechas y registros. Responde con orientación cualitativa, sin cifras ni tablas." } : context }) }],
             max_tokens: 1500, temperature: 0.2, stream: false,
             chat_template_kwargs: { enable_thinking: false },
             response_format: compatibleFormat ? { type: "json_object" } : { type: "json_schema", json_schema: { name: "savia_answer", strict: true, schema: {

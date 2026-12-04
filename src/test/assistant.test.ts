@@ -226,7 +226,7 @@ describe("Savia grounded response", () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-23T12:00:00Z"));
     const makeEvent = (id: string, latitude: number, longitude: number) => ({ id, classification: "panama", province: "Panamá", nearestProvince: null, reports: [], receivedAt: "2026-11-22T12:00:00Z", primary: { sourceId: "usgs", externalId: id, magnitude: 3.7, magnitudeType: "Mw", latitude, longitude, depthKm: 10, occurredAtUtc: "2026-11-22T12:00:00Z", updatedAt: "2026-11-22T12:00:00Z", placeReported: "Panamá", reviewStatus: null, author: null, sourceUrl: "https://earthquake.usgs.gov/" } }) as import("@/features/seismic/types").SeismicEvent;
     vi.mocked(getSeismicData).mockResolvedValue({ events: [makeEvent("near", 9.03, -79.6), makeEvent("far", 8.43, -82.43)], excludedOutside: 0, sources: [source], generatedAt: "2026-11-23T12:00:00Z", range: { start: "2026-11-16T12:00:00Z", end: "2026-11-23T12:00:00Z" } });
-    const terrain = { latitude: 9.03, longitude: -79.6, radiusKm: 25, reading: { elevation: 80, slopeDegrees: 3, sampleSpanMeters: 300, sampledAt: "2026-11-23T12:00:00Z" }, surroundings: { minSlope: 3, maxSlope: 25, samples: 9 }, landKind: "rural", landSource: "satellite2025" };
+    const terrain = { latitude: 9.03, longitude: -79.6, radiusKm: 25, projectType: "building", reading: { elevation: 80, slopeDegrees: 3, sampleSpanMeters: 300, sampledAt: "2026-11-23T12:00:00Z" }, surroundings: { minSlope: 3, maxSlope: 25, samples: 9 }, landKind: "rural", landSource: "satellite2025" };
     const response = await handleAssistant(request({ question: "Analiza este terreno y sus pendientes vecinas", period: "7d", terrain }));
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -235,6 +235,9 @@ describe("Savia grounded response", () => {
     const call = fetch.mock.calls.find(([url]) => url.includes("nvidia"))!;
     const point = JSON.parse(JSON.parse(call[1].body as string).messages[1].content).authoritativeData.terrainPoint;
     expect(point.serverComputed.count).toBe(1);
+    expect(point.constructionProject.kind).toBe("building");
+    expect(point.serverComputed.strongestEvent.depthKm).toBe(10);
+    expect(point.serverComputed.nearbyFaults).toHaveLength(3);
     expect(point.browserReported.surroundings.maxSlope).toBe(25);
     expect(point.browserReported.provenance).toContain("no recalculadas");
     expect(assistantInput.safeParse({ question: "terreno", period: "7d", terrain: { ...terrain, latitude: 60, apiKey: "override" } }).success).toBe(false);

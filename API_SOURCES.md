@@ -1,5 +1,15 @@
 # Fuentes de datos
 
+## Evaluación sísmica previa a construir
+
+La vista principal de Terrenos combina eventos del catálogo, trazas regionales y el radio de búsqueda de 5/25/50 km. El círculo delimita la consulta, no una franja de seguridad. Los colores y tamaños de epicentros representan magnitud; los números agrupan eventos. La cámara encuadra el radio al cambiar el punto o la distancia. Pendientes y cobertura quedan como información complementaria.
+
+La ficha distingue el evento más reciente, el más fuerte y el más cercano, con distancia epicentral y profundidad publicada (null sigue como sin dato). Cuenta 24 h y siete días respecto al fin del catálogo, excluyendo registros futuros o fuera del período/radio. Ordena tres trazas corticales cartografiadas por distancia; no incluye todos los focos sísmicos ni identifica la falla causante por proximidad.
+
+El uso casa/edificio/empresa es declarado, sin dimensiones, materiales ni vulnerabilidad verificados. Savia recibe ese uso y las observaciones recalculadas en servidor: trazas, eventos destacados, profundidades, distancias y recuentos. Prioriza suelo, cimentación y estructura; la topografía es secundaria. La caché cambia a v14. Cambiar uso cancela la explicación anterior para no mezclar proyectos. El PDF identifica el uso y antepone antecedentes sísmicos al relieve.
+
+Referencias: [USGS, factores de sacudida y distinción amenaza/riesgo](https://www.usgs.gov/programs/earthquake-hazards/science/2023-national-seismic-hazard-model-whats-shaking) y [USGS, Earthquake Hazards 101](https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-hazards-101-basics). Magnitud, distancia y condiciones de suelo/roca influyen en la sacudida. Cercanía y catálogo reciente no constituyen un modelo de riesgo constructivo. No se inventan probabilidades, PGA local, retiros normativos ni daños esperados.
+
 | Fuente | Endpoint verificado | Método | Estado |
 |---|---|---|---|
 | USGS | `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson` | FDSN Event, recuadro lat 3.5–11.5, lon −85.5 a −75.5 | Integrada |
