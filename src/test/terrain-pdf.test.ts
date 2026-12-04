@@ -6,7 +6,7 @@ import { terrainReportSnapshot, type MapCapture } from "@/features/terrain/repor
 import { UNKNOWN_LAND } from "@/features/terrain/visual-context";
 const point = { latitude: 9.03, longitude: -79.6 };
 const capture: MapCapture = {
-  jpeg: `data:image/jpeg;base64,${readFileSync(new URL("./assets/map-export-test.jpg", import.meta.url)).toString("base64")}`,
+  jpeg: `data:image/jpeg;base64,${readFileSync("src/test/assets/map-export-test.jpg").toString("base64")}`,
   width: 32, height: 24, capturedAt: "2026-12-04T04:00:00Z", selectedPoint: point, center: [-79.6, 9.03], zoom: 14, bounds: [[-79.61, 9.02], [-79.59, 9.04]],
 };
 describe("selected-area PDF", () => {
