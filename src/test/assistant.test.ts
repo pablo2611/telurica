@@ -182,6 +182,16 @@ describe("Savia grounded response", () => {
     expect(body.mode).toBe("ai");
   });
 
+  it("answers terrain questions with explicit methodological sources", async () => {
+    configure(JSON.stringify({ answer: "La aptitud constructiva sigue sin determinarse. Solicita geotecnia y revisión de estabilidad y drenaje.", inScope: true }));
+    const response = await handleAssistant(request({ question: "¿Qué estudios necesita mi terreno en Panamá antes de construir?", period: "7d" }));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.mode).toBe("ai");
+    expect(body.sources.some((source: { name: string }) => source.name.includes("USGS · susceptibilidad"))).toBe(true);
+    expect(body.answer).toContain("geotecnia");
+  });
+
   it("rejects unstructured or off-topic provider output", async () => {
     const malformed = configure(JSON.stringify({ answer: "Sin datos", inScope: true, tool: "execute" }));
     expect((await handleAssistant(malformed.r)).status).toBe(502);

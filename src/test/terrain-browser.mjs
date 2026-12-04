@@ -44,6 +44,10 @@ try {
       await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
       await page.locator(".terrain-viewport").screenshot({ path: `test-results/terrain/${width}-rural-close.png` });
     }
+    await page.getByRole("button", { name: "Analizar pendientes del entorno", exact: true }).click();
+    await page.getByRole("table", { name: "Pendientes calculadas · celdas de 300 m · no es una clasificación de aptitud", exact: true }).waitFor({ timeout: 45000 });
+    assert.equal(await page.getByRole("region", { name: "Pendientes por zona", exact: true }).locator("tbody tr").count(), 9);
+    assert.ok(await page.locator(".terrain-decision").innerText());
     await page.getByLabel("Latitud", { exact: true }).fill("9.93");
     await page.getByLabel("Longitud", { exact: true }).fill("-84.09");
     await page.getByRole("button", { name: "Ubicar coordenadas", exact: true }).click();
