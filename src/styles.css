@@ -983,3 +983,5 @@
 .terrain-compact-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 20px max(20px, calc((100vw - 1424px) / 2)) 100px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
 .terrain-compact-footer > div { display: flex; flex-wrap: wrap; gap: 16px; }
 .terrain-compact-footer a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+/* Tailwind's base-layer [hidden] rule is important; print must override it in that layer. */
+@layer base { @media print { .terrain-view-panel[data-view=studies][hidden] { display: block !important; } } }
