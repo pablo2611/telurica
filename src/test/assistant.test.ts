@@ -273,6 +273,8 @@ describe("Savia grounded response", () => {
     expect((await handleAssistant(inventedCount.r)).status).toBe(502);
     const unsafeSite = configure(JSON.stringify({ answer: "El terreno es seguro para construir.", inScope: true }));
     expect((await handleAssistant(unsafeSite.r)).status).toBe(502);
+    const inventedRisk = configure(JSON.stringify({ answer: "Este terreno tiene un riesgo alto por los sismos cercanos.", inScope: true }));
+    expect((await handleAssistant(inventedRisk.r)).status).toBe(502);
     const fabricated = configure(JSON.stringify({ answer: "Se registraron 999999 sismos.", inScope: true }));
     expect((await handleAssistant(fabricated.r)).status).toBe(502);
     expect(fabricated.fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(2);

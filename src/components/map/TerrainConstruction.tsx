@@ -6,7 +6,7 @@ import type { SeismicPayload } from "@/features/seismic/types";
 import type { PeriodId } from "@/features/seismic/periods";
 import { fmtDateTime, fmtMag, placeOf } from "@/features/seismic/format";
 
-interface Props { point: TerrainPoint; data?: SeismicPayload; failed: boolean; fetching: boolean; radius: number; period: PeriodId; project: ConstructionUse; onRefresh: () => void }
+interface Props { point: TerrainPoint; data: SeismicPayload | undefined; failed: boolean; fetching: boolean; radius: number; period: PeriodId; project: ConstructionUse; onRefresh: () => void }
 const km = (value: number) => value < 1 ? "menos de 1 km" : `${value.toFixed(1)} km`;
 export function TerrainConstruction({ point, data, failed, fetching, radius, period, project, onRefresh }: Props) {
   const available = !failed && !!data?.sources.some(source => ["usgs", "emsc"].includes(source.id) && ["operativa", "con_retraso"].includes(source.state));
