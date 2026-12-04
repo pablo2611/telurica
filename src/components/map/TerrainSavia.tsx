@@ -6,9 +6,9 @@ import { readAssistant } from "@/features/assistant/stream";
 import type { SeismicPayload } from "@/features/seismic/types";
 import type { PeriodId } from "@/features/seismic/periods";
 import { fmtDateTime } from "@/features/seismic/format";
-import { nearbySeismicity, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
+import { type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import type { LandContext } from "@/features/terrain/visual-context";
-import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
+import { constructionEvidence, CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
 
 interface Props {
   point: TerrainPoint; period: PeriodId; radius: 5 | 25 | 50; reading: TerrainReading | null; zones: SlopeZone[]; land: LandContext;
@@ -34,7 +34,11 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; flight.current?.controller.abort(); }; }, []);
   useEffect(() => { if (!pending) return; const timer = window.setInterval(() => setSeconds(value => value + 1), 1000); return () => clearInterval(timer); }, [pending]);
-  const eventSignature = useMemo(() => JSON.stringify(available && catalog ? nearbySeismicity(point, catalog.events, radius).nearby.map(row => [row.event.id, row.event.primary.updatedAt, row.event.primary.magnitude, row.event.primary.latitude, row.event.primary.longitude]) : null), [point, radius, catalog, available]);
+  const eventSignature = useMemo(() => {
+    if (!available || !catalog) return "null";
+    const site = constructionEvidence(point, catalog.events, radius, catalog.range);
+    return JSON.stringify({ records: site.nearby.map(row => [row.event.id, row.event.primary.updatedAt, row.event.primary.magnitude, row.event.primary.depthKm, row.event.primary.latitude, row.event.primary.longitude]), last24h: site.last24h, last7d: site.last7d });
+  }, [point, radius, catalog, available]);
   const revision = useMemo(() => { let hash = 2166136261; for (const char of eventSignature) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return (hash >>> 0).toString(16).padStart(8, "0"); }, [eventSignature]);
   const evidence = useMemo<TerrainEvidence>(() => ({ latitude: point.latitude, longitude: point.longitude, radiusKm: radius, ground, projectType: project, catalogRevision: revision,
     reading: reading ? { elevation: reading.elevation, slopeDegrees: reading.slopeDegrees, sampleSpanMeters: 300, sampledAt: reading.sampledAt } : null,
