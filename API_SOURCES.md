@@ -65,14 +65,12 @@ Fuente metodológica consultada: [USGS, What is a landslide hazard map?](https:/
 
 ## Seguimiento sísmico del terreno · diciembre 2026
 
-Terrenos reutiliza el catálogo consolidado con refresco de 60 s en primer plano y las invalidaciones del puente EMSC/USGS existente. No añade otro WebSocket ni llamadas a la IA. Estado y fecha de consulta visibles; una fuente caída o una consulta fallida no se convierten en cero sismos. La capa cubre 49 celdas fijas de 1 km en torno al punto: recuento de epicentros del período (turquesa 1, ámbar 2–4, rojo ≥5), o distancia aproximada a la traza cortical regional más próxima (rojo <2 km, ámbar 2–5 km, gris ≥5 km). Los umbrales son bandas descriptivas elegidas para la interfaz, no probabilidades, retiros normativos ni clases de peligro. No combinamos esas variables en un índice de riesgo inventado. Una celda incluye epicentros, no intensidad de sacudida en el sitio.
+Terrenos reutiliza el catálogo consolidado con refresco de 60 s en primer plano y las invalidaciones del puente EMSC/USGS existente. No añade otro WebSocket ni llamadas a la IA. Estado y fecha de consulta visibles; una fuente caída o una consulta fallida no se convierten en cero sismos. La capa cubre 49 celdas fijas de 1 km en torno al punto: recuento de epicentros del período (verde 1, amarillo 2–4, rojo ≥5), o distancia aproximada a la traza cortical regional más próxima (rojo <2 km, amarillo 2–5 km, verde ≥5 km). Los umbrales son bandas descriptivas elegidas para la interfaz, no probabilidades, retiros normativos ni clases de peligro. No combinamos esas variables en un índice de riesgo inventado. Una celda incluye epicentros, no intensidad de sacudida en el sitio.
 
 El material del suelo se selecciona voluntariamente como **declarado por el usuario y no verificado**. No se infiere geología ni composición estructural desde OSM o imágenes. La explicación se apoya en [USGS, The 2023 National Seismic Hazard Model — What's Shaking?](https://www.usgs.gov/programs/earthquake-hazards/science/2023-national-seismic-hazard-model-whats-shaking): la sacudida depende de magnitud, distancia a la ruptura y condiciones locales del suelo/roca, entre otros factores. Para probabilidades a largo plazo se mantiene el enlace a GEM; no hay modelo local de recurrencia ni curvas de amenaza integradas. La app no determina daño esperado de un edificio ni aptitud constructiva.
 
 Fuentes incluye animación explicativa secuencial del recorrido, pausable, detenida fuera de vista y con movimiento reducido respetado. No representa progreso real del servidor ni genera consultas para reproducirse.
 
-
-## Recuperación de NVIDIA · 03/12/2026
 
 ## Lectura visual de Terrenos · diciembre de 2026
 
@@ -81,6 +79,8 @@ Terrenos pasa a una vista cenital fija, con norte arriba y sin extrusión ni des
 El contexto del punto se obtiene de las capas `landuse` y `landcover` del proveedor OpenFreeMap, según el [esquema OpenMapTiles](https://openmaptiles.org/docs/schema/). Las etiquetas residenciales/comerciales/industriales indican entorno urbano; farmland/farm/orchard/vineyard indican entorno agrícola; bosque o pasto se muestran como cobertura vegetal. Sin etiqueta se mantiene «sin clasificar», nunca se deduce un campo por ausencia de edificios. Es cartografía general, no zonificación oficial, identificación de materiales ni geología del subsuelo. OpenMapTiles y OpenStreetMap se atribuyen en el visor.
 
 La leyenda comparte texto, símbolos y tokens de color dentro y fuera del mapa. Rojo, amarillo y verde describen mayor/intermedia/menor medida en cada capa; los límites siguen siendo orientativos. Verde en fallas significa mayor distancia a las trazas regionales, y en pendiente significa pendiente suave; **no significa terreno seguro**. La capa de recuentos no clasifica peligro. El resumen visual muestra entorno, inclinación, distancia y un histograma del catálogo. Las cifras desconocidas se mantienen sin dato y la aptitud constructiva permanece sin determinar. Los detalles, fuentes y exportación se conservan desplegables. No se añaden consultas a IA ni otro canal de tiempo real.
+
+## Recuperación de NVIDIA · 03/12/2026
 
 Se observaron fallos intermitentes: validación de salida seguida por un rechazo HTTP del proveedor; consultas equivalentes respondían en otras pruebas. Se conserva el límite de dos intentos y 12 s por intento. HTTP 5xx y saturación 429 con espera breve admiten un reintento espaciado; un Retry-After mayor de dos segundos devuelve el estado sin sostener la función esperando. Credenciales rechazadas o modelo no disponible no se reintentan. Un HTTP 400 permite probar JSON object en el segundo intento manteniendo la misma validación estricta de contenido del servidor. Los registros solo incluyen categoría y estado HTTP, jamás cuerpos del proveedor, claves ni preguntas. La respuesta de error conserva la pregunta en el cliente. No se sustituye un fallo por una falsa respuesta de IA.
 

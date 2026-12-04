@@ -630,6 +630,7 @@
 .terrain-overview { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 28px; }
 .terrain-workspace { align-items: start; }
 .terrain-map-section .terrain-viewport { height: 560px; min-height: 560px; flex: none; }
+.terrain-map-section .terrain-viewport:fullscreen { height: 100dvh; min-height: 100dvh; }
 .terrain-readout-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 20px; }
 [data-tone=low] { --observation-color: var(--terrain-low); }
 [data-tone=medium] { --observation-color: var(--terrain-medium); }

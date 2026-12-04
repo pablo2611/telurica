@@ -20,7 +20,7 @@ try {
     await page.getByRole("heading", { name: "Antes de construir, conoce el lugar." }).waitFor();
     await page.getByRole("button", { name: "Boquete Montaña", exact: true }).click();
     await page.getByRole("heading", { name: "Chiriquí", exact: true }).waitFor();
-    await page.locator(".terrain-readout").nth(1).locator("strong").getByText(/^[0-9.]+°$/).waitFor({ timeout: 25000 });
+    await page.locator(".terrain-readout").nth(1).locator("strong").filter({ hasText: /^[0-9.]+°$/ }).waitFor({ timeout: 25000 });
     await page.getByText("Vista desde arriba · norte arriba", { exact: true }).waitFor();
     const viewport = page.locator(".terrain-viewport");
     await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
