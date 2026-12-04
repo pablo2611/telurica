@@ -35,14 +35,21 @@ try {
     await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
     await page.getByRole("button", { name: "Cercanía a fallas", exact: true }).click();
     await page.locator(".terrain-map-section > .terrain-legend li").filter({ hasText: "Línea discontinua" }).waitFor();
-    await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
+    await page.getByRole("button", { name: "Zonas del terreno", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
-    await page.locator('.terrain-viewport[data-map-layer="slope-samples"][data-map-settled="true"]').waitFor({ timeout: 45000 });
+    await page.locator('.terrain-viewport[data-map-layer="slope-areas"][data-map-settled="true"]').waitFor({ timeout: 45000 });
     await page.waitForTimeout(500); // Wait for the map worker's symbol placement before visual capture.
+    const areaCanvas = page.locator(".terrain-canvas canvas");
+    await areaCanvas.scrollIntoViewIfNeeded();
+    const areaBox = await areaCanvas.boundingBox();
+    await areaCanvas.click({ position: { x: areaBox.width / 2, y: areaBox.height / 2 + 14 } });
+    await page.locator(".terrain-slope-reading").waitFor();
+    assert.doesNotMatch(await page.locator(".terrain-slope-reading").innerText(), /NaN|undefined/);
+    await page.getByRole("button", { name: "Cerrar detalle del terreno", exact: true }).click();
     await viewport.screenshot({ path: `test-results/terrain/${width}-slope-map.png` });
     await page.locator(".terrain-slope-matrix").screenshot({ path: `test-results/terrain/${width}-slope-cards.png` });
-    assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-labels");
+    assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-areas");
     const sample = page.locator(".terrain-slope-matrix summary").first();
     await sample.focus(); await page.keyboard.press("Enter");
     await page.locator(".terrain-slope-matrix details[open]").getByText("de desnivel por cada 10 m horizontales.", { exact: false }).waitFor();

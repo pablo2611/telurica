@@ -98,7 +98,9 @@ Se usa solo como respaldo visual si OSM no identifica el entorno. No calcula geo
 
 ### Lectura cotidiana de la inclinación
 
-El mapa sustituye círculos y grados por pictogramas de perfil y palabras: casi plano (<5°), subida suave (5–15°), empinado (15–30°) y muy empinado (≥30°). Son descriptores geométricos de interfaz, no umbrales normativos ni categorías de riesgo. El perfil es un símbolo explicativo, no el contorno real ni la dirección de subida. MapLibre evita etiquetas solapadas; el punto elegido tiene prioridad y las nueve observaciones siguen disponibles en tarjetas accesibles por teclado.
+La vista «Zonas del terreno» colorea las nueve ventanas regionales de 300 × 300 m dentro de un entorno de 900 × 900 m y encuadra automáticamente esa extensión. Azul: pendiente inferior a 15°; ámbar: 15–30°; rojo: ≥30°. Son bandas de inclinación para priorizar revisión, no umbrales normativos ni clases de riesgo sísmico. Los bordes delimitan ventanas del modelo, no parcelas ni fronteras físicas de seguridad. Cada área se puede tocar, se resalta su borde y abre la observación correspondiente. El resumen cuenta los cuadros de cada clase. No se interpolan valores ni se atribuye la medición a cada edificio dentro del cuadro.
+
+Las tarjetas conservan perfiles ilustrativos y palabras: casi plano (<5°), subida suave (5–15°), empinado (15–30°) y muy empinado (≥30°). El perfil no es un contorno real ni indica dirección de subida; las nueve observaciones se pueden consultar por teclado. No se pinta verde como «seguro» ni se combinan distancia a falla, suelo declarado y sismos recientes en un índice de peligro inventado.
 
 El detalle expresa el gradiente como desnivel equivalente por cada diez metros horizontales: tan(pendiente) × 10 m. Se redondea para facilitar su lectura. No es un recorrido medido a esa escala: la observación original sigue usando una ventana regional de 300 m. Los grados y la elevación se conservan en un desplegable técnico y en los datos exportados. La forma y el texto complementan el color; no se añaden solicitudes ni dependencias.
 

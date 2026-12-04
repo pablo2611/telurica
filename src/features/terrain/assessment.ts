@@ -60,9 +60,9 @@ export function terrainRecommendations(reading: TerrainReading | null) {
 
 export interface SlopeZone { longitude: number; latitude: number; slope: number; elevation: number }
 export function slopeZoneGeoJSON(zones: SlopeZone[]) {
-  return { type: "FeatureCollection" as const, features: zones.map(zone => {
+  return { type: "FeatureCollection" as const, features: zones.map((zone, cell) => {
     const dy = 150 / 111195, dx = dy / Math.cos(zone.latitude * Math.PI / 180);
-    return { type: "Feature" as const, properties: { slope: zone.slope }, geometry: { type: "Polygon" as const, coordinates: [[[zone.longitude-dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude-dy]]] } };
+    return { type: "Feature" as const, properties: { slope: zone.slope, elevation: zone.elevation, latitude: zone.latitude, longitude: zone.longitude, cell }, geometry: { type: "Polygon" as const, coordinates: [[[zone.longitude-dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude-dy]]] } };
   }) };
 }
 export function terrainConclusion(reading: TerrainReading | null) {

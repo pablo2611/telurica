@@ -831,3 +831,14 @@
  .terrain-slope-reading { flex-direction: column; gap: 12px; }
  .terrain-slope-legend ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+/* Regional observation windows: selectable areas with an explicit, readable key. */
+.terrain-area-legend { background: var(--surface); padding: 24px; }
+.terrain-area-legend h3 { color: var(--foreground); font-size: 1.625rem; margin-top: 8px; }
+.terrain-area-legend ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 20px; }
+.terrain-area-legend li { display: flex; align-items: start; gap: 12px; padding: 16px; border: 1px solid var(--observation-color); border-radius: 10px; background: color-mix(in oklab,var(--observation-color) 10%,var(--background)); min-width: 0; }
+.terrain-area-swatch { width: 24px; height: 24px; border-radius: 4px; border: 2px solid currentColor; background: var(--observation-color); color: var(--foreground); flex: 0 0 auto; }
+.terrain-area-legend li strong { display: block; font-size: 1.0625rem; color: var(--foreground); line-height: 1.5; }
+.terrain-area-legend li div > span { display: block; font-size: 1.5rem; font-weight: 600; color: var(--foreground); margin-block: 8px; }
+.terrain-area-legend li small { font-size: .9375rem; color: var(--muted-foreground); line-height: 1.6; }
+@media(max-width:800px) { .terrain-area-legend ul { grid-template-columns: 1fr; } }
+@media(forced-colors:active) { .terrain-area-legend li, .terrain-area-swatch { border-color: CanvasText; } }

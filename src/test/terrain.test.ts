@@ -52,6 +52,9 @@ describe("terrain evidence conclusions", () => {
     expect(terrainConclusion({ elevation: 100, slopeDegrees: 25, slopePercent: 46, sampleSpanMeters: 300, sampledAt: "2026-12-03T12:00:00Z" }).title).toContain("desfavorable");
     const data = slopeZoneGeoJSON([{ longitude: -82.43, latitude: 8.77, slope: 25, elevation: 100 }]);
     expect(data.features[0]?.properties.slope).toBe(25);
+    expect(data.features[0]?.properties.longitude).toBe(-82.43);
+    expect(data.features[0]?.properties.latitude).toBe(8.77);
+    expect(data.features[0]?.properties.elevation).toBe(100);
     const ring = data.features[0]?.geometry.coordinates[0];
     expect(ring?.[0]).toEqual(ring?.[4]);
   });
