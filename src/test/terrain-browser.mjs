@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 const { chromium } = await import(process.env["TERRAIN_BROWSER_MODULE"] ?? "playwright");
 const origin = process.env["TERRAIN_ORIGIN"] ?? "http://localhost:3000";
 await mkdir("test-results/terrain", { recursive: true });
@@ -11,6 +11,7 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
 try {
   for (const width of [390, 1024, 1600]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce", acceptDownloads: true });
+    try {
     const errors = [];
     let aiCalls = 0;
     const satelliteLevels = [];
@@ -33,11 +34,12 @@ try {
     assert.equal(await page.getByRole("button", { name: "Casas y edificios", exact: true }).getAttribute("aria-pressed"), "true");
     await page.getByRole("heading", { name: /¿Puedo construir aquí/ }).waitFor();
     assert.equal(await page.locator(".terrain-construction").isVisible(), false);
+    await page.locator("#terrain-place:not(:disabled)").waitFor();
     await page.getByRole("tab", { name: "Mapa", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
-    assert.equal(await page.getByRole("tab", { name: "Evaluación", exact: true }).getAttribute("aria-selected"), "true");
+    await page.getByRole("tab", { name: "Evaluación", exact: true, selected: true }).waitFor();
     await page.keyboard.press("ArrowLeft");
-    assert.equal(await page.getByRole("tab", { name: "Mapa", exact: true }).getAttribute("aria-selected"), "true");
+    await page.getByRole("tab", { name: "Mapa", exact: true, selected: true }).waitFor();
     await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
     await page.locator(".terrain-viewport").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `test-results/terrain/${width}-initial-clean.png` });
@@ -177,5 +179,10 @@ try {
     assert.deepEqual(errors, []);
     console.log(`Terrenos ${width}px: vista cenital fija, indicadores, leyendas, nueve pendientes, contornos, coordenadas, exportación, consulta voluntaria de IA y ausencia de desbordamiento verificados`);
     await page.close();
+    } catch (error) {
+      await page.screenshot({ path: `test-results/terrain/${width}-failure.png`, fullPage: true }).catch(() => {});
+      await writeFile(`test-results/terrain/${width}-failure.txt`, await page.locator("body").ariaSnapshot().catch(() => String(error)));
+      throw error;
+    }
   }
 } finally { await browser.close(); }
