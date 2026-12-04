@@ -7,6 +7,7 @@ import { useSeismicPeriod, syncLogQuery, tsunamiQuery } from "@/features/seismic
 import { SOURCE_LABEL, fmtDate, fmtNum, fmtRelative, fmtTime } from "@/features/seismic/format";
 import { DEFAULT_TOLERANCE } from "@/features/seismic/dedupe";
 import { MARITIME_BUFFER_KM } from "@/features/seismic/geo";
+import { FAULT_STUDIES, FAULT_RESEARCH_REVIEWED, IGC_REPORTS_URL } from "@/data/fault-research";
 
 export const Route = createFileRoute("/fuentes")({
   head: () => ({
@@ -79,6 +80,13 @@ function Fuentes() {
         <p className="max-w-3xl text-sm text-muted-foreground">
           El servidor centraliza las consultas: todos los visitantes comparten la misma respuesta durante 60 segundos, por lo que las fuentes no reciben una petición por cada navegador. No hay base de datos propia: el historial se consulta directamente en los catálogos de las agencias, que conservan sus registros.
         </p>
+      </section>
+
+      <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-labelledby="panama-research-title">
+        <h2 id="panama-research-title" className="font-display text-3xl">Investigación sobre fallas de Panamá</h2>
+        <p className="mt-3 max-w-3xl">Referencias utilizadas en Terrenos y en el contexto de Savia. Bibliografía revisada el {FAULT_RESEARCH_REVIEWED}; no es un indicador en vivo del estado de una falla.</p>
+        <div className="fault-source-grid">{Object.entries(FAULT_STUDIES).map(([id, study]) => <article key={id}><p>{study.kind} · {study.date}</p><h3><a href={study.url} target="_blank" rel="noreferrer">{study.title}</a></h3><p>{study.authors}</p></article>)}</div>
+        <details className="terrain-export-disclosure"><summary>Fuente nacional y límites de las APIs</summary><p><a href={IGC_REPORTS_URL} target="_blank" rel="noreferrer">Abrir el listado oficial del Instituto de Geociencias · UP</a></p><p>Publica reportes revisados y preliminares de los últimos siete días. Verificamos este visor público, pero no una API pública documentada para integrarlo directamente: se abre como consulta externa. El catálogo automático sigue utilizando USGS y EMSC; no se presenta el visor del IGC como una integración activa ni se cuentan sus reportes otra vez.</p><p>No encontramos una API que mida cuánto lleva inactiva cada falla o pronostique su siguiente terremoto. Las estimaciones de recurrencia describen modelos y períodos largos; no un reloj de predicción.</p></details>
       </section>
 
       <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-label="Estado de las fuentes">

@@ -238,6 +238,10 @@ describe("Savia grounded response", () => {
     expect(point.constructionProject.kind).toBe("building");
     expect(point.serverComputed.strongestEvent.depthKm).toBe(10);
     expect(point.serverComputed.nearbyFaults).toHaveLength(3);
+    expect(point.faultResearch.faultId).toBe("pm");
+    expect(point.faultResearch.sources).toHaveLength(2);
+    expect(point.faultResearch.uncertainty).toContain("fuente alternativa");
+    expect(point.faultResearch.forecast).toContain("No hay fecha pronosticable");
     expect(point.browserReported.surroundings.maxSlope).toBe(25);
     expect(point.browserReported.provenance).toContain("no recalculadas");
     expect(assistantInput.safeParse({ question: "terreno", period: "7d", terrain: { ...terrain, latitude: 60, apiKey: "override" } }).success).toBe(false);

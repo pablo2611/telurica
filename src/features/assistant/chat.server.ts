@@ -1,4 +1,5 @@
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
+import { FAULT_RESEARCH, FAULT_STUDIES, faultResearchContext, IGC_REPORTS_URL } from "@/data/fault-research";
 import { constructionEvidence, CONSTRUCTION_USES } from "@/features/terrain/construction";
 import { setTimeout as delay } from "node:timers/promises";
 import { spatialActivity } from "@/features/seismic/spatial-activity";
@@ -82,7 +83,7 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v14:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v15:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
@@ -115,10 +116,14 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
       { name: "GEM · amenaza probabilística", url: "https://maps.openquake.org/map/gshm-v2026_1/", state: "consulta externa" },
     );
     const trace = input.terrain ? nearestRegionalFault(input.terrain) : null;
+    if (terrainQuestion || /falla|inactiv|recurr|pr[oó]ximo|hist[oó]ric/i.test(input.question)) {
+      resultData.sources.push(...Object.values(FAULT_STUDIES).map(study => ({ name: `${study.authors} · ${study.date}`, url: study.url, state: study.kind })), { name: "IGC-UP · listado nacional", url: IGC_REPORTS_URL, state: "consulta externa · últimos siete días; no es una API integrada" });
+    }
     const site = input.terrain ? constructionEvidence(input.terrain, catalog.events, input.terrain.radiusKm, resultData.range) : null;
     const eventContext = (row: NonNullable<typeof site>["latest"]) => row ? { magnitude: row.event.primary.magnitude, depthKm: row.event.primary.depthKm, epicentralDistanceKm: row.distanceKm, time: row.event.primary.occurredAtUtc } : null;
     const pointContext = input.terrain ? {
       location: { latitude: input.terrain.latitude, longitude: input.terrain.longitude }, radiusKm: input.terrain.radiusKm,
+      faultResearch: trace ? faultResearchContext(trace.id) : null,
       constructionProject: { kind: input.terrain.projectType, ...CONSTRUCTION_USES[input.terrain.projectType], verification: "Uso previsto declarado por el usuario; faltan dimensiones, sistema estructural y suelo verificados." },
       serverComputed: { count: summary.total, maxMagnitude: summary.maxMag, regionalFault: trace, nearbyFaults: site?.faults, last24h: site?.last24h, last7d: site?.last7d, latestEvent: eventContext(site?.latest ?? null), strongestEvent: eventContext(site?.strongest ?? null), closestEvent: eventContext(site?.closest ?? null), source: "Catálogo USGS/EMSC y trazas regionales de Telúrica. Proximidad calculada en el servidor." },
       browserReported: { reading: input.terrain.reading, surroundings: input.terrain.surroundings, landKind: input.terrain.landKind, landSource: input.terrain.landSource, ground: input.terrain.ground,
@@ -127,6 +132,8 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     } : null;
     if (input.terrain) resultData.terrainContext = { latitude: input.terrain.latitude, longitude: input.terrain.longitude, radiusKm: input.terrain.radiusKm, count: summary.total, maxMagnitude: summary.maxMag, faultName: trace?.name ?? null, faultDistanceKm: trace?.distanceKm ?? null, ground: input.terrain.ground, projectType: input.terrain.projectType };
     const context = { terrainPoint: pointContext,
+      faultStudies: FAULT_RESEARCH.map(item => faultResearchContext(item.faultId)),
+      faultStudyRules: "La literatura fechada no es telemetría de la falla. Explica los antecedentes y discrepancias de las fuentes; para Pedro Miguel la atribución de 1621 es discutida. No calcules años de inactividad, vencimientos, fechas próximas ni probabilidad a partir de la recurrencia media. Un catálogo sin eventos no prueba inactividad. No asignes eventos a una falla solo por distancia. Cita cualitativamente la investigación; las fechas y estimaciones documentadas se muestran en la ficha y los enlaces de fuentes. Si falta evidencia específica, dilo.",
       terrainGuidance: terrainQuestion ? { source: "USGS: What is a landslide hazard map?", evidence: "La susceptibilidad depende de deslizamientos previos, resistencia de suelo/roca y pendiente. Pendiente aislada no determina estabilidad. IPDE y GEM son referencias externas, no capas verificadas de la parcela.", missing: "No hay sondeos, nivel freático, PGA local ni estudio de estabilidad verificados para el predio. Información de terreno escrita por el usuario es declarada y no verificada.", instruction: "Responde con: conclusión preliminar, condiciones que requieren revisión, datos faltantes y próximos estudios. No repitas una descripción sísmica general ante una pregunta de terreno. No asignes riesgo numérico ni declares aptitud." } : null,
       generatedAt: catalog.generatedAt, query: queryRange.label, range: resultData.range,
       summary: { total: summary.total, terrestrial: summary.panama, maritime: summary.maritima, maxMagnitude: summary.maxMag, meanMagnitude: summary.meanMag },

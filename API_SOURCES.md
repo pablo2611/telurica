@@ -141,3 +141,18 @@ Cities are visible, searchable and sortable by proximity, catalog activity or po
 
 ### Monitor panel layout
 Monitor uses CSS Grid tracks for filters, map, event detail and chronology instead of absolute overlays. The filter heading stays outside its bounded scroll area; chronology never covers filters or map controls. Collapsing filters releases their column. Below 1200 px, panels follow document flow with space reserved for the mobile dock. Explicit map padding now describes the unobstructed map cell, including linked faults and epicentres; other SeismicMap callers keep their existing padding defaults. No new data fetching, dependencies or AI requests were added. The monitor browser workflow checks panel rectangles, narrow layouts, filters, linked detail and chronology controls.
+
+## Historia de fallas e investigaciones panameñas (revisión 2026-12-04)
+
+`src/data/fault-research.ts` mantiene evidencia curada para las seis trazas corticales. Terrenos selecciona la ficha por distancia a la traza; Savia recibe la misma evidencia calculada en el servidor, fuentes y límites. La caché de respuestas cambia a v15. No se incorporan períodos ficticios de inactividad, asignaciones de epicentros a fallas por cercanía ni fechas del siguiente sismo.
+
+Referencias primarias consultadas:
+- Camacho y Alvarado, REICIT 3(2), 95–118 (2024), Universidad de Panamá: https://revistas.up.ac.pa/index.php/REICIT/article/view/4679 — DOI 10.48204/reict.v3n2.4679. Revisar especialmente pp. 97–98 para las dataciones y los supuestos de recurrencia. Se distingue una datación abierta de una fecha exacta de ruptura.
+- Sanjur, Tapia y Luque, Tecnociencia 27(1), 196–211 (2025), IGC-UP: https://revistas.up.ac.pa/index.php/tecnociencia/article/view/6649 — DOI 10.48204/j.tecno.v27n1.a6649. Mecanismos focales regionales; no proporciona un reloj de recurrencia para parcelas.
+- Silva Barroso y colaboradores, EGU26-5810 (2026): https://meetingorganizer.copernicus.org/EGU26/EGU26-5810.html — DOI 10.5194/egusphere-egu26-5810. Resumen de congreso, resultado preliminar; se muestra como discrepancia de atribución histórica, no como conclusión definitiva sobre inactividad.
+
+La ficha distingue bibliografía fechada de observaciones del catálogo actual. Para Burica y Sambú no se dispone en esta selección de una datación específica verificada: se muestra la ausencia de evidencia, sin deducir inactividad. Las fuentes se enlazan; no se redistribuyen los PDF ni sus figuras. Las trazas continúan simplificadas y no son límites parcelarios. La ficha web nueva no se añade automáticamente al PDF descargable; ese documento conserva su contenido previo y la interpretación disponible de Savia.
+
+**IGC-UP:** https://sismosgeociencias.up.ac.pa/ devuelve una tabla pública de reportes revisados/preliminares de los últimos siete días. Se verificó el visor y se incorpora como enlace institucional. No se verificó una API pública documentada con contrato estable, licencia de reutilización y revisiones: no se implementa scraping automático ni se altera la deduplicación USGS/EMSC. No se declara esta fuente operativa en la tabla de APIs. No existe aquí un servicio integrado de pronóstico de fecha de ruptura ni de probabilidad por terreno.
+
+Costo: bibliografía incluida en el bundle, sin nuevas dependencias ni peticiones periódicas, bases de datos o llamadas de IA automáticas. El catálogo existente conserva su caché y actualización por minuto. La sección Fuentes permite consultar la bibliografía y el visor nacional. Verificación: pruebas de cobertura de las seis fallas, datación desconocida, evidencia contradictoria y contexto de Savia; prueba de navegador de la ficha plegable a 390/1024/1600 px.

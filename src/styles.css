@@ -1026,3 +1026,25 @@
 .monitor-latest > span { flex: none; white-space: nowrap; }
 .monitor-latest > button { flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; text-align: start; }
 .monitor-workspace button { scroll-margin-block: 80px 112px; }
+
+/* Research stays outside the map; long evidence opens on request. */
+.terrain-fault-research { margin-block: 1rem; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--hairline); border-radius: 1rem; background: var(--card); color: var(--foreground); min-width: 0; }
+.fault-research-heading { display: flex; gap: .8rem; align-items: start; }
+.fault-research-heading > svg, .fault-research-answer > svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; color: var(--primary); }
+.fault-research-heading p { margin: 0 0 .35rem; font-size: .95rem; }
+.fault-research-heading h3 { margin: 0 0 .4rem; font-size: clamp(1.2rem, 2vw, 1.5rem); }
+.fault-research-heading span { font-size: 1rem; line-height: 1.6; }
+.fault-research-answer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .75rem; line-height: 1.6; }
+.terrain-fault-research summary { cursor: pointer; min-height: 44px; padding-block: .65rem; font-weight: 600; }
+.terrain-fault-research summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.fault-research-evidence { display: grid; gap: 1.2rem; margin-top: .7rem; max-width: 80ch; }
+.fault-research-evidence h4 { font-size: 1.1rem; margin-bottom: .4rem; }
+.fault-research-evidence p, .fault-research-evidence li { font-size: 1rem; line-height: 1.75; overflow-wrap: anywhere; }
+.fault-research-evidence li { margin-block: .8rem; }
+.fault-research-evidence li span { display: block; }
+.fault-research-evidence a, .fault-source-grid a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+.fault-research-evidence small { display: block; font-size: .95rem; line-height: 1.7; }
+.fault-source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.fault-source-grid article { padding: 1.25rem; border: 1px solid var(--hairline); border-radius: 1rem; }
+.fault-source-grid h3 { font-size: 1.2rem; margin-block: .75rem; }
+.fault-source-grid p { font-size: 1rem; line-height: 1.65; }

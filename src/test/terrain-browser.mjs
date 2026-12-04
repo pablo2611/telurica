@@ -43,6 +43,14 @@ try {
     await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
     await page.locator(".terrain-viewport").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `test-results/terrain/${width}-initial-clean.png` });
+    const research = page.locator('[data-view="map"] .terrain-fault-research');
+    await research.getByText("Próximo sismo: fecha no determinable.", { exact: true }).waitFor();
+    await research.locator("summary").click();
+    assert.ok(await research.getByRole("link", { name: /Revisión arqueosísmica/ }).isVisible());
+    assert.ok(await research.getByText(/fuente alternativa para 1621/).isVisible());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await research.screenshot({ path: `test-results/terrain/${width}-fault-research.png` });
+    await research.locator("summary").click();
     await page.getByRole("button", { name: "Ver casas y edificios", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".terrain-viewport")?.getAttribute("data-camera-zoom") === "16");
     const initialCanvas = page.locator(".terrain-canvas canvas"), initialBox = await initialCanvas.boundingBox();
