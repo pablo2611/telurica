@@ -30,7 +30,7 @@ const PAGE = 40;
 const today = () => dayKey(new Date().toISOString());
 const daysAgo = (n: number) => dayKey(new Date(Date.now() - n * 86400_000).toISOString());
 
-const field = "h-9 rounded-sm border border-input bg-surface px-2.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+const field = "min-h-11 py-2 rounded-sm border border-input bg-surface px-2.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
 function Historial() {
   const [from, setFrom] = useState(daysAgo(90));
