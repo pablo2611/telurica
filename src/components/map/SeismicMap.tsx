@@ -133,8 +133,8 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
           style: BASE_STYLE as never,
           bounds: PANAMA_BOUNDS,
           maxPitch: 80,
-          // En pantallas estrechas se ignora el padding de escritorio para no alejar el mapa al mundo entero.
-          fitBoundsOptions: { padding: ref.current.clientWidth < 768 ? { top: 20, bottom: 190, left: 16, right: 16 } : (padding ?? 24) },
+          // Explicit padding describes the visible map cell; overlay callers retain their responsive defaults.
+          fitBoundsOptions: { padding: padding ?? (ref.current.clientWidth < 768 ? { top: 20, bottom: 190, left: 16, right: 16 } : 24) },
           interactive,
           attributionControl: { compact: true },
           cooperativeGestures: false,
@@ -352,14 +352,14 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
       const longitudes = focusedFault.p.map(([lon]) => lon);
       const latitudes = focusedFault.p.map(([, lat]) => lat);
       map.fitBounds([[Math.min(...longitudes), Math.min(...latitudes)], [Math.max(...longitudes), Math.max(...latitudes)]], {
-        padding: map.getContainer().clientWidth < 768 ? { top: 64, bottom: 150, left: 28, right: 28 } : { top: 70, bottom: 150, left: 340, right: 50 },
+        padding: padding ?? (map.getContainer().clientWidth < 768 ? { top: 64, bottom: 150, left: 28, right: 28 } : { top: 70, bottom: 150, left: 340, right: 50 }),
         maxZoom: 9,
         duration: 0,
       });
     } else if (focusedPlate) {
       map.jumpTo({ center: focusedPlate.at, zoom: 6.5 });
     }
-  }, [ready, focusedFault, focusedPlate]);
+  }, [ready, focusedFault, focusedPlate, padding]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -388,7 +388,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
       : epicenter;
     if (!center) return;
     const { clientWidth, clientHeight } = map.getContainer();
-    const offset: [number, number] = clientWidth < 1024
+    const offset: [number, number] = padding ? [0, 0] : clientWidth < 1024
       ? [0, -Math.round(clientHeight * 0.22)]
       : [-Math.min(100, Math.round(clientWidth * 0.07)), -Math.min(65, Math.round(clientHeight * 0.08))];
     map.flyTo({
@@ -397,7 +397,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
       offset,
       duration: 900,
     });
-  }, [ready, interactive, selectedLongitude, selectedLatitude, epicenter]);
+  }, [ready, interactive, selectedLongitude, selectedLatitude, epicenter, padding]);
 
   return (
     <div className={cn("relative overflow-hidden bg-surface", className)}>

@@ -1,0 +1,43 @@
+name: Verify monitor layout
+on:
+  workflow_dispatch:
+concurrency:
+  group: monitor-browser-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Record production dependency audit
+        run: |
+          mkdir -p test-results/monitor
+          npm audit --omit=dev --json > test-results/monitor/dependency-audit.json || true
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monitor-generated-route-tree
+          path: src/routeTree.gen.ts
+      - name: Install browser tools on GitHub
+        run: |
+          npm install --prefix /tmp/terrain-browser playwright@1.56.1
+          /tmp/terrain-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify monitor panels and map controls
+        env:
+          TERRAIN_BROWSER_MODULE: /tmp/terrain-browser/node_modules/playwright/index.mjs
+        run: |
+          npm run start > /tmp/terrain-browser.log 2>&1 &
+          trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+          node src/test/monitor-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monitor-browser
+          path: test-results/monitor/

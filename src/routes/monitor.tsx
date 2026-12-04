@@ -1,7 +1,6 @@
 import { FAULTS, PLATES } from "@/data/tectonics";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronUp, Layers, X } from "lucide-react";
 import { SeismicMap, MagLegend, type MapLayers, type MapView } from "@/components/map/SeismicMap";
 import { EventDetail, MagValue, PeriodSwitch, magBg } from "@/components/seismic/bits";
@@ -44,11 +43,13 @@ export const Route = createFileRoute("/monitor")({
   component: Monitor,
 });
 
+const MONITOR_PADDING = { top: 32, bottom: 48, left: 32, right: 48 };
+
 function Timeline({ events, start, end, selectedId, onSelect }: { events: SeismicEvent[]; start: number; end: number; selectedId: string | null; onSelect: (id: string) => void }) {
   const span = Math.max(1, end - start);
   const ticks = 6;
   return (
-    <div className="relative h-28 px-4 pb-6 pt-3">
+    <div className="monitor-timeline-plot">
       <div className="relative h-full">
         {[0, 1, 2, 3].map((i) => <div key={i} className="absolute inset-x-0 border-t border-hairline" style={{ top: `${(i / 3) * 100}%` }} />)}
         {events.map((e) => {
@@ -64,7 +65,7 @@ function Timeline({ events, start, end, selectedId, onSelect }: { events: Seismi
         <span className="absolute -left-1 top-0 -translate-x-full pr-1 meta">M7</span>
         <span className="absolute -left-1 bottom-0 -translate-x-full pr-1 meta">M1</span>
       </div>
-      <div className="absolute inset-x-4 bottom-0 flex justify-between meta">
+      <div className="monitor-timeline-dates">
         {Array.from({ length: ticks }, (_, i) => <span key={i}>{fmtDate(new Date(start + (span * i) / (ticks - 1)).toISOString()).slice(0, 5)}</span>)}
       </div>
     </div>
@@ -86,7 +87,7 @@ function Monitor() {
   const [timelineOpen, setTimelineOpen] = useState(!event);
   const [toolsOpen, setToolsOpen] = useState(!event);
   const { data, isLoading, isError, isFetching } = useSeismicPeriod(period);
-  useEffect(() => { if (window.innerWidth < 768) setToolsOpen(false); }, []);
+  useEffect(() => { if (window.innerWidth < 1200) { setToolsOpen(false); setTimelineOpen(false); } }, []);
 
   const events = useMemo(() => (data?.events ?? []).filter((e) => minMag === 0 || (e.primary.magnitude ?? -1) >= minMag), [data, minMag]);
   const visible = events.filter((e) => (e.classification === "panama" ? layers.panama : layers.maritima));
@@ -126,12 +127,12 @@ function Monitor() {
   const end = data ? Date.parse(data.range.end) : Date.now();
 
   return (
-    <main className="relative h-[calc(100dvh-4rem)] overflow-hidden">
-      <SeismicMap legendPlacement="monitor" {...(focusedFault && { focusedFault })} {...(focusedPlate && { focusedPlate })} events={mapEvents} layers={layers} view={view} selectedId={selected?.id ?? null} onSelect={selectEvent} {...(epicenter && { epicenter })} className="absolute inset-0" padding={{ top: 60, bottom: 160, left: 340, right: 60 }} />
+    <main className="monitor-workspace" data-tools-open={toolsOpen} data-detail-open={!!(selected || epicenter)}>
+      <div className="monitor-canvas"><SeismicMap legendPlacement="monitor" {...(focusedFault && { focusedFault })} {...(focusedPlate && { focusedPlate })} events={mapEvents} layers={layers} view={view} selectedId={selected?.id ?? null} onSelect={selectEvent} {...(epicenter && { epicenter })} className="absolute inset-0" padding={MONITOR_PADDING} /></div>
 
       {/* Herramientas contextuales */}
-      <div className="glass absolute left-3 top-3 z-10 w-[min(320px,calc(100%-1.5rem))] rounded-xl border border-hairline shadow-float">
-        <div className="flex items-center justify-between px-4 py-3">
+      <section className="monitor-tools" aria-label="Herramientas del monitor">
+        <div className="monitor-tools-heading">
           <div>
             <div className="flex items-center gap-2"><h1 className="font-display text-xl leading-none">Monitor</h1><LiveBadge compact /></div>
             <p className="mt-1 meta">
@@ -144,7 +145,7 @@ function Monitor() {
           </button>
         </div>
         {toolsOpen && (
-          <div className="max-h-[calc(100dvh-12rem)] space-y-5 overflow-y-auto overscroll-contain border-t border-hairline px-4 py-4">
+          <div className="monitor-tools-body space-y-5">
             <PeriodSwitch className="flex flex-wrap" value={period} onChange={setPeriod} options={["24h", "7d", "30d", "90d", "365d"]} />
             <div>
               <div className="flex justify-between text-sm"><label htmlFor="minmag">Magnitud mínima</label><span className="num font-mono">{minMag === 0 ? "Todas" : `≥ ${minMag.toFixed(1)}`}</span></div>
@@ -184,14 +185,12 @@ function Monitor() {
             {data && <p className="meta">Sincronizado {fmtTime(data.generatedAt)} · {fmtRelative(data.generatedAt)}. Se sincroniza cada 60 s y al instante cuando EMSC/USGS publican un sismo nuevo.</p>}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Panel de detalle */}
-      <AnimatePresence>
         {(selected || epicenter) && (
-          <motion.aside key="detail" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.25 }}
-            className="absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-0 z-20 max-h-[44dvh] w-full overflow-y-auto border-t min-[90rem]:top-0 min-[90rem]:max-h-none min-[90rem]:max-w-sm min-[90rem]:border-l border-hairline bg-background/95 p-6 backdrop-blur-md min-[90rem]:bottom-0" aria-label="Detalle del evento">
-            <button type="button" onClick={() => selectEvent(null)} className="absolute right-4 top-4 rounded-sm p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Cerrar detalle">
+          <aside className="monitor-detail" aria-label="Detalle del evento">
+            <button type="button" onClick={() => selectEvent(null)} className="monitor-close-detail" aria-label="Cerrar detalle">
               <X className="size-4" />
             </button>
             {preliminaryEvent && <p className="meta mb-3">Detección preliminar</p>}
@@ -202,26 +201,25 @@ function Monitor() {
                 <p className="text-sm text-muted-foreground">{isLoading ? "Consultando la ficha del catálogo…" : "La ficha todavía no está disponible en el catálogo."}</p>
               </div>
             )}
-          </motion.aside>
+          </aside>
         )}
-      </AnimatePresence>
 
       {/* Cronología */}
-      <div className={cn("glass absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-0 z-10 border-t border-hairline min-[90rem]:bottom-0", selected ? "right-0 min-[90rem]:right-96" : "right-0")}>
-        <button type="button" onClick={() => setTimelineOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-accent/40" aria-expanded={timelineOpen}>
-          <span className="flex items-center gap-3"><span className="font-display">Cronología</span><span className="meta">magnitud en el tiempo · clic para ubicar</span></span>
+      <section className="monitor-timeline" aria-label="Cronología de sismos">
+        <button type="button" onClick={() => setTimelineOpen((v) => !v)} className="monitor-timeline-toggle" aria-label="Mostrar u ocultar cronología" aria-expanded={timelineOpen}>
+          <span className="monitor-timeline-title"><span className="font-display">Cronología</span><span>Magnitud y fecha · toca un sismo para ubicarlo</span></span>
           {timelineOpen ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
         </button>
         {timelineOpen && (visible.length ? <Timeline events={visible} start={start} end={end} selectedId={selected?.id ?? null} onSelect={selectEvent} /> : <p className="px-4 pb-4 text-sm text-muted-foreground">{isLoading ? "Cargando…" : "Sin eventos con los filtros actuales."}</p>)}
         {timelineOpen && latest && (
           <div className="flex items-center gap-2 border-t border-hairline px-4 py-2 text-sm">
             <span className="meta">Último:</span>
-            <button type="button" onClick={() => selectEvent(latest.id)} className="truncate hover:text-primary">
+            <button type="button" onClick={() => selectEvent(latest.id)} className="min-w-0 truncate hover:text-primary">
               <MagValue m={latest.primary.magnitude} /> · {placeOf(latest)} · {fmtDate(latest.primary.occurredAtUtc)} {fmtTime(latest.primary.occurredAtUtc)}
             </button>
           </div>
         )}
-      </div>
+      </section>
     </main>
   );
 }

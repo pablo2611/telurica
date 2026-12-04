@@ -985,3 +985,40 @@
 .terrain-compact-footer a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 /* Tailwind's base-layer [hidden] rule is important; print must override it in that layer. */
 @layer base { @media print { .terrain-view-panel[data-view=studies][hidden] { display: block !important; } } }
+/* Monitor panels own grid tracks; none covers the map or another control panel. */
+.monitor-workspace { --monitor-tools-width: 300px; --monitor-detail-width: 0px; display: grid; grid-template-columns: var(--monitor-tools-width) minmax(0, 1fr) var(--monitor-detail-width); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'tools map detail' 'tools timeline detail'; block-size: calc(100dvh - 4rem); min-block-size: min(480px, calc(100dvh - 4rem)); min-inline-size: 0; background: var(--background); }
+.monitor-workspace[data-detail-open=true] { --monitor-detail-width: 340px; }
+.monitor-workspace[data-tools-open=false] { grid-template-columns: minmax(0, 1fr) var(--monitor-detail-width); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'tools tools' 'map detail' 'timeline detail'; }
+.monitor-tools { grid-area: tools; display: flex; flex-direction: column; min-block-size: 0; min-inline-size: 0; background: var(--surface); border-inline-end: 1px solid var(--border); }
+.monitor-tools-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 16px; flex: none; border-bottom: 1px solid var(--border); }
+.monitor-tools-heading > div { min-inline-size: 0; }
+.monitor-tools-heading > button { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; flex: none; }
+.monitor-tools-heading p { font-size: 14px; line-height: 1.6; }
+.monitor-tools-body { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 16px; }
+.monitor-tools-body button { min-block-size: 40px; font-size: 14px; }
+.monitor-tools-body [role=switch] { min-block-size: 22px; flex: none; }
+.monitor-tools-body fieldset label { align-items: center; line-height: 1.6; }
+.monitor-tools-body .meta { font-size: 13px; line-height: 1.65; }
+.monitor-canvas { grid-area: map; position: relative; min-block-size: 0; min-inline-size: 0; background: var(--surface); }
+.monitor-canvas canvas { display: block; }
+.monitor-detail { grid-area: detail; position: relative; min-block-size: 0; min-inline-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 24px; border-inline-start: 1px solid var(--border); background: var(--background); }
+.monitor-close-detail { display: grid; place-items: center; min-block-size: 44px; min-inline-size: 44px; margin-inline-start: auto; margin-block-end: 8px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted-foreground); }
+.monitor-close-detail svg { inline-size: 18px; block-size: 18px; }
+.monitor-timeline { grid-area: timeline; min-inline-size: 0; border-top: 1px solid var(--border); background: var(--surface); }
+.monitor-timeline-toggle { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-block-size: 48px; padding: 10px 20px; text-align: start; gap: 12px; }
+.monitor-timeline-toggle > svg { inline-size: 18px; block-size: 18px; flex: none; }
+.monitor-timeline-title { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 17px; }
+.monitor-timeline-title > span:last-child { color: var(--muted-foreground); font-size: 13px; }
+.monitor-timeline-plot { position: relative; block-size: 124px; padding: 10px 24px 26px 36px; }
+.monitor-timeline-dates { position: absolute; inset-inline: 36px 24px; inset-block-end: 3px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted-foreground); }
+.monitor-workspace button:focus-visible, .monitor-workspace [role=slider]:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width:1199px) {
+ .monitor-workspace, .monitor-workspace[data-tools-open=false] { display: flex; flex-direction: column; block-size: auto; min-block-size: 0; padding-block-end: calc(6rem + env(safe-area-inset-bottom)); }
+ .monitor-tools { border-inline-end: 0; }
+ .monitor-tools-body { max-block-size: min(60dvh, 580px); flex: 0 1 auto; }
+ .monitor-canvas { flex: none; block-size: clamp(340px, 60dvh, 620px); }
+ .monitor-detail { max-block-size: none; overflow: visible; border-inline-start: 0; border-top: 1px solid var(--border); }
+ .monitor-timeline { flex: none; }
+}
+@media (max-width:600px) { .monitor-timeline-dates > span:nth-child(2), .monitor-timeline-dates > span:nth-child(3), .monitor-timeline-dates > span:nth-child(5) { display: none; } .monitor-timeline-title { display: block; } .monitor-timeline-title > span { display: block; } }
+@media (min-width:1200px) and (max-width:1439px) { .monitor-workspace { block-size: calc(100dvh - 4rem - 5.5rem - env(safe-area-inset-bottom)); min-block-size: 0; } }
