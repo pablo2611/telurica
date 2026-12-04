@@ -36,6 +36,6 @@ export function observationTone(metric: TerrainMetric, value: number | null): Ob
 }
 export const TERRAIN_LEGENDS = {
   activity: { title: "Epicentros observados", note: "Los círculos con un número agrupan registros. Toca un grupo para acercarte. No representan intensidad de sacudida ni zonas de peligro.", bands: [{ tone: "low", label: "Sismo o grupo de sismos", value: "Catálogo del período elegido" }] },
-  faults: { title: "Trazas de falla regionales", note: "Las líneas no delimitan franjas seguras o peligrosas. La traza más cercana se destaca; la distancia es aproximada.", bands: [{ tone: "medium", label: "Línea discontinua", value: "Falla cartografiada a escala regional" }] },
+  faults: { title: "Trazas de falla regionales", note: "Solo las trazas ámbar representan fallas; las líneas blancas son cartografía base. No delimitan franjas seguras o peligrosas. Usa Ver entorno para ampliar la zona.", bands: [{ tone: "medium", label: "Línea discontinua", value: "Falla cartografiada a escala regional" }] },
   slope: { title: "Muestras de inclinación", note: "Cada punto es una medición sobre una ventana de 300 m. Los espacios entre muestras no se clasifican. No hay bordes de seguridad entre colores.", bands: [{ tone: "low", label: "Suave", value: "menos de 15°" }, { tone: "medium", label: "Marcada", value: "15–30°" }, { tone: "high", label: "Muy marcada", value: "30° o más" }] },
 } as const;
