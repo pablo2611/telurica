@@ -636,8 +636,8 @@
 .terrain-seismic-watch details a { display: block; color: var(--primary); min-height: 44px; margin-top: 8px; text-decoration: underline; }
 .terrain-seismic-key { position: absolute; top: 54px; left: 12px; right: 55px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--foreground); font-size: var(--type-caption); line-height: 1.8; }
 .terrain-seismic-key small { display: block; color: var(--muted-foreground); font-size: var(--type-caption); }
-.terrain-page { --terrain-low: #82d4a4; --terrain-medium: #f5ce62; --terrain-high: #fa8c87; }
-:root { --terrain-low: #82d4a4; --terrain-medium: #f5ce62; --terrain-high: #fa8c87; }
+.terrain-page { --terrain-low: #8db5de; --terrain-medium: #f5ce62; --terrain-high: #fa8c87; }
+:root { --terrain-low: #8db5de; --terrain-medium: #f5ce62; --terrain-high: #fa8c87; }
 .terrain-overview { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 28px; }
 .terrain-workspace { align-items: start; }
 .terrain-map-section .terrain-viewport { height: 560px; min-height: 560px; flex: none; }
@@ -773,3 +773,31 @@
  .terrain-chart-bars span { width: max-content; min-width: 100%; position: relative; left: 50%; transform: translateX(-50%); overflow-wrap: normal; }
  .terrain-chart-bars > div:nth-child(3n+2) > span, .terrain-chart-bars > div:nth-child(3n+3) > span { visibility: hidden; }
 }
+
+.terrain-savia-panel { margin-top: 32px; padding: clamp(20px,3vw,32px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.terrain-savia-panel > p { max-width: 78ch; margin-top: 16px; line-height: 1.7; }
+.terrain-savia-panel h2 { font-family: var(--font-display); font-size: clamp(1.75rem,calc(1rem + 2vw),2.5rem); margin-top: 12px; }
+.terrain-savia-panel .terrain-watch-heading > span { font-family: var(--font-mono); font-size: var(--type-caption); color: var(--muted-foreground); }
+.terrain-ai-options { margin-top: 18px; }
+.terrain-ai-options summary { cursor: pointer; min-height: 44px; align-content: center; font-size: var(--type-control); }
+.terrain-ai-options label { display: block; margin-top: 16px; }
+.terrain-ai-options select, .terrain-ai-options textarea { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 1px solid var(--input); border-radius: 8px; padding: 12px; background: var(--background); color: var(--foreground); font: inherit; }
+.terrain-ai-options textarea { min-height: 120px; resize: vertical; }
+.terrain-ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 20px; }
+.terrain-ai-actions label { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 260px; font-size: var(--type-control); line-height: 1.6; }
+.terrain-ai-actions input { width: 20px; height: 20px; accent-color: var(--primary); margin-top: 3px; flex-shrink: 0; }
+.terrain-ai-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px; margin-top: 20px; border: 1px solid var(--border); border-radius: 12px; }
+.terrain-ai-progress > svg { width: 24px; height: 24px; color: var(--primary); }
+.terrain-ai-progress > div { flex: 1 1 220px; }
+.terrain-ai-progress p { font-size: var(--type-caption); color: var(--muted-foreground); margin-top: 6px; }
+.terrain-ai-progress button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.terrain-ai-answer { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.terrain-ai-answer h3 { font-size: 1.375rem; font-weight: 600; }
+.terrain-ai-answer p { max-width: 76ch; line-height: 1.75; margin-top: 16px; }
+.terrain-ai-answer .terrain-ai-date { font-size: var(--type-caption); color: var(--muted-foreground); }
+.terrain-export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.terrain-export-actions > button { min-height: 48px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; font-size: var(--type-control); }
+.terrain-export-actions > p { flex: 1 1 100%; color: var(--muted-foreground); line-height: 1.7; font-size: var(--type-caption); }
+.terrain-band-meter i:first-child { background: var(--terrain-low); }
+@media(prefers-reduced-motion:no-preference) { .terrain-ai-progress > svg { animation: terrain-ai-turn 2s linear infinite; } }
+@keyframes terrain-ai-turn { to { transform: rotate(360deg); } }

@@ -1,0 +1,28 @@
+import type { AssistantReply } from "@/features/assistant/contract";
+import type { SeismicPayload } from "@/features/seismic/types";
+import type { TerrainPoint, TerrainReading, SlopeZone } from "./assessment";
+import { nearestRegionalFault, nearbySeismicity, terrainRecommendations } from "./assessment";
+import type { LandContext } from "./visual-context";
+
+export interface MapCapture {
+  jpeg: string; width: number; height: number; capturedAt: string;
+  selectedPoint: TerrainPoint; center: [number, number]; zoom: number;
+  bounds: [[number, number], [number, number]];
+}
+export interface TerrainReportInput {
+  point: TerrainPoint; province: string | null; radius: number;
+  reading: TerrainReading | null; zones: SlopeZone[]; land: LandContext;
+  catalog: SeismicPayload | undefined; dataAvailable: boolean;
+  analysis: AssistantReply | null; layer: string;
+}
+export function terrainReportSnapshot(input: TerrainReportInput) {
+  const observed = input.dataAvailable && input.catalog ? nearbySeismicity(input.point, input.catalog.events, input.radius) : null;
+  return {
+    ...input, generatedAt: new Date().toISOString(),
+    fault: nearestRegionalFault(input.point),
+    observations: observed ? { count: observed.count, maxMagnitude: observed.maxMagnitude, closestKm: observed.closest?.distanceKm ?? null,
+      latest: observed.nearby.slice(0, 20).map(row => ({ distanceKm: row.distanceKm, event: row.event })) } : null,
+    recommendations: terrainRecommendations(input.reading),
+  };
+}
+export type TerrainReportSnapshot = ReturnType<typeof terrainReportSnapshot>;

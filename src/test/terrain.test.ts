@@ -1,5 +1,5 @@
 import { landContextFromTags, landContextFromSamples, observationTone, TERRAIN_LEGENDS } from "@/features/terrain/visual-context";
-import { seismicSurface, GROUND_CONTEXT } from "@/features/terrain/seismic-context";
+import { GROUND_CONTEXT } from "@/features/terrain/seismic-context";
 import { describe, expect, it } from "vitest";
 import { terrainConclusion, slopeZoneGeoJSON, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES } from "@/features/terrain/assessment";
 import { decodeTerrarium, terrainGradient, tilePixel } from "@/features/terrain/elevation.client";
@@ -58,24 +58,14 @@ describe("terrain evidence conclusions", () => {
 });
 
 
-describe("live seismic context stays descriptive", () => {
-  const point = { longitude: -79.6, latitude: 9.03 };
-  it("assigns a consolidated event to exactly one fixed cell and updates on new data", () => {
-    const event = { id: "observed", classification: "panama", primary: { longitude: point.longitude, latitude: point.latitude, magnitude: 4 } } as SeismicEvent;
-    const first = seismicSurface(point, [event], "activity");
-    expect(first.features).toHaveLength(49);
-    expect(first.features.reduce((sum, cell) => sum + cell.properties.count, 0)).toBe(1);
-    expect(seismicSurface(point, [event, { ...event, id: "new" }], "activity").features.find(cell => cell.properties.id === "0:0")?.properties.count).toBe(2);
-  });
-  it("does not claim zero hazard for empty cells or unknown soil", () => {
-    const result = seismicSurface(point, [], "faults");
-    expect(result.features.find(cell => cell.properties.id === "0:0")?.properties.distanceKm).toBeCloseTo(0);
+describe("live seismic observations do not produce safety cells", () => {
+  it("keeps unknown soil and rock declarations distinct from a construction approval", () => {
     expect(GROUND_CONTEXT.unknown.detail).toContain("No se puede estimar");
     expect(GROUND_CONTEXT.rock.detail).toContain("No confirma");
-    expect(result.features.every(cell => !("probability" in cell.properties))).toBe(true);
+    expect(TERRAIN_LEGENDS.faults.bands).toHaveLength(1);
+    expect(TERRAIN_LEGENDS.faults.note).toContain("no delimitan");
   });
 });
-
 
 describe("visual terrain labels preserve the meaning of each measurement", () => {
   it("never labels missing map tags as rural or converts vegetation into geology", () => {
@@ -90,12 +80,12 @@ describe("visual terrain labels preserve the meaning of each measurement", () =>
     expect(observationTone("activity", 0)).toBe("unknown");
     expect(observationTone("activity", 1)).toBe("low");
     expect(observationTone("activity", 5)).toBe("high");
-    expect(observationTone("faults", 1.99)).toBe("high");
-    expect(observationTone("faults", 2)).toBe("medium");
-    expect(observationTone("faults", 5)).toBe("low");
+    expect(observationTone("faults", 1.99)).toBe("unknown");
+    expect(observationTone("faults", 2)).toBe("unknown");
+    expect(observationTone("faults", 5)).toBe("unknown");
     expect(observationTone("slope", 15)).toBe("medium");
     expect(observationTone("slope", 30)).toBe("high");
-    expect(TERRAIN_LEGENDS.faults.note).toContain("no significa terreno seguro");
+    expect(TERRAIN_LEGENDS.faults.note).toContain("no delimitan");
   });
 });
 

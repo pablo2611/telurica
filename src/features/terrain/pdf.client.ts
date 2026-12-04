@@ -1,0 +1,81 @@
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import type { MapCapture, TerrainReportSnapshot } from "./report";
+import { fmtDateTime, fmtMag, placeOf } from "@/features/seismic/format";
+
+const clean = (value: unknown) => String(value ?? "Sin dato").normalize("NFC").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u202f|\u00a0/g, " ").replace(/[^\x20-\x7e\u00a0-\u00ff\n]/g, "");
+
+/** Client-side export: no map or coordinates are uploaded to a PDF service. */
+export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapture): Promise<Uint8Array> {
+  if (Math.abs(capture.selectedPoint.latitude - report.point.latitude) > 0.000001 || Math.abs(capture.selectedPoint.longitude - report.point.longitude) > 0.000001) throw new Error("La imagen no corresponde al punto del informe.");
+  const doc = await PDFDocument.create();
+  doc.setTitle("Telúrica - Informe del entorno seleccionado"); doc.setAuthor("Telúrica"); doc.setSubject("Observaciones públicas e interpretación preliminar de un terreno de Panamá"); doc.setCreationDate(new Date(report.generatedAt));
+  const regular = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink = rgb(0.07, 0.13, 0.16), muted = rgb(0.24, 0.31, 0.34), accent = rgb(0.03, 0.43, 0.46), rule = rgb(0.82, 0.87, 0.88);
+  const width = 595.28, height = 841.89, margin = 44, content = width - margin * 2;
+  let page = doc.addPage([width, height]), y = height - margin;
+  const newPage = () => { page = doc.addPage([width, height]); y = height - margin; };
+  const space = (needed: number) => { if (y - needed < 55) newPage(); };
+  const lines = (text: string, size: number, max: number, font = regular) => {
+    const result: string[] = [];
+    for (const paragraph of clean(text).split("\n")) {
+      let line = "";
+      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+        if (font.widthOfTextAtSize(word, size) > max) {
+          if (line) result.push(line); line = "";
+          for (const char of word) { if (font.widthOfTextAtSize(line + char, size) > max) { result.push(line); line = ""; } line += char; }
+        } else if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > max) { result.push(line); line = word; }
+        else line += (line ? " " : "") + word;
+      }
+      if (line) result.push(line);
+    }
+    return result;
+  };
+  const paragraph = (text: string, size = 11.5, strong = false, color = ink) => {
+    const font = strong ? bold : regular;
+    for (const line of lines(text, size, content, font)) { space(size * 1.55); page.drawText(line, { x: margin, y, size, font, color }); y -= size * 1.55; }
+    y -= 7;
+  };
+  const section = (title: string) => { space(110); y -= 8; page.drawLine({ start: { x: margin, y: y + 5 }, end: { x: width - margin, y: y + 5 }, thickness: 0.8, color: rule }); y -= 20; paragraph(title, 16, true, accent); };
+  paragraph("TELÚRICA", 13, true, accent);
+  paragraph("Informe del entorno seleccionado", 24, true);
+  paragraph(`${report.province ?? "Panamá"} | ${report.point.latitude.toFixed(6)}, ${report.point.longitude.toFixed(6)} | WGS84`, 12, true);
+  paragraph(`Emitido: ${fmtDateTime(report.generatedAt)} (hora de Panamá)`, 10.5, false, muted);
+  paragraph("Lectura preliminar de datos públicos. No es un estudio geotécnico, un pronóstico sísmico ni una autorización para construir.", 11.5);
+  const image = await doc.embedJpg(capture.jpeg);
+  const imageHeight = Math.min(295, content * image.height / image.width), imageWidth = imageHeight * image.width / image.height;
+  space(imageHeight + 85);
+  page.drawRectangle({ x: margin, y: y - imageHeight, width: content, height: imageHeight, color: rgb(0.95, 0.97, 0.97), borderColor: rule, borderWidth: 0.8 });
+  page.drawImage(image, { x: margin + (content - imageWidth) / 2, y: y - imageHeight, width: imageWidth, height: imageHeight }); y -= imageHeight + 18;
+  paragraph(`Captura automática del mapa: ${fmtDateTime(capture.capturedAt)}. Norte arriba. El punto turquesa señala la ubicación elegida.`, 10.5, false, muted);
+  paragraph(`Capa: ${report.layer}. Vista: zoom ${capture.zoom.toFixed(1)}. Esquina SO: ${capture.bounds[0].map(v => v.toFixed(5)).join(", ")}; esquina NE: ${capture.bounds[1].map(v => v.toFixed(5)).join(", ")}.`, 10.5, false, muted);
+  paragraph("Imagen: Esri, Maxar, Earthstar Geographics. Cartografía: OpenStreetMap, OpenMapTiles y OpenFreeMap.", 10, false, muted);
+  paragraph(`Área de consulta sísmica: radio de ${report.radius} km alrededor del punto. La imagen muestra la vista del mapa, no el límite de una parcela.`, 11);
+
+  newPage(); section("1. Observaciones del punto y del entorno");
+  paragraph(`Cobertura / entorno: ${report.land.label}. ${report.land.evidence}`);
+  paragraph(report.reading ? `Elevación aproximada: ${Math.round(report.reading.elevation)} m. Pendiente regional: ${report.reading.slopeDegrees.toFixed(1)} grados, calculada sobre una ventana de ${report.reading.sampleSpanMeters} m. Medida: ${fmtDateTime(report.reading.sampledAt)}.` : "Topografía sin dato disponible; no equivale a terreno llano.");
+  if (report.zones.length) paragraph(`Entorno topográfico: ${report.zones.length} muestras, con pendientes entre ${Math.min(...report.zones.map(z => z.slope)).toFixed(1)} y ${Math.max(...report.zones.map(z => z.slope)).toFixed(1)} grados. Una muestra suave puede estar junto a otra más marcada; eso no crea una frontera de seguridad.`);
+  paragraph(report.fault ? `Traza cortical regional más cercana: ${report.fault.name}, a aproximadamente ${report.fault.distanceKm < 1 ? "menos de 1 km" : `${Math.round(report.fault.distanceKm)} km`}. La geometría está simplificada y requiere comprobación local. No se aplican bandas verdes o distancias de seguridad.` : "Sin referencia de falla disponible.");
+  paragraph(report.observations ? `Catálogo dentro de ${report.radius} km: ${report.observations.count} registros; magnitud máxima ${fmtMag(report.observations.maxMagnitude)}; epicentro más cercano ${report.observations.closestKm == null ? "sin dato" : `${report.observations.closestKm.toFixed(1)} km`}. Estos valores no representan intensidad en el predio ni probabilidad futura.` : "Catálogo no disponible: no se presentan ceros como ausencia de sismos.");
+  if (report.catalog) paragraph(`Período: ${fmtDateTime(report.catalog.range.start)} a ${fmtDateTime(report.catalog.range.end)}. Última consulta: ${fmtDateTime(report.catalog.generatedAt)}.`, 10.5, false, muted);
+  paragraph(`Material del suelo declarado: ${({ unknown: "sin estudio", rock: "roca aparente", soft: "sedimentos blandos", fill: "relleno artificial" })[report.analysis?.terrainContext?.ground ?? "unknown"]}. Declaración sin verificar; no es una lectura del subsuelo.`, 11);
+  section("2. Interpretación de Savia");
+  if (report.analysis?.terrainContext && Math.abs(report.analysis.terrainContext.latitude - report.point.latitude) < 0.000001 && Math.abs(report.analysis.terrainContext.longitude - report.point.longitude) < 0.000001) {
+    paragraph(`Análisis de IA generado con catálogo de ${fmtDateTime(report.analysis.generatedAt)}. Debe leerse junto con las observaciones y los datos faltantes.`, 10.5, false, muted);
+    for (const block of report.analysis.answer.split(/\n+/).filter(Boolean)) paragraph(block);
+  } else paragraph("No hay una respuesta de IA válida para este punto en el momento de exportar. El informe conserva las observaciones disponibles y no las presenta como un análisis de IA.");
+  section("3. Estudios y verificaciones pendientes");
+  for (const item of report.recommendations) { paragraph(item.title, 12, true); paragraph(item.body); }
+  section("4. Registros cercanos del período");
+  if (!report.observations) paragraph("Sin catálogo disponible.");
+  else if (!report.observations.count) paragraph("Sin registros en el radio y período elegidos. Esto no descarta amenaza sísmica.");
+  else for (const row of report.observations.latest) paragraph(`${fmtDateTime(row.event.primary.occurredAtUtc)} | M ${fmtMag(row.event.primary.magnitude)} | ${placeOf(row.event)} | ${row.distanceKm.toFixed(1)} km | profundidad ${row.event.primary.depthKm ?? "no informada"} km.`, 10.5);
+  if (report.zones.length) { section("5. Muestras topográficas"); for (const zone of report.zones) paragraph(`${zone.latitude.toFixed(5)}, ${zone.longitude.toFixed(5)} | pendiente ${zone.slope.toFixed(1)} grados | elevación ${Math.round(zone.elevation)} m.`, 10.5); }
+  section("Fuentes y alcance");
+  for (const source of report.catalog?.sources ?? []) paragraph(`${source.name} | ${source.state} | ${source.url}`, 10);
+  for (const source of ["AWS / Mapzen Terrain Tiles: https://registry.opendata.aws/terrain-tiles/", "Cobertura Sentinel-2 2025, Impact Observatory / Microsoft / Esri: https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer", "GEM, consulta externa: https://maps.openquake.org/map/gshm-v2026_1/", "IPDE, consulta externa: https://www.ipde.gob.pa/geoservicios/", "USGS, efectos y condiciones del suelo: https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes"]) paragraph(source, 10);
+  paragraph("La web actualiza el catálogo mientras está abierta; este PDF es una fotografía fechada y no se actualiza después de descargarse. Cobertura satelital, imágenes, topografía y trazas tienen escalas y fechas distintas. No se dispone de sondeos, microzonificación local ni evaluación estructural del edificio.", 11.5, true);
+  const pages = doc.getPages();
+  pages.forEach((item, index) => { item.drawLine({ start: { x: margin, y: 37 }, end: { x: width - margin, y: 37 }, thickness: 0.6, color: rule }); item.drawText(`Telurica | ${report.point.latitude.toFixed(5)}, ${report.point.longitude.toFixed(5)} | ${index + 1} / ${pages.length}`, { x: margin, y: 23, size: 9, font: regular, color: muted }); });
+  return doc.save();
+}

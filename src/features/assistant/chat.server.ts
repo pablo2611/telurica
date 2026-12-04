@@ -1,3 +1,4 @@
+import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
 import { setTimeout as delay } from "node:timers/promises";
 import { spatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
@@ -79,7 +80,7 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v12:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v13:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
@@ -89,7 +90,8 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
       getTsunamiBulletins(),
     ]);
     const presentation = presentationFor(input.question, input.history.at(-1));
-    const catalog = { ...original, events: filterRegion(original.events, presentation.regions).filter(event => event.primary.occurredAtUtc >= queryRange.start && (!queryRange.end || event.primary.occurredAtUtc < queryRange.end)) };
+    const selectedEvents = input.terrain ? nearbySeismicity(input.terrain, original.events, input.terrain.radiusKm).nearby.map(row => row.event) : filterRegion(original.events, presentation.regions);
+    const catalog = { ...original, events: selectedEvents.filter(event => event.primary.occurredAtUtc >= queryRange.start && (!queryRange.end || event.primary.occurredAtUtc < queryRange.end)) };
     if (!catalog.sources.some(source => ["usgs", "emsc"].includes(source.id) && ["operativa", "con_retraso"].includes(source.state))) {
       throw new ChatError(503, "Las fuentes sísmicas están temporalmente desconectadas. Consulta Fuentes e inténtalo después.");
     }
@@ -103,13 +105,22 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
       sources: [...catalog.sources, tsunami.source].map(({ name, url, state }) => ({ name, url, state })),
       mapTruncated: catalog.events.length > 300,
     };
-    const terrainQuestion = /constru|terreno|ladera|pendiente|licuefac|geot[eé]c|inundaci/i.test(input.question);
+    const terrainQuestion = !!input.terrain || /constru|terreno|ladera|pendiente|licuefac|geot[eé]c|inundaci/i.test(input.question);
     if (terrainQuestion) resultData.sources.push(
       { name: "USGS · susceptibilidad a deslizamientos", url: "https://www.usgs.gov/faqs/what-a-landslide-hazard-map", state: "referencia metodológica" },
       { name: "IPDE · geoservicios de Panamá", url: "https://www.ipde.gob.pa/geoservicios/", state: "consulta externa" },
       { name: "GEM · amenaza probabilística", url: "https://maps.openquake.org/map/gshm-v2026_1/", state: "consulta externa" },
     );
-    const context = {
+    const trace = input.terrain ? nearestRegionalFault(input.terrain) : null;
+    const pointContext = input.terrain ? {
+      location: { latitude: input.terrain.latitude, longitude: input.terrain.longitude }, radiusKm: input.terrain.radiusKm,
+      serverComputed: { count: summary.total, maxMagnitude: summary.maxMag, regionalFault: trace, source: "Catálogo USGS/EMSC y trazas regionales de Telúrica. Proximidad calculada en el servidor." },
+      browserReported: { reading: input.terrain.reading, surroundings: input.terrain.surroundings, landKind: input.terrain.landKind, landSource: input.terrain.landSource, ground: input.terrain.ground,
+        provenance: "Mediciones de topografía y cobertura aportadas por el navegador, no recalculadas por el servidor. El material del suelo está declarado por el usuario, no verificado. La cobertura satelital corresponde a 2025." },
+      limitations: "Las trazas son regionales; no definen retiros ni franjas seguras. Las muestras de pendiente son mediciones, no parcelas ni zonas de riesgo. El límite entre colores no es un límite físico de seguridad. Sin sondeos, modelo de sacudida, microzonificación ni inventario estructural no hay dictamen de aptitud ni daño esperado.",
+    } : null;
+    if (input.terrain) resultData.terrainContext = { latitude: input.terrain.latitude, longitude: input.terrain.longitude, radiusKm: input.terrain.radiusKm, count: summary.total, maxMagnitude: summary.maxMag, faultName: trace?.name ?? null, faultDistanceKm: trace?.distanceKm ?? null, ground: input.terrain.ground };
+    const context = { terrainPoint: pointContext,
       terrainGuidance: terrainQuestion ? { source: "USGS: What is a landslide hazard map?", evidence: "La susceptibilidad depende de deslizamientos previos, resistencia de suelo/roca y pendiente. Pendiente aislada no determina estabilidad. IPDE y GEM son referencias externas, no capas verificadas de la parcela.", missing: "No hay sondeos, nivel freático, PGA local ni estudio de estabilidad verificados para el predio. Información de terreno escrita por el usuario es declarada y no verificada.", instruction: "Responde con: conclusión preliminar, condiciones que requieren revisión, datos faltantes y próximos estudios. No repitas una descripción sísmica general ante una pregunta de terreno. No asignes riesgo numérico ni declares aptitud." } : null,
       generatedAt: catalog.generatedAt, query: queryRange.label, range: resultData.range,
       summary: { total: summary.total, terrestrial: summary.panama, maritime: summary.maritima, maxMagnitude: summary.maxMag, meanMagnitude: summary.meanMag },
@@ -132,7 +143,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
           headers: { Authorization: `Bearer ${process.env["NVIDIA_API_KEY"]}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-            messages: [{ role: "system", content: SYSTEM + (attempt ? "\nRepara el formato o contenido: usa solo cifras presentes en authoritativeData, no afirmes alertas activas ni seguridad. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: attempt ? { scope: terrainQuestion ? "Evaluación preliminar de terrenos en Panamá. Explica conclusión, datos faltantes y estudios; pendiente sola no determina estabilidad." : "Panamá y su zona marítima", hasRecords: catalog.events.length > 0, sources: context.sources.map(source => ({ name: source.name, state: source.state })), note: "La interfaz presenta todas las cifras, fechas y registros. Responde con orientación cualitativa, sin cifras ni tablas." } : context }) }],
+            messages: [{ role: "system", content: (input.terrain ? SYSTEM.replace("máximo 180 palabras", "máximo 320 palabras") + "\nAnaliza específicamente el punto terrainPoint. Redacta cuatro párrafos breves: qué observaciones requieren atención conjunta, por qué los datos del entorno vecino también importan, qué falta para evaluar el terreno y próximos estudios concretos. Explica variación de pendientes y escala de muestreo, sin asignar seguridad por un color, ni inferir riesgo por pertenecer a ciudad/campo. No repitas instrucciones internas ni hables en imperativo al modelo. No declares que el suelo, el edificio o un lugar es seguro. Usa orientación cualitativa; las cifras verificadas se muestran aparte." : SYSTEM) + (attempt ? "\nRepara el formato o contenido: usa solo cifras presentes en authoritativeData, no afirmes alertas activas ni seguridad. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: attempt ? { terrainPoint: pointContext, scope: terrainQuestion ? "Evaluación preliminar de terrenos en Panamá. Explica conclusión, datos faltantes y estudios; pendiente sola no determina estabilidad." : "Panamá y su zona marítima", hasRecords: catalog.events.length > 0, sources: context.sources.map(source => ({ name: source.name, state: source.state })), note: "La interfaz presenta todas las cifras, fechas y registros. Responde con orientación cualitativa, sin cifras ni tablas." } : context }) }],
             max_tokens: 1500, temperature: 0.2, stream: false,
             chat_template_kwargs: { enable_thinking: false },
             response_format: compatibleFormat ? { type: "json_object" } : { type: "json_schema", json_schema: { name: "savia_answer", strict: true, schema: {
@@ -159,8 +170,8 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         // Keep factual quantities in authoritative UI components. A valid AI answer
         // containing digits is not rejected wholesale: retain its qualitative explanation.
         const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
-        const explanation = parsed.data.answer.split("\n").flatMap(paragraph => [...segmenter.segment(paragraph.replace(/^\s*(?:\d+[.)]|[-*#]+)\s*/, ""))].map(part => part.segment.trim()))
-          .filter(sentence => sentence.length > 12 && !/\d|\||<[^>]*>|^[-:*\s]+$/.test(sentence)).join(" ");
+        const explanation = parsed.data.answer.split("\n").map(paragraph => [...segmenter.segment(paragraph.replace(/^\s*(?:\d+[.)]|[-*#]+)\s*/, ""))].map(part => part.segment.trim())
+          .filter(sentence => sentence.length > 12 && !/\d|\||<[^>]*>|^[-:*\s]+$/.test(sentence)).join(" ")).filter(Boolean).join(input.terrain ? "\n\n" : " ");
         if (!explanation) throw new ChatError(502, "Savia está preparando una explicación junto a los datos verificados.");
         output = { ...parsed.data, answer: explanation };
         break;
@@ -184,7 +195,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     emit("presenting");
     const reply: AssistantReply = {
       ...resultData,
-      answer: [
+      answer: input.terrain ? output.answer : [
         queryRange.label,
         `Catálogo del período: ${summary.total} registros, ${summary.panama} terrestres y ${summary.maritima} marítimos.`,
         summary.maxMag == null ? "Magnitud máxima no informada." : `Magnitud máxima informada: ${summary.maxMag.toFixed(1)}.`,
@@ -205,7 +216,7 @@ export async function handleAssistant(request: Request) {
     if (!origin || !ORIGINS.has(origin) || new URL(request.url).origin !== origin ||
       request.headers.get("sec-fetch-site") === "cross-site") throw new ChatError(403, "Abre Savia desde Telúrica.");
     const input = await readBody(request);
-    if (!isSeismicQuestion([...input.history, input.question].join(" "))) throw new ChatError(422, "Puedo ayudarte con sismos, fuentes y estadísticas de Panamá. Prueba una pregunta sobre esos temas.");
+    if (!input.terrain && !isSeismicQuestion([...input.history, input.question].join(" "))) throw new ChatError(422, "Puedo ayudarte con sismos, fuentes y estadísticas de Panamá. Prueba una pregunta sobre esos temas.");
     if (!isConfigured()) throw new ChatError(503, "El servicio de IA está temporalmente desconectado.");
     if (!request.headers.get("accept")?.includes("text/event-stream")) return json(await answer(input, request.signal, () => {}));
     const abort = new AbortController();

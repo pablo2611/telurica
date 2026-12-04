@@ -1,11 +1,25 @@
+import { pointProblem } from "@/features/terrain/assessment";
 import type { SpatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
 import type { PeriodId } from "@/features/seismic/periods";
 import type { SeismicEvent } from "@/features/seismic/types";
 
+export const terrainEvidence = z.object({
+  latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
+  catalogRevision: z.string().regex(/^[0-9a-f]{8}$/).default("00000000"),
+  radiusKm: z.union([z.literal(5), z.literal(25), z.literal(50)]),
+  ground: z.enum(["unknown", "rock", "soft", "fill"]).default("unknown"),
+  reading: z.object({ elevation: z.number().min(-500).max(9000), slopeDegrees: z.number().min(0).max(90), sampleSpanMeters: z.literal(300), sampledAt: z.string().datetime() }).strict().nullable(),
+  surroundings: z.object({ minSlope: z.number().min(0).max(90), maxSlope: z.number().min(0).max(90), samples: z.literal(9) }).strict().refine(value => value.minSlope <= value.maxSlope).nullable(),
+  landKind: z.enum(["urban", "rural", "vegetated", "mixed", "other", "unknown"]),
+  landSource: z.enum(["osm", "satellite2025", "unknown"]),
+}).strict().refine(point => pointProblem(point) === null, "El punto debe estar en territorio panameño.");
+export type TerrainEvidence = z.infer<typeof terrainEvidence>;
+
 export const assistantInput = z.object({
   question: z.string().trim().min(1).max(12000),
   period: z.enum(["24h", "7d", "30d", "90d", "365d"]),
+  terrain: terrainEvidence.optional(),
   history: z.array(z.string().max(3000)).max(4).default([]),
 }).strict();
 
@@ -25,6 +39,7 @@ export interface AssistantReply {
   activity?: SpatialActivity;
   sources: { name: string; url: string; state: string }[];
   mapTruncated: boolean;
+  terrainContext?: { latitude: number; longitude: number; radiusKm: number; count: number; maxMagnitude: number | null; faultName: string | null; faultDistanceKm: number | null; ground?: "unknown" | "rock" | "soft" | "fill" };
 }
 
 export const SUGGESTIONS = [

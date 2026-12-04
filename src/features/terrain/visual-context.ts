@@ -30,12 +30,12 @@ export function landContextFromTags(tags: { class?: unknown; subclass?: unknown 
 }
 export function observationTone(metric: TerrainMetric, value: number | null): ObservationTone {
   if (value === null || !Number.isFinite(value) || value < 0) return "unknown";
-  if (metric === "faults") return value < 2 ? "high" : value < 5 ? "medium" : "low";
+  if (metric === "faults") return "unknown";
   if (metric === "slope") return value >= 30 ? "high" : value >= 15 ? "medium" : "low";
   return value === 0 ? "unknown" : value >= 5 ? "high" : value >= 2 ? "medium" : "low";
 }
 export const TERRAIN_LEGENDS = {
-  activity: { title: "Sismos registrados · por celda", note: "Más registros no significa más peligro. Gris = ninguno registrado.", bands: [{ tone: "high", label: "Más registros", value: "5 o más" }, { tone: "medium", label: "Intermedios", value: "2–4" }, { tone: "low", label: "Pocos registros", value: "1" }] },
-  faults: { title: "Cercanía a fallas regionales", note: "Verde = más alejado de las trazas; no significa terreno seguro.", bands: [{ tone: "high", label: "Más cerca", value: "menos de 2 km" }, { tone: "medium", label: "Intermedia", value: "2–5 km" }, { tone: "low", label: "Más lejos", value: "5 km o más" }] },
-  slope: { title: "Inclinación del terreno", note: "Verde = pendiente suave; no confirma estabilidad ni aptitud.", bands: [{ tone: "high", label: "Muy marcada", value: "30° o más" }, { tone: "medium", label: "Marcada", value: "15–30°" }, { tone: "low", label: "Suave", value: "menos de 15°" }] },
+  activity: { title: "Epicentros observados", note: "Los círculos con un número agrupan registros. Toca un grupo para acercarte. No representan intensidad de sacudida ni zonas de peligro.", bands: [{ tone: "low", label: "Sismo o grupo de sismos", value: "Catálogo del período elegido" }] },
+  faults: { title: "Trazas de falla regionales", note: "Las líneas no delimitan franjas seguras o peligrosas. La traza más cercana se destaca; la distancia es aproximada.", bands: [{ tone: "medium", label: "Línea discontinua", value: "Falla cartografiada a escala regional" }] },
+  slope: { title: "Muestras de inclinación", note: "Cada punto es una medición sobre una ventana de 300 m. Los espacios entre muestras no se clasifican. No hay bordes de seguridad entre colores.", bands: [{ tone: "low", label: "Suave", value: "menos de 15°" }, { tone: "medium", label: "Marcada", value: "15–30°" }, { tone: "high", label: "Muy marcada", value: "30° o más" }] },
 } as const;

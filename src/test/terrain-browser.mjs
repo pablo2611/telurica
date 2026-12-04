@@ -28,7 +28,7 @@ try {
     assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
     await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
     await page.getByRole("button", { name: "Cercanía a fallas", exact: true }).click();
-    await page.locator(".terrain-map-section > .terrain-legend li").filter({ hasText: "Más cerca" }).waitFor();
+    await page.locator(".terrain-map-section > .terrain-legend li").filter({ hasText: "Línea discontinua" }).waitFor();
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
@@ -56,7 +56,7 @@ try {
     assert.equal(await page.locator(".terrain-report").isVisible(), true);
     await page.emulateMedia({ media: "screen" });
     const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Descargar ficha", exact: true }).click();
+    await page.getByRole("button", { name: "Datos JSON", exact: true }).click();
     const download = await downloadPromise;
     const report = JSON.parse(await readFile(await download.path(), "utf8"));
     assert.equal(report.status, "incompleta");

@@ -89,7 +89,7 @@ describe("Savia grounded response", () => {
     vi.stubGlobal("fetch", fetch);
     const r = request({ question: "Resume los sismos de Panamá esta semana", period: "7d" });
     r.headers.set("x-vercel-forwarded-for", "1.2.3.4");
-    return { r, fetch };
+    return { r, fetch, source };
   }
 
   it("returns authoritative counters and sources with bounded inference and no secrets", async () => {
@@ -219,6 +219,25 @@ describe("Savia grounded response", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).answer).not.toContain("tsunami");
     expect(attempts).toBe(2);
+  });
+
+  it("grounds a terrain analysis in the selected point and filters the server catalog by radius", async () => {
+    const { fetch, source } = configure(JSON.stringify({ answer: "La pendiente vecina requiere revisar continuidad del terreno y condiciones del subsuelo.", inScope: true }));
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-23T12:00:00Z"));
+    const makeEvent = (id: string, latitude: number, longitude: number) => ({ id, classification: "panama", province: "Panamá", nearestProvince: null, reports: [], receivedAt: "2026-11-22T12:00:00Z", primary: { sourceId: "usgs", externalId: id, magnitude: 3.7, magnitudeType: "Mw", latitude, longitude, depthKm: 10, occurredAtUtc: "2026-11-22T12:00:00Z", updatedAt: "2026-11-22T12:00:00Z", placeReported: "Panamá", reviewStatus: null, author: null, sourceUrl: "https://earthquake.usgs.gov/" } }) as import("@/features/seismic/types").SeismicEvent;
+    vi.mocked(getSeismicData).mockResolvedValue({ events: [makeEvent("near", 9.03, -79.6), makeEvent("far", 8.43, -82.43)], excludedOutside: 0, sources: [source], generatedAt: "2026-11-23T12:00:00Z", range: { start: "2026-11-16T12:00:00Z", end: "2026-11-23T12:00:00Z" } });
+    const terrain = { latitude: 9.03, longitude: -79.6, radiusKm: 25, reading: { elevation: 80, slopeDegrees: 3, sampleSpanMeters: 300, sampledAt: "2026-11-23T12:00:00Z" }, surroundings: { minSlope: 3, maxSlope: 25, samples: 9 }, landKind: "rural", landSource: "satellite2025" };
+    const response = await handleAssistant(request({ question: "Analiza este terreno y sus pendientes vecinas", period: "7d", terrain }));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.total).toBe(1); expect(body.terrainContext.count).toBe(1);
+    expect(body.terrainContext.faultName).toContain("Pedro");
+    const call = fetch.mock.calls.find(([url]) => url.includes("nvidia"))!;
+    const point = JSON.parse(JSON.parse(call[1].body as string).messages[1].content).authoritativeData.terrainPoint;
+    expect(point.serverComputed.count).toBe(1);
+    expect(point.browserReported.surroundings.maxSlope).toBe(25);
+    expect(point.browserReported.provenance).toContain("no recalculadas");
+    expect(assistantInput.safeParse({ question: "terreno", period: "7d", terrain: { ...terrain, latitude: 60, apiKey: "override" } }).success).toBe(false);
   });
 
   it("queries yesterday as a complete Panama calendar day", async () => {

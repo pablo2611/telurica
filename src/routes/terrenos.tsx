@@ -1,8 +1,10 @@
+import { TerrainSavia } from "@/components/map/TerrainSavia";
+import { terrainReportSnapshot, type MapCapture, type TerrainReportInput } from "@/features/terrain/report";
+import type { AssistantReply } from "@/features/assistant/contract";
 import { TerrainOverview } from "@/components/map/TerrainOverview";
 import { TerrainSlopeGrid } from "@/components/map/TerrainSlopeGrid";
 import { TerrainLegend } from "@/components/map/TerrainLegend";
 import { UNKNOWN_LAND, type LandContext } from "@/features/terrain/visual-context";
-import { TerrainSeismicWatch } from "@/components/map/TerrainSeismicWatch";
 import type { SeismicSurfaceMetric } from "@/features/terrain/seismic-context";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -45,14 +47,21 @@ function Terrenos() {
   const [gpsPending, setGpsPending] = useState(false);
   const alive = useRef(true);
   const [seismicOverlay, setSeismicOverlay] = useState(true);
-  const [seismicMetric, setSeismicMetric] = useState<SeismicSurfaceMetric>("activity");
+  const [seismicMetric, setSeismicMetric] = useState<SeismicSurfaceMetric>("faults");
   const [satellite, setSatellite] = useState(true);
   const [landContext, setLandContext] = useState<LandContext>(UNKNOWN_LAND);
   const [coverContext, setCoverContext] = useState<LandContext>(UNKNOWN_LAND);
   const [slopeVisible, setSlopeVisible] = useState(false);
   const [buildings, setBuildings] = useState(false);
   const [period, setPeriod] = useState<PeriodId>("90d");
-  const [radius, setRadius] = useState(25);
+  const [radius, setRadius] = useState<5 | 25 | 50>(25);
+  const captureRef = useRef<(() => Promise<MapCapture>) | null>(null);
+  const analysisRef = useRef<(() => Promise<AssistantReply | null>) | null>(null);
+  const [analysis, setAnalysis] = useState<AssistantReply | null>(null);
+  const [exportStage, setExportStage] = useState("");
+  const [exportError, setExportError] = useState("");
+  const selectionVersion = useRef(""); selectionVersion.current = point ? `${point.latitude}:${point.longitude}` : "";
+  const latestReport = useRef<TerrainReportInput | null>(null);
   const [zones, setZones] = useState<SlopeZone[]>([]);
   const [zonesState, setZonesState] = useState("");
   const zoneRequest = useRef<AbortController | null>(null);
@@ -89,14 +98,14 @@ function Terrenos() {
     const controller = new AbortController(); zoneRequest.current = controller;
     setSeismicOverlay(false); setSlopeVisible(true);
     setZonesState("Calculando pendientes del entorno…");
-    try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve zonas calculadas con elevación real. Los umbrales son orientativos, no normativos."); } }
+    try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve muestras medidas. Los puntos no representan parcelas ni franjas de seguridad."); } }
     catch { if (!controller.signal.aborted) setZonesState("No se completó el análisis de pendientes. No se muestran zonas parciales como resultado completo."); }
   }
   function choose(next: TerrainPoint) {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
     zoneRequest.current?.abort(); setZones([]); setZonesState("");
-    setLandContext(UNKNOWN_LAND); setCoverContext(UNKNOWN_LAND); setSlopeVisible(false);
+    setAnalysis(null); setLandContext(UNKNOWN_LAND); setCoverContext(UNKNOWN_LAND); setSlopeVisible(false);
     setError(""); setReading(null); setElevationState("loading"); setPoint(next); setLatitude(next.latitude.toFixed(6)); setLongitude(next.longitude.toFixed(6));
     void navigate({ search: { lat: Number(next.latitude.toFixed(6)), lon: Number(next.longitude.toFixed(6)) }, replace: true, resetScroll: false });
   }
@@ -115,6 +124,33 @@ function Terrenos() {
   }
   const province = point ? findProvince(point.longitude, point.latitude) : null;
   const prompt = point ? `Ayúdame a preparar los estudios necesarios antes de construir en ${province ?? "Panamá"}. Punto de referencia: ${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}. La ficha preliminar tiene ${reading ? `pendiente regional aproximada de ${reading.slopeDegrees.toFixed(1)} grados en una ventana de 300 metros` : "elevación pendiente de verificar"}. No dispongo de sondeos, microzonificación ni evaluación local de inundación o licuefacción. Explica qué debería solicitar a un profesional; no certifiques aptitud del terreno.` : "";
+
+  latestReport.current = point ? { point, province, radius, reading, zones, land: landContext.kind !== "unknown" ? landContext : coverContext, catalog: catalog.data, dataAvailable: sourcesAvailable && !catalog.isError, analysis, layer: seismicOverlay ? seismicMetric === "faults" ? "Trazas regionales de falla" : "Epicentros agrupados" : slopeVisible ? "Muestras de pendiente" : "Sin observaciones superpuestas" } : null;
+  async function exportPdf(openViewer = false) {
+    if (!point || exportStage) return;
+    const version = selectionVersion.current;
+    const viewer = openViewer ? window.open("about:blank", "_blank") : null;
+    if (viewer) { viewer.opener = null; viewer.document.title = "Preparando informe de Telúrica"; viewer.document.body.textContent = "Preparando el mapa, los datos y el análisis de Savia. Puedes volver a Telúrica mientras termina."; }
+    setExportError("");
+    try {
+      setExportStage("Preparando el análisis del punto…");
+      const answer = analysisRef.current ? await analysisRef.current() : null;
+      if (selectionVersion.current !== version) throw new Error("Cambiaste la ubicación durante la exportación. Descarga el informe del nuevo punto.");
+      const input = latestReport.current;
+      if (!input || !captureRef.current) throw new Error("Espera a que el mapa termine de cargar antes de descargar el informe.");
+      const snapshot = terrainReportSnapshot({ ...input, analysis: answer });
+      setExportStage("Capturando automáticamente el área seleccionada…");
+      const image = await captureRef.current();
+      if (selectionVersion.current !== version) throw new Error("La ubicación cambió durante la captura. Vuelve a descargar el informe.");
+      setExportStage("Creando el PDF con imagen, observaciones y fuentes…");
+      const bytes = await (await import("@/features/terrain/pdf.client")).terrainPdf(snapshot, image);
+      const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
+      if (viewer && !viewer.closed) viewer.location.href = url;
+      else { const link = document.createElement("a"); link.href = url; link.download = `telurica-terreno-${snapshot.point.latitude.toFixed(5)}-${snapshot.point.longitude.toFixed(5)}.pdf`; link.click(); }
+      window.setTimeout(() => URL.revokeObjectURL(url), 120000);
+    } catch (reason) { viewer?.close(); setExportError(reason instanceof Error ? reason.message : "No se pudo generar el PDF. No se descargó un informe incompleto."); }
+    finally { setExportStage(""); }
+  }
 
   function download() {
     if (!point) return;
@@ -146,24 +182,26 @@ function Terrenos() {
         </form>
         <button type="button" className="terrain-location" disabled={!hydrated || gpsPending} onClick={locate}><LocateFixed aria-hidden="true" />{gpsPending ? "Obteniendo ubicación…" : "Usar mi ubicación"}</button>
         {error && <p role="alert" className="terrain-error">{error}</p>}
-        <div className="terrain-context"><div><label htmlFor="terrain-period">Catálogo sísmico</label><select id="terrain-period" value={period} onChange={event => setPeriod(event.target.value as PeriodId)}><option value="30d">30 días</option><option value="90d">90 días</option><option value="365d">1 año</option></select></div><div><label htmlFor="terrain-radius">Radio alrededor del punto</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value))}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div></div>
+        <div className="terrain-context"><div><label htmlFor="terrain-period">Catálogo sísmico</label><select id="terrain-period" value={period} onChange={event => setPeriod(event.target.value as PeriodId)}><option value="30d">30 días</option><option value="90d">90 días</option><option value="365d">1 año</option></select></div><div><label htmlFor="terrain-radius">Radio alrededor del punto</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value) as 5 | 25 | 50)}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div></div>
         <p className="terrain-privacy">Las fuentes cartográficas reciben las coordenadas y las teselas consultadas. No se guarda la ubicación en una cuenta. Savia solo se consulta cuando envías tu pregunta.</p>
       </aside>
 
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
         <div className="terrain-map-toolbar"><div role="group" aria-label="Fondo del mapa"><button type="button" aria-pressed={satellite} onClick={() => setSatellite(true)}>Satélite</button><button type="button" aria-pressed={!satellite} onClick={() => setSatellite(false)}>Calles</button></div><button type="button" aria-pressed={buildings} onClick={() => setBuildings(value => !value)}><Building2 aria-hidden="true" /> Huellas de edificios</button></div>
         {point && <div className="terrain-layer-tabs" role="group" aria-label="Indicador que colorea el mapa"><button type="button" aria-pressed={seismicOverlay && seismicMetric === "activity"} onClick={() => { setSeismicMetric("activity"); setSeismicOverlay(true); setSlopeVisible(false); }}>Sismos registrados</button><button type="button" aria-pressed={seismicOverlay && seismicMetric === "faults"} onClick={() => { setSeismicMetric("faults"); setSeismicOverlay(true); setSlopeVisible(false); }}>Cercanía a fallas</button><button type="button" aria-pressed={slopeVisible && !seismicOverlay} disabled={zonesState.startsWith("Calculando")} onClick={() => { if (zones.length) { setSlopeVisible(true); setSeismicOverlay(false); } else void analyzeZones(); }}>Inclinación del suelo</button><button type="button" aria-pressed={!seismicOverlay && !slopeVisible} onClick={() => { setSeismicOverlay(false); setSlopeVisible(false); }}>Sin colores</button></div>}
-        <TerrainExplorer seismicOverlay={seismicOverlay} seismicMetric={seismicMetric} seismicEvents={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} slopeZones={slopeVisible ? zones : []} point={point} events={mapEvents} onPick={choose} satellite={satellite} buildings={buildings} onLandContext={next => setLandContext(previous => previous.label === next.label ? previous : next)} />
+        <TerrainExplorer captureRef={captureRef} seismicOverlay={seismicOverlay} seismicMetric={seismicMetric} seismicEvents={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} slopeZones={slopeVisible ? zones : []} point={point} events={mapEvents} onPick={choose} satellite={satellite} buildings={buildings} onLandContext={next => setLandContext(previous => previous.label === next.label ? previous : next)} />
         {point && (seismicOverlay || slopeVisible) && <TerrainLegend metric={seismicOverlay ? seismicMetric : "slope"} />}
-        {point && <div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Analizar pendientes del entorno</button><p role="status">{zonesState || "Calcula una cuadrícula de 900 × 900 m alrededor del punto. No colorea edificios como seguros o peligrosos."}</p></div>}
-        <p className="terrain-map-caption">Vista fija desde arriba, orientada al norte. Arrastra para desplazarte; usa +/− o pellizca para acercar. Las huellas OSM son contornos, no una evaluación del edificio. Línea discontinua = falla regional.</p>
+        {point && <div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Medir pendientes del entorno</button><p role="status">{zonesState || "Mide nueve puntos del entorno. Una pendiente suave puede estar junto a una marcada; eso no delimita áreas seguras."}</p></div>}
+        {point && <div className="terrain-export-actions"><button type="button" className="terrain-primary" disabled={!!exportStage} onClick={() => void exportPdf()}><Download aria-hidden="true" /> Descargar informe PDF</button><button type="button" disabled={!!exportStage} onClick={() => void exportPdf(true)}><Printer aria-hidden="true" /> Abrir PDF para imprimir</button><p role="status">{exportStage || "Incluye captura automática del mapa, datos del punto y el análisis disponible de Savia. El PDF conserva la fecha de los datos; no se actualiza después de descargarlo."}</p>{exportError && <p className="terrain-error" role="alert">{exportError}</p>}</div>}
+        <p className="terrain-map-caption">Vista fija desde arriba, orientada al norte. Arrastra para desplazarte; usa la rueda, +/− o pellizca para acercar. Las huellas OSM son contornos, no una evaluación del edificio. Línea discontinua = falla regional.</p>
       </section>
     </div>
 
-    {point && <><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /><details className="terrain-secondary-details"><summary>Suelo, seguimiento y explicación de los datos</summary><TerrainSeismicWatch point={point} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} enabled={seismicOverlay} onToggle={() => { setSeismicOverlay(value => !value); setSlopeVisible(false); }} metric={seismicMetric} onMetric={value => { setSeismicMetric(value); setSeismicOverlay(true); setSlopeVisible(false); }} onRefresh={() => void catalog.refetch()} /></details></>}
+    {point && <TerrainSavia key={`${point.latitude}:${point.longitude}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} onResult={setAnalysis} analysisRef={analysisRef} />}
+    {point && <><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /></>}
 
     {!point ? <section className="terrain-empty"><Ruler aria-hidden="true" /><h2>Tu ficha empieza en un punto.</h2><p>Elige una ubicación para consultar relieve, actividad sísmica cercana, referencias tectónicas y estudios pendientes.</p></section> : <section className="terrain-report" aria-labelledby="terrain-report-title">
-      <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Descargar ficha</button><button type="button" onClick={() => window.print()}><Printer aria-hidden="true" /> Imprimir / PDF</button></div></div>
+      <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Datos JSON</button></div></div>
       <details className="terrain-secondary-details"><summary>Ver ficha técnica, estudios y fuentes</summary>
       <div className="terrain-decision"><p className="terrain-kicker">Conclusión del análisis disponible</p><h3>{terrainConclusion(reading).title}</h3><p>{terrainConclusion(reading).detail}</p><strong>{terrainConclusion(reading).priority}</strong><p>¿Puedo construir? No determinado. ¿Se puede descartar peligro? No, faltan estudios locales.</p><a href="https://www.usgs.gov/faqs/what-a-landslide-hazard-map" target="_blank" rel="noopener noreferrer">Cómo se evalúa la susceptibilidad a deslizamientos · USGS</a></div>
       <div className="terrain-assessment-status"><strong>Evaluación preliminar incompleta</strong><p>Esta ficha reúne observaciones públicas. La aptitud constructiva requiere estudios del predio y revisión profesional. No asignamos porcentajes de seguridad ni una autorización para construir.</p></div>
