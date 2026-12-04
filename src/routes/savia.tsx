@@ -115,16 +115,17 @@ function Savia() {
   }
 
   return (
-    <main className="savia-page">
+    <main className="savia-page savia-studio">
       <header className="savia-topline">
         <span><span className="savia-signal" aria-hidden="true" /> Savia · Telúrica</span>
         <div className="savia-top-actions">
           <button type="button" className="savia-clear" disabled={!hydrated || (!engaged && !question)} onClick={() => stop(true)}><Trash2 className="size-4" aria-hidden="true" /> Limpiar chat</button>
         <Link to="/fuentes"><ShieldCheck className="size-4" aria-hidden="true" /> Fuentes de los datos</Link></div>
       </header>
+      <aside className="savia-guide" aria-label="Alcance del asistente"><span className="savia-guide-mark"><Bot aria-hidden="true" /></span><h2>Tu mesa de análisis</h2><p>Datos de Panamá, explicaciones claras y evidencias a la vista.</p><Link to="/terrenos"><MapPinned aria-hidden="true" /> Analizar un terreno</Link><Link to="/fuentes"><ShieldCheck aria-hidden="true" /> Revisar las fuentes</Link><div><strong>Cómo trabaja Savia</strong><ol><li>Consulta el catálogo del período.</li><li>Calcula cifras y visualizaciones.</li><li>Explica resultados y datos faltantes.</li></ol><p>Puede orientar estudios. No emite permisos de construcción ni predice sismos.</p></div></aside>
       <section className={engaged ? "savia-intro savia-intro-compact" : "savia-intro"} aria-labelledby="savia-title">
         <div className="savia-orb" aria-hidden="true"><span /><Bot /></div>
-        <p className="savia-eyebrow">Tu observatorio, en una conversación</p>
+        <p className="savia-eyebrow">Asistente de análisis · Panamá</p>
         <h1 id="savia-title">Hola, soy Savia.</h1>
         <p>Pregunta por Panamá. Exploremos sus datos con <span>tablas, gráficas y mapas.</span></p>
         {!engaged && <div className="savia-starters">
@@ -166,7 +167,7 @@ function Savia() {
               event.preventDefault(); event.currentTarget.form?.requestSubmit();
             }
           }}
-          placeholder="Pídele una tabla, un mapa o una explicación…" />
+          placeholder="Escribe tu pregunta. Por ejemplo: ¿qué estudios necesita mi terreno?" />
         <div className="savia-composer-bottom">
           <div className="savia-period">
             <label htmlFor="savia-period">Período</label>
@@ -177,7 +178,7 @@ function Savia() {
           {pending ? <button type="button" className="savia-submit savia-stop" onClick={() => stop()}><Square className="size-4" aria-hidden="true" /> Detener</button>
             : <button type="submit" className="savia-submit" disabled={!hydrated}><Send className="size-4" aria-hidden="true" /> Consultar a Savia</button>}
         </div>
-        {error && <p role="alert" className="savia-form-error">{error}</p>}
+        {error && <div className="savia-error-panel"><p role="alert" className="savia-form-error">{error}</p><button type="submit" className="savia-text-button" disabled={pending}>Reintentar consulta</button></div>}
         {notice && <p role="status" className="savia-footnote">{notice}</p>}
       </form>
       <p id="savia-help" className="savia-help">Enter para enviar · Mayús + Enter para una nueva línea. Verifica las fuentes antes de tomar decisiones.</p>

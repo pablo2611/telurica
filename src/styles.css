@@ -519,3 +519,39 @@
 .terrain-viewport:fullscreen { width: 100vw; height: 100dvh; border-radius: 0; }
 
 .terrain-camera-controls { max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Savia workspace: restrained editorial hierarchy, readable conversation, durable controls. */
+.savia-studio { max-width: 1320px; display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 48px; align-items: start; }
+.savia-studio > .savia-topline { grid-column: 1 / -1; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+.savia-guide { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 90px; padding: 24px 20px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.savia-guide-mark { display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; }
+.savia-guide h2 { font-family: var(--font-display); font-size: 25px; line-height: 1.2; }
+.savia-guide p, .savia-guide ol { color: var(--muted-foreground); font-size: 12px; line-height: 1.9; margin-top: 12px; }
+.savia-guide > a { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--primary); font-size: 12px; margin-top: 10px; }
+.savia-guide > a svg { width: 16px; }
+.savia-guide > div { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 20px; }
+.savia-guide strong { font-size: 12px; }
+.savia-guide ol { list-style: decimal; padding-left: 18px; }
+.savia-studio > .savia-intro, .savia-studio > .savia-conversation, .savia-studio > .savia-composer, .savia-studio > .savia-help, .savia-studio > .savia-disclaimer { grid-column: 2; width: 100%; max-width: none; }
+.savia-studio .savia-intro { text-align: start; margin-top: 4px; }
+.savia-studio .savia-orb { display: none; }
+.savia-studio .savia-intro h1 { font-size: clamp(36px,4vw,56px); letter-spacing: -.04em; }
+.savia-studio .savia-intro-compact h1 { font-size: 28px; }
+.savia-studio .savia-starters { margin-top: 24px; }
+.savia-studio .savia-starters button { min-height: 90px; border-radius: 14px; padding: 18px; }
+.savia-studio .savia-assistant-message { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.savia-studio .savia-prose { font-size: 15px; line-height: 1.9; }
+.savia-studio .savia-user-message h2 { background: color-mix(in srgb,var(--primary) 12%,var(--background)); border-color: color-mix(in srgb,var(--primary) 25%,var(--border)); }
+.savia-studio .savia-composer { position: sticky; bottom: 12px; z-index: 12; border-color: color-mix(in srgb,var(--primary) 35%,var(--border)); box-shadow: 0 8px 32px #0003; background: var(--background); }
+.savia-studio .savia-composer textarea { font-size: 16px; min-height: 76px; }
+.savia-error-panel { border-top: 1px solid var(--border); margin-top: 12px; }
+.terrain-decision { padding: 24px; margin-top: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.terrain-decision h3 { font-family: var(--font-display); font-size: clamp(24px,3vw,34px); margin-top: 12px; }
+.terrain-decision > p:not(.terrain-kicker) { color: var(--muted-foreground); font-size: 13px; line-height: 1.9; margin-top: 12px; max-width: 900px; }
+.terrain-decision > strong { display: block; color: var(--warn); font-size: 13px; margin-top: 16px; }
+.terrain-decision a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; font-size: 12px; margin-top: 12px; }
+.terrain-zone-action { padding: 12px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.terrain-zone-action p { flex: 1 1 240px; color: var(--muted-foreground); font-size: 11px; line-height: 1.8; }
+.terrain-slope-key { position: absolute; top: 54px; left: 12px; right: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 10px; line-height: 1.7; background: var(--background); pointer-events: none; }
+@media(max-width:1000px) { .savia-studio { grid-template-columns: 190px minmax(0,1fr); column-gap: 24px; } .savia-guide { padding: 20px 14px; } }
+@media(max-width:760px) { .savia-studio { display: block; } .savia-guide { display: none; } .savia-studio .savia-composer { bottom: calc(76px + env(safe-area-inset-bottom)); } .savia-studio .savia-assistant-message { padding: 16px; } .savia-studio .savia-starters button { min-height: 120px; } .savia-studio .savia-intro { margin-top: 20px; } }

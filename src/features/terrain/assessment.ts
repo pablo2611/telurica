@@ -55,3 +55,17 @@ export function terrainRecommendations(reading: TerrainReading | null) {
     { title: "Uso de suelo y amenazas del entorno", body: "Verifica con el municipio y las entidades competentes uso de suelo, inundación, deslizamientos, licuefacción, restricciones ambientales y trazas de falla a escala local." },
   ];
 }
+
+
+export interface SlopeZone { longitude: number; latitude: number; slope: number; elevation: number }
+export function slopeZoneGeoJSON(zones: SlopeZone[]) {
+  return { type: "FeatureCollection" as const, features: zones.map(zone => {
+    const dy = 150 / 111195, dx = dy / Math.cos(zone.latitude * Math.PI / 180);
+    return { type: "Feature" as const, properties: { slope: zone.slope }, geometry: { type: "Polygon" as const, coordinates: [[[zone.longitude-dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude-dy],[zone.longitude+dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude+dy],[zone.longitude-dx,zone.latitude-dy]]] } };
+  }) };
+}
+export function terrainConclusion(reading: TerrainReading | null) {
+  if (!reading) return { title: "Información insuficiente para decidir", detail: "La topografía todavía no está disponible. No se puede establecer la aptitud para construir ni descartar peligro.", priority: "Pendiente de datos" };
+  if (reading.slopeDegrees >= 15) return { title: "Condición desfavorable observada: pendiente marcada", detail: "Antes de proyectar cortes, rellenos o cimentaciones, solicita una revisión de estabilidad de laderas y drenaje. El modelo regional no determina por sí solo si el terreno es inestable.", priority: "Priorizar estabilidad de ladera" };
+  return { title: "La pendiente no resuelve la aptitud del terreno", detail: "No se detecta pendiente regional marcada con el criterio orientativo de esta vista. Siguen sin evaluarse el suelo, inundación, licuefacción y requisitos locales; no puede concluirse que sea seguro construir.", priority: "Priorizar geotecnia y drenaje" };
+}

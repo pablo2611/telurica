@@ -54,3 +54,10 @@ Para amenaza probabilística se enlaza el visor oficial de GEM [Global Seismic H
 - Amenaza probabilística: enlace al [visor oficial GEM v2026.1](https://maps.openquake.org/map/gshm-v2026_1/), PGA en roca, 10% de excedencia en 50 años. No se toma un color de imagen como valor de PGA y no se ofrece un parámetro de diseño de parcela. El servicio ArcGIS de terceros `Panama_Seismic_Hazard` consultado no ofreció metadatos públicos utilizables sin autorización y no se integra.
 - Trazas: conjunto regional existente `tectonics.ts`; solo fallas corticales para proximidad. La distancia aproximada no define retiro edificable, no acredita falla activa en el predio ni localiza una ruptura.
 - Cálculo automático: organiza estudios necesarios; una pendiente ≥15° únicamente prioriza el texto de estabilidad de ladera. Ese umbral no es norma ni categoría de riesgo. Se conserva «Evaluación preliminar incompleta» para todos los puntos.
+
+
+## Análisis orientativo de pendientes · 03/12/2026
+
+La acción voluntaria «Analizar pendientes del entorno» calcula nueve celdas adyacentes de 300 m (900×900 m) usando el DEM Terrarium ya documentado, a zoom fijo 13. Se procesa secuencialmente para reutilizar la caché; cambiar de punto cancela el cálculo y retira la capa. No se muestran resultados parciales como completos. Los cortes de color <15°, 15–30° y ≥30° son bandas visuales de pendiente, no categorías de peligro ni límites legales. Los edificios conservan su color OSM: no se les atribuye seguridad o daño estructural.
+
+Fuente metodológica consultada: [USGS, What is a landslide hazard map?](https://www.usgs.gov/faqs/what-a-landslide-hazard-map). La susceptibilidad requiere considerar historial de deslizamientos, resistencia de suelo/roca y pendiente. [IPDE](https://www.ipde.gob.pa/geoservicios/) y GEM siguen como fuentes de consulta externa, sin extrapolar valores de provincia a parcela. La conclusión del panel distingue condiciones topográficas observadas, datos pendientes y prioridades profesionales, sin aprobar construcción.

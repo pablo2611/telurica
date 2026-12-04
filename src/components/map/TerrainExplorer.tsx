@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
 import { BASE_STYLE, PANAMA_BOUNDS } from "./SeismicMap";
 import { faultsGeoJSON } from "@/data/tectonics";
-import type { TerrainPoint } from "@/features/terrain/assessment";
+import { slopeZoneGeoJSON, type SlopeZone, type TerrainPoint } from "@/features/terrain/assessment";
 import type { SeismicEvent } from "@/features/seismic/types";
 import { cssColor } from "@/lib/css-color";
 
 interface Props {
   point: TerrainPoint | null;
+  slopeZones?: SlopeZone[];
   events: SeismicEvent[];
   onPick: (point: TerrainPoint) => void;
   satellite: boolean;
@@ -15,7 +16,7 @@ interface Props {
   buildings: boolean;
 }
 
-export function TerrainExplorer({ point, events, onPick, satellite, terrain, buildings }: Props) {
+export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, terrain, buildings }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -77,6 +78,9 @@ export function TerrainExplorer({ point, events, onPick, satellite, terrain, bui
           instance.addLayer({ id: "terrain-faults", type: "line", source: "terrain-faults", paint: { "line-color": cssColor("--warn"), "line-width": 2, "line-dasharray": [3, 2], "line-opacity": 0.8 } });
           instance.addSource("terrain-events", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           instance.addLayer({ id: "terrain-events", type: "circle", source: "terrain-events", paint: { "circle-color": cssColor("--primary"), "circle-radius": 4, "circle-stroke-color": cssColor("--foreground"), "circle-stroke-width": 1, "circle-opacity": 0.75 } });
+          instance.addSource("slope-zones", { type: "geojson", data: slopeZoneGeoJSON([]) });
+          instance.addLayer({ id: "slope-zones", type: "fill", source: "slope-zones", paint: { "fill-color": ["step", ["get", "slope"], cssColor("--primary"), 15, cssColor("--warn"), 30, cssColor("--destructive")], "fill-opacity": 0.45 } });
+          instance.addLayer({ id: "slope-zone-lines", type: "line", source: "slope-zones", paint: { "line-color": cssColor("--foreground"), "line-width": 1 } });
           setReady(true);
         });
         observer = new ResizeObserver(() => instance?.resize()); observer.observe(host.current);
@@ -113,6 +117,10 @@ export function TerrainExplorer({ point, events, onPick, satellite, terrain, bui
     map.current?.easeTo({ pitch: terrain || buildings ? 50 : 0, duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250 });
   }, [ready, terrain, buildings]);
 
+  useEffect(() => {
+    if (ready) map.current?.getSource<GeoJSONSource>("slope-zones")?.setData(slopeZoneGeoJSON(slopeZones ?? []));
+  }, [ready, slopeZones]);
+
   function orient(options: { bearing?: number; pitch?: number; center?: [number, number]; zoom?: number }) {
     map.current?.easeTo({ ...options, duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250 });
   }
@@ -144,6 +152,7 @@ export function TerrainExplorer({ point, events, onPick, satellite, terrain, bui
       <p>PC: arrastra con botón derecho para girar e inclinar. Móvil: gira con dos dedos y deslízalos juntos para inclinar.</p>
       {satellite && <p>Al acercarte mucho se amplía la última imagen disponible; no añade detalle nuevo.</p>}
     </details>}
+    {!!slopeZones?.length && <span className="terrain-slope-key">Pendiente regional · turquesa &lt;15° · ámbar 15–30° · rojo ≥30°. No clasifica edificios ni aptitud.</span>}
     {ready && !settled && <span className="terrain-tile-status">Actualizando la vista…</span>}
     {layerWarning && <p className="terrain-layer-warning" role="status">{layerWarning}</p>}
   </div>;

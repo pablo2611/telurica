@@ -51,3 +51,17 @@ export async function readTerrain(point: TerrainPoint, signal: AbortSignal): Pro
   });
   return { ...terrainGradient(heights[0]!, heights[1]!, heights[2]!, heights[3]!, heights[4]!), sampledAt: new Date().toISOString() };
 }
+
+
+/** Nine adjacent 300 m cells, sequential to reuse tiles and bound provider requests. */
+export async function readSlopeZones(point: TerrainPoint, signal: AbortSignal) {
+  const zones: import("./assessment").SlopeZone[] = [];
+  const dy = 300 / 111195, dx = dy / Math.cos(point.latitude * Math.PI / 180);
+  for (let row = -1; row <= 1; row++) for (let column = -1; column <= 1; column++) {
+    if (signal.aborted) throw signal.reason;
+    const location = { longitude: point.longitude + column * dx, latitude: point.latitude + row * dy };
+    const reading = await readTerrain(location, signal);
+    zones.push({ ...location, slope: reading.slopeDegrees, elevation: reading.elevation });
+  }
+  return zones;
+}

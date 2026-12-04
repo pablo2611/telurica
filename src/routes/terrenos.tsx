@@ -8,7 +8,7 @@ import { seismicQuery } from "@/features/seismic/queries";
 import { periodStart, type PeriodId } from "@/features/seismic/periods";
 import { findProvince } from "@/features/seismic/geo";
 import { fmtDateTime, fmtMag, placeOf } from "@/features/seismic/format";
-import { nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
+import { terrainConclusion, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { useHydrated } from "@/hooks/use-hydrated";
 
 export const Route = createFileRoute("/terrenos")({
@@ -21,6 +21,8 @@ export const Route = createFileRoute("/terrenos")({
 });
 
 const readElevation = createClientOnlyFn(async (point: TerrainPoint, signal: AbortSignal) => (await import("@/features/terrain/elevation.client")).readTerrain(point, signal));
+
+const readZones = createClientOnlyFn(async (point: TerrainPoint, signal: AbortSignal) => (await import("@/features/terrain/elevation.client")).readSlopeZones(point, signal));
 
 const EMPTY_EVENTS: import("@/features/seismic/types").SeismicEvent[] = [];
 
@@ -39,6 +41,9 @@ function Terrenos() {
   const [buildings, setBuildings] = useState(false);
   const [period, setPeriod] = useState<PeriodId>("90d");
   const [radius, setRadius] = useState(25);
+  const [zones, setZones] = useState<SlopeZone[]>([]);
+  const [zonesState, setZonesState] = useState("");
+  const zoneRequest = useRef<AbortController | null>(null);
   const [reading, setReading] = useState<TerrainReading | null>(null);
   const [elevationState, setElevationState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [elevationError, setElevationError] = useState("");
@@ -53,6 +58,7 @@ function Terrenos() {
   useEffect(() => {
     if (!point) return;
     const controller = new AbortController();
+    zoneRequest.current?.abort(); setZones([]); setZonesState("");
     setReading(null); setElevationState("loading"); setElevationError("");
     const timer = window.setTimeout(() => {
       void Promise.resolve(readElevation(point, controller.signal))
@@ -62,9 +68,19 @@ function Terrenos() {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [point]);
 
+  useEffect(() => () => zoneRequest.current?.abort(), []);
+  async function analyzeZones() {
+    if (!point) return;
+    zoneRequest.current?.abort();
+    const controller = new AbortController(); zoneRequest.current = controller;
+    setZonesState("Calculando pendientes del entorno…");
+    try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve zonas calculadas con elevación real. Los umbrales son orientativos, no normativos."); } }
+    catch { if (!controller.signal.aborted) setZonesState("No se completó el análisis de pendientes. No se muestran zonas parciales como resultado completo."); }
+  }
   function choose(next: TerrainPoint) {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
+    zoneRequest.current?.abort(); setZones([]); setZonesState("");
     setError(""); setReading(null); setElevationState("loading"); setPoint(next); setLatitude(next.latitude.toFixed(6)); setLongitude(next.longitude.toFixed(6));
     void navigate({ search: { lat: Number(next.latitude.toFixed(6)), lon: Number(next.longitude.toFixed(6)) }, replace: true, resetScroll: false });
   }
@@ -87,7 +103,7 @@ function Terrenos() {
   function download() {
     if (!point) return;
     const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province,
-      topography: reading, topographyStatus: elevationState, regionalFault: fault,
+      slopeZones: zones, conclusion: terrainConclusion(reading), topography: reading, topographyStatus: elevationState, regionalFault: fault,
       seismicity: statistics && catalog.data ? { period: catalog.data.range, radiusKm: radius, count: statistics.count, maxMagnitude: statistics.maxMagnitude, nearestEpicenterKm: statistics.closest?.distanceKm ?? null } : null,
       pending: ["Geotecnia y sondeos del predio", "Parámetros normativos y microzonificación", "Geología local y nivel freático", "Licuefacción, inundación y deslizamientos", "Uso de suelo y restricciones"],
       recommendations, limitations: "No determina aptitud constructiva ni probabilidad de un próximo sismo. Pendiente regional aproximada; las trazas de falla no tienen precisión predial. Edificios OSM no representan un levantamiento ni un inventario completo.",
@@ -120,13 +136,15 @@ function Terrenos() {
 
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
         <div className="terrain-map-toolbar"><div role="group" aria-label="Fondo del mapa"><button type="button" aria-pressed={satellite} onClick={() => setSatellite(true)}>Satélite</button><button type="button" aria-pressed={!satellite} onClick={() => setSatellite(false)}>Calles</button></div><div role="group" aria-label="Capas tridimensionales"><button type="button" aria-pressed={terrain} onClick={() => setTerrain(value => !value)}><Mountain aria-hidden="true" /> Relieve 3D</button><button type="button" aria-pressed={buildings} onClick={() => setBuildings(value => !value)}><Building2 aria-hidden="true" /> Edificios 3D</button></div></div>
-        <TerrainExplorer point={point} events={mapEvents} onPick={choose} satellite={satellite} terrain={terrain} buildings={buildings} />
+        <TerrainExplorer slopeZones={zones} point={point} events={mapEvents} onPick={choose} satellite={satellite} terrain={terrain} buildings={buildings} />
+        {point && <div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Analizar pendientes del entorno</button><p role="status">{zonesState || "Calcula una cuadrícula de 900 × 900 m alrededor del punto. No colorea edificios como seguros o peligrosos."}</p></div>}
         <p className="terrain-map-caption">Arrastra para explorar; en móvil usa dos dedos. Los edificios se muestran al acercarte a escala de calle (zoom 15 o superior), según la cobertura de OSM. Sus alturas pueden ser aproximadas. Las líneas discontinuas son trazas tectónicas regionales.</p>
       </section>
     </div>
 
     {!point ? <section className="terrain-empty"><Ruler aria-hidden="true" /><h2>Tu ficha empieza en un punto.</h2><p>Elige una ubicación para consultar relieve, actividad sísmica cercana, referencias tectónicas y estudios pendientes.</p></section> : <section className="terrain-report" aria-labelledby="terrain-report-title">
       <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Descargar ficha</button><button type="button" onClick={() => window.print()}><Printer aria-hidden="true" /> Imprimir / PDF</button></div></div>
+      <div className="terrain-decision"><p className="terrain-kicker">Conclusión del análisis disponible</p><h3>{terrainConclusion(reading).title}</h3><p>{terrainConclusion(reading).detail}</p><strong>{terrainConclusion(reading).priority}</strong><p>¿Puedo construir? No determinado. ¿Se puede descartar peligro? No, faltan estudios locales.</p><a href="https://www.usgs.gov/faqs/what-a-landslide-hazard-map" target="_blank" rel="noopener noreferrer">Cómo se evalúa la susceptibilidad a deslizamientos · USGS</a></div>
       <div className="terrain-assessment-status"><strong>Evaluación preliminar incompleta</strong><p>Esta ficha reúne observaciones públicas. La aptitud constructiva requiere estudios del predio y revisión profesional. No asignamos porcentajes de seguridad ni una autorización para construir.</p></div>
 
       <div className="terrain-metrics">
