@@ -150,6 +150,7 @@
     font-family: var(--font-sans);
     font-size: var(--type-body);
     line-height: 1.65;
+    overflow-wrap: anywhere;
     -webkit-font-smoothing: antialiased;
   }
   p { text-wrap: pretty; }
@@ -758,3 +759,17 @@
 .maplibregl-ctrl-scale { font-size: 0.875rem; line-height: 1.5; min-height: 1.5rem; }
 .education-page p, .education-page dd { max-inline-size: 75ch; line-height: 1.75; }
 @media(min-width:721px) and (max-width:1100px) { .terrain-workspace { grid-template-columns: 1fr; } }
+
+/* Text enlargement must reflow instead of escaping its container. */
+.terrain-activity-chart > div, .sources-stage-detail > div, .savia-starters button > span { min-width: 0; }
+.savia-submit { white-space: normal; max-width: 100%; }
+.terrain-watch-status { color: var(--foreground); }
+.toaster [data-sonner-toast][data-styled=true] [data-title] { font-size: 1.125rem; line-height: 1.5; color: var(--foreground); }
+.toaster [data-sonner-toast][data-styled=true] [data-description] { font-size: 1.0625rem; line-height: 1.6; color: var(--muted-foreground); }
+@media(max-width:800px) { .terrain-activity-chart { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:620px) {
+ .savia-starters { grid-template-columns: 1fr; }
+ .terrain-chart-bars > div { min-width: 0; }
+ .terrain-chart-bars span { width: max-content; min-width: 100%; position: relative; left: 50%; transform: translateX(-50%); overflow-wrap: normal; }
+ .terrain-chart-bars > div:nth-child(3n+2) > span, .terrain-chart-bars > div:nth-child(3n+3) > span { visibility: hidden; }
+}

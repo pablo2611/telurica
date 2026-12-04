@@ -41,7 +41,7 @@ export function Logo() {
 export function SiteHeader() {
   return (
     <header className="glass sticky top-0 z-40 border-b border-hairline pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex min-h-16 max-w-[1800px] items-center gap-3 px-4 py-2 xl:gap-5 lg:px-8">
+      <div className="mx-auto flex flex-wrap min-h-16 max-w-[1800px] items-center gap-3 px-4 py-2 xl:gap-5 lg:px-8">
         <Logo />
         <nav aria-label="Principal" className="min-w-0 overflow-x-auto hidden min-[90rem]:block">
           <ul className="flex items-center gap-0.5 rounded-full border border-hairline bg-surface/50 p-1">
