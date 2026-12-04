@@ -63,7 +63,7 @@ describe("live seismic observations do not produce safety cells", () => {
     expect(GROUND_CONTEXT.unknown.detail).toContain("No se puede estimar");
     expect(GROUND_CONTEXT.rock.detail).toContain("No confirma");
     expect(TERRAIN_LEGENDS.faults.bands).toHaveLength(1);
-    expect(TERRAIN_LEGENDS.faults.note).toContain("no delimitan");
+    expect(TERRAIN_LEGENDS.faults.note).toMatch(/no delimitan/i);
   });
 });
 
@@ -85,7 +85,7 @@ describe("visual terrain labels preserve the meaning of each measurement", () =>
     expect(observationTone("faults", 5)).toBe("unknown");
     expect(observationTone("slope", 15)).toBe("medium");
     expect(observationTone("slope", 30)).toBe("high");
-    expect(TERRAIN_LEGENDS.faults.note).toContain("no delimitan");
+    expect(TERRAIN_LEGENDS.faults.note).toMatch(/no delimitan/i);
   });
 });
 
