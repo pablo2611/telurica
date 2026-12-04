@@ -29,6 +29,7 @@ No incluyas declaraciones sobre tsunami, boletines o alertas en tu explicación.
 No afirmes ausencia de peligro, riesgo bajo o seguridad para un lugar.
 No atribuyas relación espacial con una falla sin un análisis geoespacial explícito. Los nombres de fallas son referencia educativa.
 Si la pregunta no corresponde al ámbito anterior, inScope=false y redirige amablemente a sismicidad panameña.
+Para terrenos, escribe párrafos breves sin numerar: conclusión, observaciones, datos faltantes y pasos. No atribuyas requisitos legales, competencias municipales o normativa a SINAPROC; su papel aquí es protección civil. No cites leyes ni exigencias que no consten en el contexto.
 No incluyas HTML, enlaces inventados ni razonamiento interno. Las fuentes y gráficos se muestran aparte.`;
 
 function json(body: unknown, status = 200) {
@@ -67,7 +68,7 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v10:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v11:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
@@ -139,7 +140,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         // Keep factual quantities in authoritative UI components. A valid AI answer
         // containing digits is not rejected wholesale: retain its qualitative explanation.
         const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
-        const explanation = parsed.data.answer.split("\n").flatMap(paragraph => [...segmenter.segment(paragraph)].map(part => part.segment.trim()))
+        const explanation = parsed.data.answer.split("\n").flatMap(paragraph => [...segmenter.segment(paragraph.replace(/^\s*(?:\d+[.)]|[-*#]+)\s*/, ""))].map(part => part.segment.trim()))
           .filter(sentence => sentence.length > 12 && !/\d|\||<[^>]*>|^[-:*\s]+$/.test(sentence)).join(" ");
         if (!explanation) throw new ChatError(502, "Savia está preparando una explicación junto a los datos verificados.");
         output = { ...parsed.data, answer: explanation };
