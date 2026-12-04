@@ -12,7 +12,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Bot, Building2, Download, LocateFixed, MapPin, Mountain, Printer, Ruler, ScanSearch } from "lucide-react";
+import { Bot, Building2, Download, LocateFixed, MapPin, Activity, Printer, Ruler, ScanSearch } from "lucide-react";
 import { TerrainExplorer } from "@/components/map/TerrainExplorer";
 import { seismicQuery } from "@/features/seismic/queries";
 import { periodStart, type PeriodId } from "@/features/seismic/periods";
@@ -128,7 +128,7 @@ function Terrenos() {
     choose({ latitude: Number(latitude.replace(",", ".")), longitude: Number(longitude.replace(",", ".")), zoom: 15 });
   }
   const province = point ? findProvince(point.longitude, point.latitude) : null;
-  const prompt = point ? `Ayúdame a preparar los estudios necesarios antes de construir en ${province ?? "Panamá"}. Punto de referencia: ${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}. La ficha preliminar tiene ${reading ? `pendiente regional aproximada de ${reading.slopeDegrees.toFixed(1)} grados en una ventana de 300 metros` : "elevación pendiente de verificar"}. No dispongo de sondeos, microzonificación ni evaluación local de inundación o licuefacción. Explica qué debería solicitar a un profesional; no certifiques aptitud del terreno.` : "";
+  const prompt = point ? `Ayúdame a preparar los estudios necesarios antes de construir en ${province ?? "Panamá"}. Uso previsto: ${CONSTRUCTION_USES[project].label}. Punto de referencia: ${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}. Prioriza fallas próximas, historial de eventos, magnitudes, profundidades y distancias para orientar suelo, cimentación y estructura. No dispongo de sondeos ni microzonificación. No certifiques aptitud ni probabilidades para este terreno.` : "";
 
   latestReport.current = point ? { point, province, radius, reading, zones, land: landContext.kind !== "unknown" ? landContext : coverContext, projectType: project, catalog: catalog.data, dataAvailable: sourcesAvailable && !catalog.isError, analysis, layer: seismicOverlay ? seismicMetric === "faults" ? "Trazas regionales de falla" : "Radio de consulta, fallas regionales y eventos registrados" : slopeVisible ? "Zonas orientativas de inclinación" : "Sin observaciones superpuestas" } : null;
   async function exportPdf(openViewer = false) {
@@ -159,7 +159,7 @@ function Terrenos() {
 
   function download() {
     if (!point) return;
-    const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province, mappedLandContext: landContext.kind !== "unknown" ? landContext : coverContext,
+    const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province, projectType: project, mappedLandContext: landContext.kind !== "unknown" ? landContext : coverContext,
       slopeZones: zones, conclusion: terrainConclusion(reading), topography: reading, topographyStatus: elevationState, regionalFault: fault,
       seismicity: statistics && catalog.data ? { period: catalog.data.range, radiusKm: radius, count: statistics.count, maxMagnitude: statistics.maxMagnitude, nearestEpicenterKm: statistics.closest?.distanceKm ?? null } : null,
       pending: ["Geotecnia y sondeos del predio", "Parámetros normativos y microzonificación", "Geología local y nivel freático", "Licuefacción, inundación y deslizamientos", "Uso de suelo y restricciones"],
@@ -172,7 +172,7 @@ function Terrenos() {
   return <main className="terrain-page">
     <header className="terrain-header">
       <div><p className="terrain-kicker"><ScanSearch aria-hidden="true" /> Evaluación sísmica previa a construir</p><h1>Antes de construir,<br /><em>conoce el lugar.</em></h1><p>Analiza las fallas regionales y los sismos registrados alrededor del sitio antes de proyectar una casa, edificio o instalación de empresa.</p></div>
-      <div className="terrain-header-note"><Mountain aria-hidden="true" /><span>Vista desde arriba · datos OSM<br />Datos abiertos, sin claves adicionales</span></div>
+      <div className="terrain-header-note"><Activity aria-hidden="true" /><span>Fallas · magnitudes · distancias<br />Antecedentes sísmicos del sitio</span></div>
     </header>
 
     <div className="terrain-workspace">
@@ -188,7 +188,7 @@ function Terrenos() {
         <button type="button" className="terrain-location" disabled={!hydrated || gpsPending} onClick={locate}><LocateFixed aria-hidden="true" />{gpsPending ? "Obteniendo ubicación…" : "Usar mi ubicación"}</button>
         {error && <p role="alert" className="terrain-error">{error}</p>}
         <div className="terrain-context"><div><label htmlFor="terrain-project">¿Qué quieres construir?</label><select id="terrain-project" value={project} onChange={event => { setAnalysis(null); setProject(event.target.value as ConstructionUse); }}>{Object.entries(CONSTRUCTION_USES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select></div><div><label htmlFor="terrain-period">Catálogo sísmico</label><select id="terrain-period" value={period} onChange={event => setPeriod(event.target.value as PeriodId)}><option value="30d">30 días</option><option value="90d">90 días</option><option value="365d">1 año</option></select></div><div><label htmlFor="terrain-radius">Radio alrededor del punto</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value) as 5 | 25 | 50)}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div></div>
-        <p className="terrain-privacy">Las fuentes cartográficas reciben las coordenadas y las teselas consultadas. No se guarda la ubicación en una cuenta. Savia solo se consulta cuando envías tu pregunta.</p>
+        <p className="terrain-privacy">Las fuentes cartográficas reciben las coordenadas y las teselas consultadas. No se guarda la ubicación en una cuenta. Savia se consulta al enviar una pregunta o generar el informe con análisis.</p>
       </aside>
 
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
