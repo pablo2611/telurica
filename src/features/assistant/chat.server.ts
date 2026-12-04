@@ -39,6 +39,7 @@ Para construir, explica la necesidad de microzonificación, normativa vigente, e
 remitiendo a Universidad de Panamá y SINAPROC. Nunca certifiques dónde construir o dónde no construir.
 No incluyas declaraciones sobre tsunami, boletines o alertas en tu explicación. Su evaluación corresponde a las fuentes oficiales que se enlazan aparte.
 No afirmes ausencia de peligro, riesgo bajo o seguridad para un lugar.
+Un campo null o unknown significa que no se ha verificado: no describas pendientes variables, suaves o marcadas si faltan reading y surroundings. No infieras geología de la cobertura. No afirmes secuencias, actividad aislada, activación de una falla ni niveles de peligro a partir del recuento reciente. Distingue una observación disponible de una condición que habría que estudiar.
 No atribuyas relación espacial con una falla sin un análisis geoespacial explícito. Los nombres de fallas son referencia educativa.
 Si la pregunta no corresponde al ámbito anterior, inScope=false y redirige amablemente a sismicidad panameña.
 Para terrenos, escribe párrafos breves sin numerar: conclusión, observaciones, datos faltantes y pasos. No atribuyas requisitos legales, competencias municipales o normativa a SINAPROC; su papel aquí es protección civil. No cites leyes ni exigencias que no consten en el contexto.
@@ -170,8 +171,17 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         // Keep factual quantities in authoritative UI components. A valid AI answer
         // containing digits is not rejected wholesale: retain its qualitative explanation.
         const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
-        const explanation = parsed.data.answer.split("\n").map(paragraph => [...segmenter.segment(paragraph.replace(/^\s*(?:\d+[.)]|[-*#]+)\s*/, ""))].map(part => part.segment.trim())
+        let explanation = parsed.data.answer.split("\n").map(paragraph => [...segmenter.segment(paragraph.replace(/^\s*(?:\d+[.)]|[-*#]+)\s*/, ""))].map(part => part.segment.trim())
           .filter(sentence => sentence.length > 12 && !/\d|\||<[^>]*>|^[-:*\s]+$/.test(sentence)).join(" ")).filter(Boolean).join(input.terrain ? "\n\n" : " ");
+        if (input.terrain && !explanation.includes("\n") && explanation.length > 500) {
+          const paragraphs: string[] = []; let current = "";
+          for (const part of segmenter.segment(explanation)) {
+            if (current.length >= 220) { paragraphs.push(current.trim()); current = ""; }
+            current += part.segment;
+          }
+          if (current.trim()) paragraphs.push(current.trim());
+          explanation = paragraphs.join("\n\n");
+        }
         if (!explanation) throw new ChatError(502, "Savia está preparando una explicación junto a los datos verificados.");
         output = { ...parsed.data, answer: explanation };
         break;

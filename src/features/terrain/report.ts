@@ -19,6 +19,7 @@ export function terrainReportSnapshot(input: TerrainReportInput) {
   const observed = input.dataAvailable && input.catalog ? nearbySeismicity(input.point, input.catalog.events, input.radius) : null;
   return {
     ...input, generatedAt: new Date().toISOString(),
+    analysis: input.analysis?.terrainContext && input.analysis.terrainContext.radiusKm === input.radius && Math.abs(input.analysis.terrainContext.latitude - input.point.latitude) < 0.000001 && Math.abs(input.analysis.terrainContext.longitude - input.point.longitude) < 0.000001 ? input.analysis : null,
     fault: nearestRegionalFault(input.point),
     observations: observed ? { count: observed.count, maxMagnitude: observed.maxMagnitude, closestKm: observed.closest?.distanceKm ?? null,
       latest: observed.nearby.slice(0, 20).map(row => ({ distanceKm: row.distanceKm, event: row.event })) } : null,
