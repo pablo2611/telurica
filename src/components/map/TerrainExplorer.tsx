@@ -9,6 +9,8 @@ import { faultsGeoJSON } from "@/data/tectonics";
 import { nearestRegionalFault, type SlopeZone, type TerrainPoint } from "@/features/terrain/assessment";
 import type { SeismicEvent } from "@/features/seismic/types";
 import { cssColor } from "@/lib/css-color";
+import { describeSlope, SLOPE_ICON_Y } from "@/features/terrain/slope-reading";
+import { TerrainSlopeReading } from "./TerrainSlopeReading";
 
 interface Props {
   point: TerrainPoint | null;
@@ -35,6 +37,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
   const marker = useRef<Marker | null>(null);
   const pick = useRef(onPick); pick.current = onPick;
   const [selectedInfo, setSelectedInfo] = useState("");
+  const [selectedSlope, setSelectedSlope] = useState<SlopeZone | null>(null);
   const [ready, setReady] = useState(false);
   const [camera, setCamera] = useState({ bearing: 0, pitch: 0, zoom: 6 });
   const [settled, setSettled] = useState(false);
@@ -99,11 +102,11 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
               const center = feature.geometry.coordinates as [number, number];
               void instance.getSource<GeoJSONSource>("terrain-events")?.getClusterExpansionZoom(Number(props["cluster_id"])).then(zoom => instance?.easeTo({ center, zoom })); return;
             }
-            if (props?.["slope"] != null) { setSelectedInfo(`Muestra topográfica: ${Number(props["slope"]).toFixed(1)}° de pendiente · elevación aproximada ${Math.round(Number(props["elevation"]))} m. No es un límite de seguridad.`); return; }
+            if (props?.["slope"] != null && feature?.geometry.type === "Point") { setSelectedInfo(""); setSelectedSlope({ slope: Number(props["slope"]), elevation: Number(props["elevation"]), longitude: feature.geometry.coordinates[0]!, latitude: feature.geometry.coordinates[1]! }); return; }
             if (props?.["eventId"]) { setSelectedInfo(`Sismo M ${props["magnitude"] ?? "sin dato"} · ${props["place"]} · ${props["time"]} · epicentro registrado, no intensidad en tu terreno.`); return; }
             if (selectedPoint.current) return;
           }
-          setPickMode(false); setSelectedInfo("");
+          setPickMode(false); setSelectedInfo(""); setSelectedSlope(null);
           pick.current({ longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: Math.max(13, instance.getZoom()) });
         });
         instance.on("error", event => {
@@ -123,8 +126,17 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
           instance.addLayer({ id: "terrain-cluster-count", type: "symbol", source: "terrain-events", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Regular"], "text-size": 17 }, paint: { "text-color": cssColor("--background") } });
           instance.addLayer({ id: "terrain-events", type: "circle", source: "terrain-events", filter: ["!", ["has", "point_count"]], paint: { "circle-color": cssColor("--primary"), "circle-radius": 5, "circle-stroke-color": cssColor("--foreground"), "circle-stroke-width": 1 } });
           instance.addSource("slope-samples", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          instance.addLayer({ id: "slope-samples", type: "circle", source: "slope-samples", paint: { "circle-color": ["step", ["get", "slope"], cssColor("--terrain-low"), 15, cssColor("--warn"), 30, cssColor("--terrain-high")], "circle-radius": 8, "circle-stroke-color": cssColor("--foreground"), "circle-stroke-width": 2 } });
-          instance.addLayer({ id: "slope-labels", type: "symbol", source: "slope-samples", layout: { "text-field": ["concat", ["to-string", ["get", "label"]], "°"], "text-font": ["Noto Sans Regular"], "text-size": 17, "text-offset": [0, 1.25], "text-allow-overlap": false }, paint: { "text-color": cssColor("--foreground"), "text-halo-color": cssColor("--background"), "text-halo-width": 2 } });
+          for (const [kind, top] of Object.entries(SLOPE_ICON_Y)) {
+            const canvas = document.createElement("canvas"); canvas.width = 120; canvas.height = 80;
+            const ctx = canvas.getContext("2d"); if (!ctx) continue;
+            const color = cssColor(kind === "very-steep" ? "--terrain-high" : kind === "steep" ? "--warn" : "--terrain-low");
+            ctx.fillStyle = cssColor("--background"); ctx.fillRect(0, 0, 120, 80);
+            ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(1, 1, 118, 78);
+            ctx.translate(10, 12); ctx.beginPath(); ctx.moveTo(8, 40); ctx.lineTo(92, top); ctx.lineTo(92, 56); ctx.lineTo(8, 56); ctx.closePath(); ctx.globalAlpha = .24; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.moveTo(8, 40); ctx.lineTo(92, top); ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.stroke();
+            instance.addImage(`slope-${kind}`, ctx.getImageData(0, 0, 120, 80), { pixelRatio: 2 });
+          }
+          instance.addLayer({ id: "slope-samples", type: "symbol", source: "slope-samples", layout: { "icon-image": ["concat", "slope-", ["get", "kind"]], "icon-allow-overlap": false, "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 17, "text-offset": [0, 2.1], "text-max-width": 8, "text-allow-overlap": false, "symbol-sort-key": ["get", "priority"] }, paint: { "text-color": cssColor("--foreground"), "text-halo-color": cssColor("--background"), "text-halo-width": 2 } });
           setReady(true);
         });
         observer = new ResizeObserver(() => instance?.resize()); observer.observe(host.current);
@@ -152,8 +164,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
 
   useEffect(() => {
     const instance = map.current; if (!ready || !instance) return;
-    instance.getSource<GeoJSONSource>("slope-samples")?.setData({ type: "FeatureCollection", features: (seismicOverlay ? [] : slopeZones ?? []).map(zone => ({ type: "Feature", properties: { slope: zone.slope, elevation: zone.elevation, label: zone.slope.toFixed(1) }, geometry: { type: "Point", coordinates: [zone.longitude, zone.latitude] } })) });
-    setSelectedInfo("");
+    instance.getSource<GeoJSONSource>("slope-samples")?.setData({ type: "FeatureCollection", features: (seismicOverlay ? [] : slopeZones ?? []).map(zone => ({ type: "Feature", properties: { slope: zone.slope, elevation: zone.elevation, ...describeSlope(zone.slope), priority: point && Math.abs(point.latitude - zone.latitude) < .00001 && Math.abs(point.longitude - zone.longitude) < .00001 ? -1 : -zone.slope / 100 }, geometry: { type: "Point", coordinates: [zone.longitude, zone.latitude] } })) });
+    setSelectedInfo(""); setSelectedSlope(null);
     const showEvents = seismicOverlay && seismicMetric === "activity";
     for (const id of ["terrain-events", "terrain-clusters", "terrain-cluster-count"]) instance.setLayoutProperty(id, "visibility", showEvents ? "visible" : "none");
     const showFaults = seismicOverlay && seismicMetric === "faults";
@@ -230,12 +242,13 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
 
   return <div className="terrain-map-shell">
     {ready && <div className="terrain-map-actions"><p>{pickMode ? "Toca el mapa para elegir otro punto" : "Vista desde arriba · norte arriba"}</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-pressed={pickMode} onClick={() => setPickMode(value => !value)}>Cambiar punto</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: seismicOverlay ? 12.5 : 14, pitch: 0, bearing: 0 })}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div></div>}
-    <div className="terrain-viewport" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-samples" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
+    <div className="terrain-viewport" data-slope-format="terrain-labels" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-samples" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
     <div ref={host} className="terrain-canvas" role="region" aria-label="Mapa desde arriba para explorar terrenos de Panamá" />
     {!ready && !failure && <p className="terrain-map-loading" role="status">Cargando el visor de Panamá…</p>}
     {failure && <p className="terrain-map-loading">{failure}</p>}
     </div>
     <div className="terrain-map-feedback" role="status">{ready && !settled ? "Actualizando la vista…" : ""}{seismicOverlay && seismicMetric === "activity" && seismicEvents === undefined && point ? " Catálogo sísmico pendiente de cargar." : ""}{layerWarning && <p>{layerWarning}</p>}</div>
     {selectedInfo && <div className="terrain-cell-detail" aria-live="polite"><strong>Detalle de la observación</strong><span>{selectedInfo}</span><button type="button" onClick={() => setSelectedInfo("")}>Cerrar detalle</button></div>}
+    {selectedSlope && <div className="terrain-cell-detail"><TerrainSlopeReading zone={selectedSlope} /><button type="button" onClick={() => setSelectedSlope(null)}>Cerrar detalle del terreno</button></div>}
   </div>;
 }

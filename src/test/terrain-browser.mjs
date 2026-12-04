@@ -26,7 +26,7 @@ try {
     await page.getByRole("heading", { name: "Antes de construir, conoce el lugar." }).waitFor();
     await page.getByRole("button", { name: "Boquete Montaña", exact: true }).click();
     await page.getByRole("heading", { name: "Chiriquí", exact: true }).waitFor();
-    await page.locator(".terrain-readout").nth(1).locator("strong").filter({ hasText: /^[0-9.]+°$/ }).waitFor({ timeout: 25000 });
+    await page.locator(".terrain-readout").nth(1).locator("strong").filter({ hasText: /^(Casi plano|Subida suave|Empinado|Muy empinado)$/ }).waitFor({ timeout: 25000 });
     await page.getByText("Vista desde arriba · norte arriba", { exact: true }).waitFor();
     const viewport = page.locator(".terrain-viewport");
     await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
@@ -38,6 +38,11 @@ try {
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
+    assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-labels");
+    const sample = page.locator(".terrain-slope-matrix summary").first();
+    await sample.focus(); await page.keyboard.press("Enter");
+    await page.locator(".terrain-slope-matrix details[open]").getByText("de desnivel por cada 10 m horizontales.", { exact: false }).waitFor();
+    await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Sin colores", exact: true }).click();
     assert.equal(await page.locator(".terrain-map-section > .terrain-legend").count(), 0);
     assert.equal(await viewport.locator(".terrain-legend, .terrain-map-actions, .terrain-cell-detail").count(), 0);

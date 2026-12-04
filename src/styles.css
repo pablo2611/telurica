@@ -801,3 +801,33 @@
 .terrain-band-meter i:first-child { background: var(--terrain-low); }
 @media(prefers-reduced-motion:no-preference) { .terrain-ai-progress > svg { animation: terrain-ai-turn 2s linear infinite; } }
 @keyframes terrain-ai-turn { to { transform: rotate(360deg); } }
+
+/* Inclination is explained by shape and words; technical values are disclosed on demand. */
+.terrain-slope-picture { display: block; width: 100px; height: 56px; color: var(--observation-color,var(--terrain-low)); flex: 0 0 auto; }
+.terrain-slope-legend ul { gap: 16px; align-items: start; }
+.terrain-slope-legend li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex: 1 1 130px; color: var(--foreground); }
+.terrain-slope-legend .terrain-slope-picture { width: 80px; height: 45px; }
+.terrain-slope-reading { display: flex; align-items: start; gap: 24px; }
+.terrain-slope-reading > div { min-width: 0; }
+.terrain-slope-reading > svg { width: 140px; height: 80px; }
+.terrain-slope-reading h3 { font-size: 1.625rem; font-weight: 600; color: var(--foreground); }
+.terrain-slope-reading p { max-width: 65ch; line-height: 1.7; margin-block: 10px; color: var(--foreground); }
+.terrain-slope-reading p + p { font-size: var(--type-caption); color: var(--muted-foreground); }
+.terrain-slope-reading summary, .terrain-slope-matrix summary, .terrain-readout summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--foreground); }
+.terrain-slope-matrix > div { padding: 6px 12px 14px; }
+.terrain-slope-matrix summary { list-style: none; }
+.terrain-slope-matrix summary::-webkit-details-marker { display: none; }
+.terrain-slope-matrix summary:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.terrain-slope-matrix .terrain-slope-picture { margin: 8px auto 0; max-width: 100%; }
+.terrain-slope-matrix strong { font-size: 1.125rem; color: var(--foreground); margin: 4px 0 8px; line-height: 1.4; }
+.terrain-slope-matrix .terrain-slope-disclosure { display: block; font-size: .875rem; color: var(--primary); text-decoration: underline; }
+
+.terrain-slope-matrix p { font-size: 1rem; color: var(--foreground); margin: 0 0 10px; }
+.terrain-slope-matrix small { line-height: 1.6; }
+.terrain-slope-summary-art .terrain-slope-picture { width: 160px; height: 90px; }
+.terrain-readout details { margin-top: 10px; }
+@media(max-width:620px) {
+ .terrain-slope-matrix { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+ .terrain-slope-reading { flex-direction: column; gap: 12px; }
+ .terrain-slope-legend ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

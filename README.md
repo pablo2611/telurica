@@ -196,6 +196,8 @@ Terrenos comparte el catálogo en vivo y su refresco de 60 s en primer plano. Lo
 
 «Descargar informe PDF» captura automáticamente el mapa elegido y crea un documento paginado con coordenadas, fechas, radio, observaciones, registros, interpretación disponible y fuentes. «Abrir PDF para imprimir» abre ese mismo documento. El PDF no se actualiza tras descargarse. La generación ocurre en el navegador y se carga bajo demanda. La rueda del ratón controla el zoom sin Ctrl. No se determina aptitud constructiva ni probabilidad del próximo sismo. Véase API_SOURCES.md.
 
+La inclinación se lee mediante perfiles ilustrativos y palabras cotidianas, con etiquetas que evitan solaparse en el mapa. Las nueve tarjetas admiten teclado y explican el desnivel equivalente por cada diez metros horizontales; los grados permanecen dentro del detalle técnico. Los símbolos representan inclinación, no dirección de subida ni áreas seguras.
+
 
 ### Lectura y tipografía
 

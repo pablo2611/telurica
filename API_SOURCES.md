@@ -96,6 +96,12 @@ Se usa solo como respaldo visual si OSM no identifica el entorno. No calcula geo
 
 ### Organización de controles de Terrenos
 
+### Lectura cotidiana de la inclinación
+
+El mapa sustituye círculos y grados por pictogramas de perfil y palabras: casi plano (<5°), subida suave (5–15°), empinado (15–30°) y muy empinado (≥30°). Son descriptores geométricos de interfaz, no umbrales normativos ni categorías de riesgo. El perfil es un símbolo explicativo, no el contorno real ni la dirección de subida. MapLibre evita etiquetas solapadas; el punto elegido tiene prioridad y las nueve observaciones siguen disponibles en tarjetas accesibles por teclado.
+
+El detalle expresa el gradiente como desnivel equivalente por cada diez metros horizontales: tan(pendiente) × 10 m. Se redondea para facilitar su lectura. No es un recorrido medido a esa escala: la observación original sigue usando una ventana regional de 300 m. Los grados y la elevación se conservan en un desplegable técnico y en los datos exportados. La forma y el texto complementan el color; no se añaden solicitudes ni dependencias.
+
 ### Interpretación del punto e informe del área seleccionada
 
 Savia recibe coordenadas y radio validados como territorio panameño. El servidor calcula los registros cercanos y la falla regional más próxima; topografía y cobertura aportadas por el navegador se etiquetan como tales y el suelo declarado como no verificado. La interpretación considera las pendientes vecinas, la escala, los datos ausentes y próximos estudios. La caché v13 distingue el punto y la revisión del catálogo.
