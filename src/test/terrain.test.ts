@@ -1,3 +1,4 @@
+import { landContextFromTags, observationTone, TERRAIN_LEGENDS } from "@/features/terrain/visual-context";
 import { seismicSurface, GROUND_CONTEXT } from "@/features/terrain/seismic-context";
 import { describe, expect, it } from "vitest";
 import { terrainConclusion, slopeZoneGeoJSON, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES } from "@/features/terrain/assessment";
@@ -72,5 +73,28 @@ describe("live seismic context stays descriptive", () => {
     expect(GROUND_CONTEXT.unknown.detail).toContain("No se puede estimar");
     expect(GROUND_CONTEXT.rock.detail).toContain("No confirma");
     expect(result.features.every(cell => !("probability" in cell.properties))).toBe(true);
+  });
+});
+
+
+describe("visual terrain labels preserve the meaning of each measurement", () => {
+  it("never labels missing map tags as rural or converts vegetation into geology", () => {
+    expect(landContextFromTags([]).kind).toBe("unknown");
+    expect(landContextFromTags([{ class: "rock" }]).kind).toBe("unknown");
+    expect(landContextFromTags([{ class: "wood" }]).kind).toBe("vegetated");
+    expect(landContextFromTags([{ class: "farmland" }]).kind).toBe("rural");
+    expect(landContextFromTags([{ class: "residential" }]).kind).toBe("urban");
+  });
+  it("uses the same boundary values as the map and leaves missing measurements unknown", () => {
+    expect(observationTone("faults", null)).toBe("unknown");
+    expect(observationTone("activity", 0)).toBe("unknown");
+    expect(observationTone("activity", 1)).toBe("low");
+    expect(observationTone("activity", 5)).toBe("high");
+    expect(observationTone("faults", 1.99)).toBe("high");
+    expect(observationTone("faults", 2)).toBe("medium");
+    expect(observationTone("faults", 5)).toBe("low");
+    expect(observationTone("slope", 15)).toBe("medium");
+    expect(observationTone("slope", 30)).toBe("high");
+    expect(TERRAIN_LEGENDS.faults.note).toContain("no significa terreno seguro");
   });
 });

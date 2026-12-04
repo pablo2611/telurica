@@ -74,6 +74,14 @@ Fuentes incluye animación explicativa secuencial del recorrido, pausable, deten
 
 ## Recuperación de NVIDIA · 03/12/2026
 
+## Lectura visual de Terrenos · diciembre de 2026
+
+Terrenos pasa a una vista cenital fija, con norte arriba y sin extrusión ni desplazamiento vertical del relieve. Los contornos de edificios son opcionales. La elevación sigue midiéndose mediante Terrain Tiles para los indicadores y las nueve celdas; no depende de la cámara. Las imágenes Esri conservan el máximo nativo de zoom 16 y se amplían al acercarse.
+
+El contexto del punto se obtiene de las capas `landuse` y `landcover` del proveedor OpenFreeMap, según el [esquema OpenMapTiles](https://openmaptiles.org/docs/schema/). Las etiquetas residenciales/comerciales/industriales indican entorno urbano; farmland/farm/orchard/vineyard indican entorno agrícola; bosque o pasto se muestran como cobertura vegetal. Sin etiqueta se mantiene «sin clasificar», nunca se deduce un campo por ausencia de edificios. Es cartografía general, no zonificación oficial, identificación de materiales ni geología del subsuelo. OpenMapTiles y OpenStreetMap se atribuyen en el visor.
+
+La leyenda comparte texto, símbolos y tokens de color dentro y fuera del mapa. Rojo, amarillo y verde describen mayor/intermedia/menor medida en cada capa; los límites siguen siendo orientativos. Verde en fallas significa mayor distancia a las trazas regionales, y en pendiente significa pendiente suave; **no significa terreno seguro**. La capa de recuentos no clasifica peligro. El resumen visual muestra entorno, inclinación, distancia y un histograma del catálogo. Las cifras desconocidas se mantienen sin dato y la aptitud constructiva permanece sin determinar. Los detalles, fuentes y exportación se conservan desplegables. No se añaden consultas a IA ni otro canal de tiempo real.
+
 Se observaron fallos intermitentes: validación de salida seguida por un rechazo HTTP del proveedor; consultas equivalentes respondían en otras pruebas. Se conserva el límite de dos intentos y 12 s por intento. HTTP 5xx y saturación 429 con espera breve admiten un reintento espaciado; un Retry-After mayor de dos segundos devuelve el estado sin sostener la función esperando. Credenciales rechazadas o modelo no disponible no se reintentan. Un HTTP 400 permite probar JSON object en el segundo intento manteniendo la misma validación estricta de contenido del servidor. Los registros solo incluyen categoría y estado HTTP, jamás cuerpos del proveedor, claves ni preguntas. La respuesta de error conserva la pregunta en el cliente. No se sustituye un fallo por una falsa respuesta de IA.
 
 Se rechazan también afirmaciones negativas no verificadas sobre tsunami, alertas o ausencia de daños. La interfaz mantiene las fuentes oficiales aparte. El caché de respuestas cambia a v12 para no reutilizar explicaciones anteriores a esta validación.

@@ -10,7 +10,8 @@ export const TERRAIN_PLACES = [
   { name: "David", kind: "Ciudad", longitude: -82.433, latitude: 8.433, zoom: 16 },
   { name: "Boquete", kind: "Montaña", longitude: -82.432, latitude: 8.777, zoom: 13 },
   { name: "Volcán", kind: "Tierras altas", longitude: -82.641, latitude: 8.775, zoom: 12.5 },
-  { name: "Soná", kind: "Entorno rural", longitude: -81.322, latitude: 8.012, zoom: 13 },
+  { name: "Soná", kind: "Ciudad", longitude: -81.322, latitude: 8.012, zoom: 13 },
+  { name: "Azuero rural", kind: "Referencia rural", longitude: -80.646436, latitude: 7.464183, zoom: 14 },
   { name: "Chitré", kind: "Ciudad", longitude: -80.433, latitude: 7.968, zoom: 16 },
 ] as const;
 
