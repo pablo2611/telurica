@@ -30,10 +30,12 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     }
     return result;
   };
-  const paragraph = (text: string, size = 11.5, strong = false, color = ink) => {
+  const paragraph = (text: string, size = 11.5, strong = false, color = ink, gap = 7) => {
     const font = strong ? bold : regular;
-    for (const line of lines(text, size, content, font)) { space(size * 1.55); page.drawText(line, { x: margin, y, size, font, color }); y -= size * 1.55; }
-    y -= 7;
+    const wrapped = lines(text, size, content, font);
+    if (wrapped.length * size * 1.55 <= 120) space(wrapped.length * size * 1.55 + gap);
+    for (const line of wrapped) { space(size * 1.55); page.drawText(line, { x: margin, y, size, font, color }); y -= size * 1.55; }
+    y -= gap;
   };
   const section = (title: string) => { space(110); y -= 8; page.drawLine({ start: { x: margin, y: y + 5 }, end: { x: width - margin, y: y + 5 }, thickness: 0.8, color: rule }); y -= 20; paragraph(title, 16, true, accent); };
   paragraph("TELÚRICA", 13, true, accent);
@@ -72,8 +74,8 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
   else for (const row of report.observations.latest) paragraph(`${fmtDateTime(row.event.primary.occurredAtUtc)} | M ${fmtMag(row.event.primary.magnitude)} | ${placeOf(row.event)} | ${row.distanceKm.toFixed(1)} km | profundidad ${row.event.primary.depthKm ?? "no informada"} km.`, 10.5);
   if (report.zones.length) { section("5. Muestras topográficas"); for (const zone of report.zones) paragraph(`${zone.latitude.toFixed(5)}, ${zone.longitude.toFixed(5)} | pendiente ${zone.slope.toFixed(1)} grados | elevación ${Math.round(zone.elevation)} m.`, 10.5); }
   section("Fuentes y alcance");
-  for (const source of report.catalog?.sources ?? []) paragraph(`${source.name} | ${source.state} | ${source.url}`, 10);
-  for (const source of ["AWS / Mapzen Terrain Tiles: https://registry.opendata.aws/terrain-tiles/", "Cobertura Sentinel-2 2025, Impact Observatory / Microsoft / Esri: https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer", "GEM, consulta externa: https://maps.openquake.org/map/gshm-v2026_1/", "IPDE, consulta externa: https://www.ipde.gob.pa/geoservicios/", "USGS, efectos y condiciones del suelo: https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes"]) paragraph(source, 10);
+  for (const source of report.catalog?.sources ?? []) paragraph(`${source.name} | ${source.state} | ${source.url}`, 10, false, ink, 1);
+  for (const source of ["AWS / Mapzen Terrain Tiles: https://registry.opendata.aws/terrain-tiles/", "Cobertura Sentinel-2 2025, Impact Observatory / Microsoft / Esri: https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer", "GEM, consulta externa: https://maps.openquake.org/map/gshm-v2026_1/", "IPDE, consulta externa: https://www.ipde.gob.pa/geoservicios/", "USGS, efectos y condiciones del suelo: https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes"]) paragraph(source, 10, false, ink, 1);
   paragraph("La web actualiza el catálogo mientras está abierta; este PDF es una fotografía fechada y no se actualiza después de descargarse. Cobertura satelital, imágenes, topografía y trazas tienen escalas y fechas distintas. No se dispone de sondeos, microzonificación local ni evaluación estructural del edificio.", 11.5, true);
   const pages = doc.getPages();
   pages.forEach((item, index) => { item.drawLine({ start: { x: margin, y: 37 }, end: { x: width - margin, y: 37 }, thickness: 0.6, color: rule }); item.drawText(`Telurica | ${report.point.latitude.toFixed(5)}, ${report.point.longitude.toFixed(5)} | ${index + 1} / ${pages.length}`, { x: margin, y: 23, size: 9, font: regular, color: muted }); });
