@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Database, Filter, Fingerprint, Layers, Radio, ScanLine, Monitor } from "lucide-react";
 import { StateDot } from "@/components/seismic/bits";
@@ -33,12 +33,23 @@ const DATA_STEPS = [
 
 function SourcesFlow() {
   const [selected, setSelected] = useState("agencies");
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => setVisible(!!entries[0]?.isIntersecting));
+    if (root.current) observer.observe(root.current);
+    const visibility = () => setVisible(!document.hidden && !!root.current && root.current.getBoundingClientRect().bottom > 0);
+    document.addEventListener("visibilitychange", visibility);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", visibility); };
+  }, []);
   const active = DATA_STEPS.find(step => step.id === selected)!;
-  return <div className="sources-flow">
+  return <div ref={root} className="sources-flow sources-flow-animated" data-paused={paused || !visible}>
     <div className="sources-flow-heading"><div><p>TRAZABILIDAD DEL CATÁLOGO</p><h2>Del reporte al mapa.</h2></div><span><Layers aria-hidden="true" /> Seis etapas, una misma evidencia</span></div>
     <p className="sources-flow-intro">Selecciona una etapa para ver cómo trabaja Telúrica. Este esquema explica el proceso; el estado real de las fuentes aparece debajo.</p>
+    <div className="sources-flow-controls"><span>Recorrido ilustrativo · no simula la ejecución del servidor</span><button type="button" onClick={() => setPaused(value => !value)}>{paused ? "Reanudar animación" : "Pausar animación"}</button></div>
     <ol className="sources-flow-track" aria-label="Etapas de procesamiento">
-      {DATA_STEPS.map(step => <li key={step.id}><button type="button" onClick={() => setSelected(step.id)} aria-pressed={selected === step.id} aria-controls="sources-stage-detail"><span className="sources-step-top"><span>{step.label}</span><step.icon aria-hidden="true" /></span><strong>{step.title}</strong><span className="sources-step-bottom">{selected === step.id ? "Etapa seleccionada" : "Ver cómo funciona"}</span></button></li>)}
+      {DATA_STEPS.map((step, index) => <li key={step.id} style={{ "--stage-delay": `${index * 1.5}s` } as CSSProperties}><span className="sources-flow-packet" aria-hidden="true" /><button type="button" onClick={() => setSelected(step.id)} aria-pressed={selected === step.id} aria-controls="sources-stage-detail"><span className="sources-step-top"><span>{step.label}</span><step.icon aria-hidden="true" /></span><strong>{step.title}</strong><span className="sources-step-activity" aria-hidden="true" /><span className="sources-step-bottom">{selected === step.id ? "Etapa seleccionada" : "Ver cómo funciona"}</span></button></li>)}
     </ol>
     <div id="sources-stage-detail" className="sources-stage-detail" role="region" aria-label="Detalle de la etapa" aria-live="polite"><active.icon aria-hidden="true" /><div><h3>{active.title}</h3><p>{active.detail}</p></div></div>
     <div className="sources-independent"><span>Canal independiente</span><strong>NOAA · boletines de tsunami</strong><p>Se presenta su contenido publicado. Un sismo del catálogo no se convierte automáticamente en un aviso.</p></div>

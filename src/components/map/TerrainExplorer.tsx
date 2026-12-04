@@ -1,3 +1,4 @@
+import { seismicSurface, type SeismicSurfaceMetric } from "@/features/terrain/seismic-context";
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
 import { BASE_STYLE, PANAMA_BOUNDS } from "./SeismicMap";
@@ -8,6 +9,9 @@ import { cssColor } from "@/lib/css-color";
 
 interface Props {
   point: TerrainPoint | null;
+  seismicOverlay?: boolean;
+  seismicMetric?: SeismicSurfaceMetric;
+  seismicEvents?: SeismicEvent[] | undefined;
   slopeZones?: SlopeZone[];
   events: SeismicEvent[];
   onPick: (point: TerrainPoint) => void;
@@ -16,11 +20,12 @@ interface Props {
   buildings: boolean;
 }
 
-export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, terrain, buildings }: Props) {
+export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric = "activity", seismicEvents, slopeZones, events, onPick, satellite, terrain, buildings }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const marker = useRef<Marker | null>(null);
   const pick = useRef(onPick); pick.current = onPick;
+  const [selectedCell, setSelectedCell] = useState<{ count: number; distanceKm: number; longitude: number; latitude: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [camera, setCamera] = useState({ bearing: 0, pitch: 0, zoom: 6 });
   const [settled, setSettled] = useState(false);
@@ -66,7 +71,12 @@ export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, 
         instance.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
         const pin = document.createElement("div"); pin.className = "terrain-pin"; pin.setAttribute("role", "img"); pin.setAttribute("aria-label", "Ubicación seleccionada");
         marker.current = new ml.Marker({ element: pin, anchor: "bottom" });
-        instance.on("click", event => pick.current({ longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: Math.max(13, instance?.getZoom() ?? 13) }));
+        instance.on("click", event => {
+          if (instance?.getLayer("seismic-surface") && instance.getLayoutProperty("seismic-surface", "visibility") !== "none") {
+            const cell = instance.queryRenderedFeatures(event.point, { layers: ["seismic-surface"] })[0]?.properties;
+            if (cell) { setSelectedCell({ count: Number(cell["count"]), distanceKm: Number(cell["distanceKm"]), longitude: Number(cell["longitude"]), latitude: Number(cell["latitude"]) }); return; }
+          }
+          pick.current({ longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: Math.max(13, instance?.getZoom() ?? 13) }); });
         instance.on("error", event => {
           if (disposed) return;
           const source = "sourceId" in event ? String(event.sourceId) : "";
@@ -81,6 +91,9 @@ export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, 
           instance.addSource("slope-zones", { type: "geojson", data: slopeZoneGeoJSON([]) });
           instance.addLayer({ id: "slope-zones", type: "fill", source: "slope-zones", paint: { "fill-color": ["step", ["get", "slope"], cssColor("--primary"), 15, cssColor("--warn"), 30, cssColor("--destructive")], "fill-opacity": 0.45 } });
           instance.addLayer({ id: "slope-zone-lines", type: "line", source: "slope-zones", paint: { "line-color": cssColor("--foreground"), "line-width": 1 } });
+          instance.addSource("seismic-surface", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          instance.addLayer({ id: "seismic-surface", type: "fill", source: "seismic-surface", layout: { visibility: "none" }, paint: { "fill-color": cssColor("--primary"), "fill-opacity": 0.35 } });
+          instance.addLayer({ id: "seismic-surface-lines", type: "line", source: "seismic-surface", layout: { visibility: "none" }, paint: { "line-color": cssColor("--foreground"), "line-opacity": 0.3, "line-width": 0.7 } });
           setReady(true);
         });
         observer = new ResizeObserver(() => instance?.resize()); observer.observe(host.current);
@@ -118,8 +131,21 @@ export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, 
   }, [ready, terrain, buildings]);
 
   useEffect(() => {
-    if (ready) map.current?.getSource<GeoJSONSource>("slope-zones")?.setData(slopeZoneGeoJSON(slopeZones ?? []));
-  }, [ready, slopeZones]);
+    if (ready) map.current?.getSource<GeoJSONSource>("slope-zones")?.setData(slopeZoneGeoJSON(seismicOverlay ? [] : slopeZones ?? []));
+  }, [ready, slopeZones, seismicOverlay]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!ready || !instance) return;
+    setSelectedCell(null);
+    const show = seismicOverlay && point && seismicEvents !== undefined;
+    instance.getSource<GeoJSONSource>("seismic-surface")?.setData(show ? seismicSurface(point, seismicEvents, seismicMetric) : { type: "FeatureCollection", features: [] });
+    for (const id of ["seismic-surface", "seismic-surface-lines"]) instance.setLayoutProperty(id, "visibility", show ? "visible" : "none");
+    instance.setPaintProperty("seismic-surface", "fill-color", (seismicMetric === "activity"
+      ? ["step", ["get", "count"], cssColor("--muted"), 1, cssColor("--primary"), 2, cssColor("--warn"), 5, cssColor("--destructive")]
+      : ["step", ["coalesce", ["get", "distanceKm"], 9999], cssColor("--destructive"), 2, cssColor("--warn"), 5, cssColor("--muted")]) as never);
+    instance.setPaintProperty("seismic-surface", "fill-opacity", (seismicMetric === "activity" ? ["case", ["==", ["get", "count"], 0], 0.07, 0.45] : 0.35) as never);
+  }, [ready, point, seismicEvents, seismicMetric, seismicOverlay]);
 
   function orient(options: { bearing?: number; pitch?: number; center?: [number, number]; zoom?: number }) {
     map.current?.easeTo({ ...options, duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250 });
@@ -143,6 +169,7 @@ export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, 
         <button type="button" onClick={() => orient({ bearing: 0 })}>Norte arriba</button>
         <button type="button" disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: Math.min(point.zoom ?? 14, 20) })}>Centrar terreno</button>
       </div>
+      {seismicOverlay && point && <button type="button" className="terrain-primary" onClick={() => orient({ center: [point.longitude, point.latitude], zoom: 12.5, pitch: 0 })}>Ver cuadrícula sísmica completa</button>}
       <label htmlFor="terrain-camera-bearing">Giro · {camera.bearing}°</label>
       <input id="terrain-camera-bearing" type="range" min={0} max={360} step={1} value={camera.bearing} onChange={event => map.current?.jumpTo({ bearing: Number(event.target.value) })} />
       <label htmlFor="terrain-camera-pitch">Inclinación · {camera.pitch}°</label>
@@ -152,7 +179,8 @@ export function TerrainExplorer({ point, slopeZones, events, onPick, satellite, 
       <p>PC: arrastra con botón derecho para girar e inclinar. Móvil: gira con dos dedos y deslízalos juntos para inclinar.</p>
       {satellite && <p>Al acercarte mucho se amplía la última imagen disponible; no añade detalle nuevo.</p>}
     </details>}
-    {!!slopeZones?.length && <span className="terrain-slope-key">Pendiente regional · turquesa &lt;15° · ámbar 15–30° · rojo ≥30°. No clasifica edificios ni aptitud.</span>}
+    {ready && seismicOverlay && point && <div className="terrain-seismic-key">{seismicEvents === undefined ? "Capa sísmica sin datos disponibles" : seismicMetric === "activity" ? "Registros por celda · turquesa 1 · ámbar 2–4 · rojo ≥5 · sin color: 0 registros" : "Distancia a traza regional · rojo <2 km · ámbar 2–5 km · gris ≥5 km"}<small>Sin datos no significa zona segura. Bandas descriptivas, no normativas.</small>{selectedCell && <p>Centro: {selectedCell.latitude.toFixed(4)}, {selectedCell.longitude.toFixed(4)} · {selectedCell.count} registros · traza a ~{selectedCell.distanceKm.toFixed(1)} km <button type="button" onClick={() => setSelectedCell(null)}>Cerrar detalle</button></p>}</div>}
+    {!seismicOverlay && !!slopeZones?.length && <span className="terrain-slope-key">Pendiente regional · turquesa &lt;15° · ámbar 15–30° · rojo ≥30°. No clasifica edificios ni aptitud.</span>}
     {ready && !settled && <span className="terrain-tile-status">Actualizando la vista…</span>}
     {layerWarning && <p className="terrain-layer-warning" role="status">{layerWarning}</p>}
   </div>;

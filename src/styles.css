@@ -589,3 +589,41 @@
 .savia-studio .savia-intro-compact { margin-bottom: 20px; }
 .savia-studio .savia-intro > p:last-of-type { margin-inline: 0; text-align: start; }
 .savia-studio .savia-result-anchor { scroll-margin-top: 84px; }
+
+.sources-flow-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; font-size: 11px; color: var(--muted-foreground); }
+.sources-flow-controls button { min-height: 44px; border: 1px solid var(--border); border-radius: 9px; padding: 8px 14px; color: var(--primary); }
+.sources-flow-packet { position: absolute; left: 100%; top: calc(50% - 3px); width: 6px; height: 6px; background: var(--primary); border-radius: 50%; opacity: 0; z-index: 2; pointer-events: none; }
+.sources-flow-track li:last-child > .sources-flow-packet { display: none; }
+.sources-step-activity { height: 2px; width: 100%; background: var(--primary); opacity: .2; transform: scaleX(.05); transform-origin: left; }
+@media(prefers-reduced-motion:no-preference) {
+ .sources-flow-animated .sources-flow-packet { animation: sources-packet-travel 9s linear infinite; animation-delay: var(--stage-delay); }
+ .sources-flow-animated .sources-step-activity { animation: sources-stage-processing 9s linear infinite; animation-delay: var(--stage-delay); }
+}
+.sources-flow-animated[data-paused=true] .sources-flow-packet, .sources-flow-animated[data-paused=true] .sources-step-activity { animation-play-state: paused; }
+@keyframes sources-packet-travel { 0%,10% { opacity:0; transform:translateX(0); } 11% { opacity:1; } 16% { opacity:1; transform:translateX(14px); } 17%,100% { opacity:0; transform:translateX(14px); } }
+@keyframes sources-stage-processing { 0% { opacity:.2; transform:scaleX(.05); } 10% { opacity:1; transform:scaleX(1); } 18%,100% { opacity:.2; transform:scaleX(1); } }
+@media(min-width:621px) and (max-width:1100px) { .sources-flow-track li:nth-child(3) > .sources-flow-packet { display:none; } }
+@media(max-width:620px) {
+ .sources-flow-packet { left:calc(28px - 2px); top:100%; }
+ @keyframes sources-packet-travel { 0%,10% { opacity:0; transform:translateY(0); } 11% { opacity:1; } 16% { opacity:1; transform:translateY(12px); } 17%,100% { opacity:0; transform:translateY(12px); } }
+}
+
+.terrain-seismic-watch { margin-top: 28px; padding: clamp(18px,3vw,30px); border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.terrain-watch-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+.terrain-watch-heading h2 { font-family: var(--font-display); font-size: clamp(25px,3vw,36px); margin-top: 12px; }
+.terrain-watch-heading button, .terrain-watch-map-controls button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--primary); font-size: 12px; }
+.terrain-watch-status { margin-top: 14px; color: var(--primary); font-size: 11px; line-height: 1.8; }
+.terrain-watch-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 20px; }
+.terrain-watch-grid article { padding: 20px; background: var(--background); border: 1px solid var(--border); border-radius: 12px; }
+.terrain-watch-grid h3, .terrain-watch-grid label { display: block; font-size: 12px; color: var(--muted-foreground); line-height: 1.7; }
+.terrain-watch-grid strong { display: block; font-size: 18px; line-height: 1.6; margin-top: 12px; }
+.terrain-watch-grid p, .terrain-seismic-watch > p:last-of-type, .terrain-seismic-watch details { margin-top: 12px; font-size: 12px; color: var(--muted-foreground); line-height: 1.9; }
+.terrain-watch-grid select, .terrain-watch-map-controls select { width: 100%; min-height: 44px; padding: 10px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: 14px; }
+.terrain-watch-map-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-top: 20px; }
+.terrain-watch-map-controls label { font-size: 12px; flex: 1 1 280px; }
+.terrain-seismic-watch summary { min-height: 44px; cursor: pointer; }
+.terrain-seismic-watch details a { display: block; color: var(--primary); min-height: 44px; margin-top: 8px; text-decoration: underline; }
+.terrain-seismic-key { position: absolute; top: 54px; left: 12px; right: 55px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--foreground); font-size: 11px; line-height: 1.8; }
+.terrain-seismic-key small { display: block; color: var(--muted-foreground); font-size: 10px; }
+.terrain-seismic-key button { color: var(--primary); text-decoration: underline; min-height: 44px; }
+@media(max-width:800px) { .terrain-watch-grid { grid-template-columns: 1fr; } .terrain-watch-grid select, .terrain-watch-map-controls select { font-size: 16px; } }

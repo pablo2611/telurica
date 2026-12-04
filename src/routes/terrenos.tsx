@@ -1,3 +1,5 @@
+import { TerrainSeismicWatch } from "@/components/map/TerrainSeismicWatch";
+import type { SeismicSurfaceMetric } from "@/features/terrain/seismic-context";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -36,6 +38,8 @@ function Terrenos() {
   const [error, setError] = useState("");
   const [gpsPending, setGpsPending] = useState(false);
   const alive = useRef(true);
+  const [seismicOverlay, setSeismicOverlay] = useState(true);
+  const [seismicMetric, setSeismicMetric] = useState<SeismicSurfaceMetric>("activity");
   const [satellite, setSatellite] = useState(true);
   const [terrain, setTerrain] = useState(true);
   const [buildings, setBuildings] = useState(false);
@@ -47,7 +51,7 @@ function Terrenos() {
   const [reading, setReading] = useState<TerrainReading | null>(null);
   const [elevationState, setElevationState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [elevationError, setElevationError] = useState("");
-  const catalog = useQuery({ ...seismicQuery(periodStart(period)), enabled: !!point, refetchInterval: false, staleTime: 300_000, placeholderData: () => undefined, retry: false });
+  const catalog = useQuery({ ...seismicQuery(periodStart(period)), enabled: !!point, refetchInterval: 60_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true, staleTime: 30_000, placeholderData: () => undefined, retry: false });
   const sourcesAvailable = !!catalog.data?.sources.some(source => ["usgs", "emsc"].includes(source.id) && ["operativa", "con_retraso"].includes(source.state));
   const statistics = useMemo(() => point && sourcesAvailable && catalog.data ? nearbySeismicity(point, catalog.data.events, radius) : null, [point, sourcesAvailable, catalog.data, radius]);
   const fault = useMemo(() => point ? nearestRegionalFault(point) : null, [point]);
@@ -73,6 +77,7 @@ function Terrenos() {
     if (!point) return;
     zoneRequest.current?.abort();
     const controller = new AbortController(); zoneRequest.current = controller;
+    setSeismicOverlay(false);
     setZonesState("Calculando pendientes del entorno…");
     try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve zonas calculadas con elevación real. Los umbrales son orientativos, no normativos."); } }
     catch { if (!controller.signal.aborted) setZonesState("No se completó el análisis de pendientes. No se muestran zonas parciales como resultado completo."); }
@@ -136,12 +141,13 @@ function Terrenos() {
 
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
         <div className="terrain-map-toolbar"><div role="group" aria-label="Fondo del mapa"><button type="button" aria-pressed={satellite} onClick={() => setSatellite(true)}>Satélite</button><button type="button" aria-pressed={!satellite} onClick={() => setSatellite(false)}>Calles</button></div><div role="group" aria-label="Capas tridimensionales"><button type="button" aria-pressed={terrain} onClick={() => setTerrain(value => !value)}><Mountain aria-hidden="true" /> Relieve 3D</button><button type="button" aria-pressed={buildings} onClick={() => setBuildings(value => !value)}><Building2 aria-hidden="true" /> Edificios 3D</button></div></div>
-        <TerrainExplorer slopeZones={zones} point={point} events={mapEvents} onPick={choose} satellite={satellite} terrain={terrain} buildings={buildings} />
+        <TerrainExplorer seismicOverlay={seismicOverlay} seismicMetric={seismicMetric} seismicEvents={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} slopeZones={zones} point={point} events={mapEvents} onPick={choose} satellite={satellite} terrain={terrain} buildings={buildings} />
         {point && <div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Analizar pendientes del entorno</button><p role="status">{zonesState || "Calcula una cuadrícula de 900 × 900 m alrededor del punto. No colorea edificios como seguros o peligrosos."}</p></div>}
         <p className="terrain-map-caption">Arrastra para explorar; en móvil usa dos dedos. Los edificios se muestran al acercarte a escala de calle (zoom 15 o superior), según la cobertura de OSM. Sus alturas pueden ser aproximadas. Las líneas discontinuas son trazas tectónicas regionales.</p>
       </section>
     </div>
 
+    {point && <TerrainSeismicWatch point={point} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} enabled={seismicOverlay} onToggle={() => setSeismicOverlay(value => !value)} metric={seismicMetric} onMetric={setSeismicMetric} onRefresh={() => void catalog.refetch()} />}
     {!point ? <section className="terrain-empty"><Ruler aria-hidden="true" /><h2>Tu ficha empieza en un punto.</h2><p>Elige una ubicación para consultar relieve, actividad sísmica cercana, referencias tectónicas y estudios pendientes.</p></section> : <section className="terrain-report" aria-labelledby="terrain-report-title">
       <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Descargar ficha</button><button type="button" onClick={() => window.print()}><Printer aria-hidden="true" /> Imprimir / PDF</button></div></div>
       <div className="terrain-decision"><p className="terrain-kicker">Conclusión del análisis disponible</p><h3>{terrainConclusion(reading).title}</h3><p>{terrainConclusion(reading).detail}</p><strong>{terrainConclusion(reading).priority}</strong><p>¿Puedo construir? No determinado. ¿Se puede descartar peligro? No, faltan estudios locales.</p><a href="https://www.usgs.gov/faqs/what-a-landslide-hazard-map" target="_blank" rel="noopener noreferrer">Cómo se evalúa la susceptibilidad a deslizamientos · USGS</a></div>
