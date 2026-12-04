@@ -38,6 +38,8 @@ try {
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
+    await viewport.screenshot({ path: `test-results/terrain/${width}-slope-map.png` });
+    await page.locator(".terrain-slope-matrix").screenshot({ path: `test-results/terrain/${width}-slope-cards.png` });
     assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-labels");
     const sample = page.locator(".terrain-slope-matrix summary").first();
     await sample.focus(); await page.keyboard.press("Enter");
