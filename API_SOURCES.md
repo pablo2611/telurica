@@ -70,3 +70,10 @@ Terrenos reutiliza el catálogo consolidado con refresco de 60 s en primer plano
 El material del suelo se selecciona voluntariamente como **declarado por el usuario y no verificado**. No se infiere geología ni composición estructural desde OSM o imágenes. La explicación se apoya en [USGS, The 2023 National Seismic Hazard Model — What's Shaking?](https://www.usgs.gov/programs/earthquake-hazards/science/2023-national-seismic-hazard-model-whats-shaking): la sacudida depende de magnitud, distancia a la ruptura y condiciones locales del suelo/roca, entre otros factores. Para probabilidades a largo plazo se mantiene el enlace a GEM; no hay modelo local de recurrencia ni curvas de amenaza integradas. La app no determina daño esperado de un edificio ni aptitud constructiva.
 
 Fuentes incluye animación explicativa secuencial del recorrido, pausable, detenida fuera de vista y con movimiento reducido respetado. No representa progreso real del servidor ni genera consultas para reproducirse.
+
+
+## Recuperación de NVIDIA · 03/12/2026
+
+Se observaron fallos intermitentes: validación de salida seguida por un rechazo HTTP del proveedor; consultas equivalentes respondían en otras pruebas. Se conserva el límite de dos intentos y 12 s por intento. HTTP 5xx y saturación 429 con espera breve admiten un reintento espaciado; un Retry-After mayor de dos segundos devuelve el estado sin sostener la función esperando. Credenciales rechazadas o modelo no disponible no se reintentan. Un HTTP 400 permite probar JSON object en el segundo intento manteniendo la misma validación estricta de contenido del servidor. Los registros solo incluyen categoría y estado HTTP, jamás cuerpos del proveedor, claves ni preguntas. La respuesta de error conserva la pregunta en el cliente. No se sustituye un fallo por una falsa respuesta de IA.
+
+Se rechazan también afirmaciones negativas no verificadas sobre tsunami, alertas o ausencia de daños. La interfaz mantiene las fuentes oficiales aparte. El caché de respuestas cambia a v12 para no reutilizar explicaciones anteriores a esta validación.

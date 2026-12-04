@@ -169,6 +169,58 @@ describe("Savia grounded response", () => {
     expect(attempts).toBe(2);
   });
 
+  it.each([400, 429, 503])("recovers once from provider HTTP %s without weakening output validation", async status => {
+    const { r, fetch } = configure(JSON.stringify({ answer: "La tabla muestra el catálogo observado.", inScope: true }));
+    const original = fetch.getMockImplementation()!;
+    let attempts = 0;
+    fetch.mockImplementation(async (url, init) => {
+      if (url.includes("nvidia")) {
+        attempts++;
+        if (attempts === 1) return Response.json({ error: "provider-only-detail" }, { status });
+        expect(JSON.parse(init.body as string).response_format.type).toBe(status === 400 ? "json_object" : "json_schema");
+      }
+      return original(url, init);
+    });
+    const response = await handleAssistant(r);
+    expect(response.status).toBe(200);
+    expect((await response.json()).mode).toBe("ai");
+    expect(attempts).toBe(2);
+  });
+
+  it("does not repeat invalid credentials or expose upstream response bodies", async () => {
+    const { r, fetch } = configure("unused");
+    const original = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => url.includes("nvidia")
+      ? Response.json({ error: "test-secret-provider-body" }, { status: 401 }) : original(url, init));
+    const response = await handleAssistant(r);
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain("test-secret");
+    expect(fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(1);
+  });
+
+  it("respects long provider retry-after without keeping the function running", async () => {
+    const { r, fetch } = configure("unused");
+    const original = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => url.includes("nvidia")
+      ? Response.json({}, { status: 429, headers: { "Retry-After": "60" } }) : original(url, init));
+    expect((await handleAssistant(r)).status).toBe(429);
+    expect(fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(1);
+  });
+
+  it("repairs unsupported negative claims about tsunami or unreported damage", async () => {
+    const { r, fetch } = configure(JSON.stringify({ answer: "La tabla muestra los registros disponibles.", inScope: true }));
+    const original = fetch.getMockImplementation()!;
+    let attempts = 0;
+    fetch.mockImplementation(async (url, init) => {
+      if (url.includes("nvidia") && attempts++ === 0) return Response.json({ choices: [{ message: { content: JSON.stringify({ answer: "No se reportaron daños ni alertas de tsunami.", inScope: true }) } }] });
+      return original(url, init);
+    });
+    const response = await handleAssistant(r);
+    expect(response.status).toBe(200);
+    expect((await response.json()).answer).not.toContain("tsunami");
+    expect(attempts).toBe(2);
+  });
+
   it("queries yesterday as a complete Panama calendar day", async () => {
     configure(JSON.stringify({ answer: "La tabla muestra los registros de ayer.", inScope: true }));
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-24T16:00:00Z"));
