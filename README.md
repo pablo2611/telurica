@@ -181,3 +181,10 @@ El DEM se lee en el navegador a zoom fijo 13, cinco muestras sobre 300 m, con f�
 
 
 El visor de Terrenos incluye controles manuales de giro 0–360°, inclinación 0–80°, vista superior, vista inclinada, norte y centrado. Girar la cámara no modifica el punto ni la ficha. Cambiar el fondo conserva la orientación. En pantalla completa se mantienen estos controles. Las imágenes Esri se solicitan hasta zoom nativo 16 y se amplían hasta zoom 20 para evitar las teselas de «Map data not yet available» en niveles de detalle no cubiertos; la ampliación no añade resolución real.
+
+
+### Análisis de terreno y conversación · diciembre 2026
+
+La ficha muestra una conclusión directa según los datos disponibles: pendiente marcada observada o información insuficiente, con prioridad de estudios y sin permiso de construcción. La acción «Analizar pendientes del entorno» añade nueve celdas de 300 m con valores reales de elevación, leyenda y tabla accesible. Se ejecuta solo bajo petición en el navegador y cancela al cambiar de punto. El color representa pendiente, no peligro ni estado estructural del edificio. Ver metodología y fuentes USGS en API_SOURCES.md.
+
+Savia presenta una mesa de análisis con guía de alcance, fuentes, conversación y formulario persistente. Conserva limpieza, cancelación, tiempos y errores con reintento manual. Las preguntas sobre geotecnia, inundación, licuefacción y construcción en Panamá son admitidas con referencias metodológicas; la IA no recibe autoridad para aprobar terrenos ni convierte un dato declarado por el usuario en medición verificada. Los cálculos, campos numéricos y tablas siguen separados de su explicación.
