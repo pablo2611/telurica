@@ -38,6 +38,8 @@ try {
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
+    await page.locator('.terrain-viewport[data-map-layer="slope-samples"][data-map-settled="true"]').waitFor({ timeout: 45000 });
+    await page.waitForTimeout(500); // Wait for the map worker's symbol placement before visual capture.
     await viewport.screenshot({ path: `test-results/terrain/${width}-slope-map.png` });
     await page.locator(".terrain-slope-matrix").screenshot({ path: `test-results/terrain/${width}-slope-cards.png` });
     assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-labels");

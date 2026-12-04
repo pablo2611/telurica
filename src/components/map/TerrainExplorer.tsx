@@ -59,7 +59,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
           sat: { ...BASE_STYLE.sources.sat, maxzoom: 16 }, labels: { ...BASE_STYLE.sources.labels, maxzoom: 16 } } };
         instance = new ml.Map({ container: host.current, style: style as never, bounds: PANAMA_BOUNDS,
           fitBoundsOptions: { padding: 24 }, maxBounds: [[-84.2, 5.8], [-76.2, 11]], maxZoom: 20, maxPitch: 0, pitch: 0, bearing: 0, dragRotate: false, pitchWithRotate: false, touchZoomRotate: true, touchPitch: false, scrollZoom: true,
-          attributionControl: { compact: true }, cooperativeGestures: false,
+          attributionControl: { compact: true }, cooperativeGestures: false, fadeDuration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
           locale: {
             "NavigationControl.ZoomIn": "Acercar", "NavigationControl.ZoomOut": "Alejar",
             "NavigationControl.ResetBearing": "Arrastra para girar; pulsa para orientar al norte",
