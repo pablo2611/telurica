@@ -84,7 +84,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     const summary = summarize(catalog.events);
     const provinces = byProvince(catalog.events);
     const days = countByDay(catalog.events, catalog.range.start, catalog.range.end);
-    const resultData = {
+    const resultData: Omit<AssistantReply, "answer" | "mode"> = {
       presentation, generatedAt: catalog.generatedAt, range: { start: queryRange.start, end: queryRange.end ?? catalog.range.end },
       total: summary.total, maxMagnitude: summary.maxMag, provinces, days,
       activity: spatialActivity(catalog.events), events: catalog.events.slice(0, 300),
