@@ -16,6 +16,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Record production dependency audit
+        run: |
+          mkdir -p test-results/terrain
+          npm audit --omit=dev --json > test-results/terrain/dependency-audit.json || true
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
