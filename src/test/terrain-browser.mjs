@@ -9,7 +9,7 @@ for (let attempt = 0; attempt < 40; attempt++) {
 }
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
-  for (const width of [390, 1024, 1366]) {
+  for (const width of [390, 1024, 1600]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce", acceptDownloads: true });
     const errors = [];
     let aiCalls = 0;
@@ -28,6 +28,18 @@ try {
     await page.getByRole("heading", { name: "Chiriquí", exact: true }).waitFor();
     await page.getByRole("heading", { name: "Evaluación sísmica del sitio", exact: true }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Sismos y fallas", exact: true }).getAttribute("aria-pressed"), "true");
+    await page.getByRole("heading", { name: "Qué ocurre alrededor de tu punto", exact: true }).waitFor();
+    assert.equal(await page.locator(".terrain-band").count(), 3);
+    await page.getByLabel("Radio alrededor del punto", { exact: true }).selectOption("50");
+    assert.equal(await page.locator(".terrain-band").count(), 4);
+    await page.getByLabel("Radio alrededor del punto", { exact: true }).selectOption("25");
+    await page.getByRole("button", { name: "Grandes localidades", exact: true }).click();
+    await page.locator(".terrain-city-list").getByText("Ciudad de Panamá", { exact: true }).waitFor();
+    assert.equal(await page.locator(".terrain-city-list li").count(), 5);
+    await page.locator(".terrain-city-period select").selectOption("30");
+    assert.match(await page.locator(".terrain-city-list a").first().getAttribute("href"), /period=30d/);
+    await page.getByRole("button", { name: "Más actividad", exact: true }).click();
+    await page.locator(".terrain-map-comparison").screenshot({ path: `test-results/terrain/${width}-rings-cities.png` });
     assert.equal(await page.locator(".terrain-complementary[open]").count(), 0);
     await page.getByLabel("¿Qué quieres construir?", { exact: true }).selectOption("building");
     await page.locator(".terrain-construction-verdict").getByText("Definir altura", { exact: false }).waitFor();

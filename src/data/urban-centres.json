@@ -1,0 +1,172 @@
+{
+  "source": "GeoNames country dump PA.zip",
+  "url": "https://download.geonames.org/export/dump/PA.zip",
+  "attributionUrl": "https://www.geonames.org/",
+  "license": "CC BY 4.0",
+  "retrievedOn": "2026-12-04",
+  "populationNote": "Gazetteer reference, not a current census or exposed population; record modification date is not census date. Metropolitan localities overlap.",
+  "cities": [
+    {
+      "id": "3703443",
+      "name": "Ciudad de Panamá",
+      "latitude": 8.9936,
+      "longitude": -79.51973,
+      "populationReference": 408168,
+      "recordModified": "2026-05-01",
+      "majorReference": true
+    },
+    {
+      "id": "3701329",
+      "name": "San Miguelito",
+      "latitude": 9.05032,
+      "longitude": -79.47068,
+      "populationReference": 321501,
+      "recordModified": "2026-09-14",
+      "majorReference": true
+    },
+    {
+      "id": "3708306",
+      "name": "Juan Díaz",
+      "latitude": 9.04059,
+      "longitude": -79.44083,
+      "populationReference": 100636,
+      "recordModified": "2026-09-14",
+      "majorReference": true
+    },
+    {
+      "id": "3711668",
+      "name": "David",
+      "latitude": 8.42729,
+      "longitude": -82.43085,
+      "populationReference": 82907,
+      "recordModified": "2026-06-21",
+      "majorReference": true
+    },
+    {
+      "id": "3712076",
+      "name": "Colón",
+      "latitude": 9.36025,
+      "longitude": -79.90019,
+      "populationReference": 78000,
+      "recordModified": "2026-06-21",
+      "majorReference": true
+    },
+    {
+      "id": "3714637",
+      "name": "Arraiján",
+      "latitude": 8.9398,
+      "longitude": -79.64038,
+      "populationReference": 76815,
+      "recordModified": "2023-01-26",
+      "majorReference": true
+    },
+    {
+      "id": "3707961",
+      "name": "La Chorrera",
+      "latitude": 8.87763,
+      "longitude": -79.78007,
+      "populationReference": 61232,
+      "recordModified": "2026-04-14",
+      "majorReference": true
+    },
+    {
+      "id": "3700563",
+      "name": "Tocumen",
+      "latitude": 9.08939,
+      "longitude": -79.3831,
+      "populationReference": 50844,
+      "recordModified": "2020-10-21",
+      "majorReference": true
+    },
+    {
+      "id": "3701117",
+      "name": "Santiago de Veraguas",
+      "latitude": 8.1,
+      "longitude": -80.98333,
+      "populationReference": 45355,
+      "recordModified": "2026-04-14",
+      "majorReference": true
+    },
+    {
+      "id": "3712455",
+      "name": "Chilibre",
+      "latitude": 9.15403,
+      "longitude": -79.62019,
+      "populationReference": 33536,
+      "recordModified": "2021-06-10",
+      "majorReference": true
+    },
+    {
+      "id": "3700538",
+      "name": "Tonosí",
+      "latitude": 7.40718,
+      "longitude": -80.43936,
+      "populationReference": 1478,
+      "recordModified": "2021-01-08",
+      "majorReference": false
+    },
+    {
+      "id": "3706208",
+      "name": "Las Tablas",
+      "latitude": 7.7665,
+      "longitude": -80.27798,
+      "populationReference": 8939,
+      "recordModified": "2026-04-14",
+      "majorReference": false
+    },
+    {
+      "id": "3712384",
+      "name": "Chitré",
+      "latitude": 7.96011,
+      "longitude": -80.42876,
+      "populationReference": 8969,
+      "recordModified": "2026-04-14",
+      "majorReference": false
+    },
+    {
+      "id": "3713860",
+      "name": "Boquete",
+      "latitude": 8.78024,
+      "longitude": -82.44136,
+      "populationReference": 6123,
+      "recordModified": "2020-10-21",
+      "majorReference": false
+    },
+    {
+      "id": "3700017",
+      "name": "Volcán",
+      "latitude": 8.78046,
+      "longitude": -82.63896,
+      "populationReference": 10286,
+      "recordModified": "2023-01-29",
+      "majorReference": false
+    },
+    {
+      "id": "3700888",
+      "name": "Soná",
+      "latitude": 8.00877,
+      "longitude": -81.31727,
+      "populationReference": 7669,
+      "recordModified": "2021-03-15",
+      "majorReference": false
+    },
+    {
+      "id": "3702431",
+      "name": "Puerto Armuelles",
+      "latitude": 8.27775,
+      "longitude": -82.86206,
+      "populationReference": 11743,
+      "recordModified": "2020-10-21",
+      "majorReference": false
+    },
+    {
+      "id": "3712560",
+      "name": "Changuinola",
+      "latitude": 9.43,
+      "longitude": -82.52,
+      "populationReference": 17997,
+      "recordModified": "2020-10-21",
+      "majorReference": false
+    }
+  ]
+}
