@@ -28,6 +28,8 @@ export const Route = createFileRoute("/terrenos")({
 
 const readElevation = createClientOnlyFn(async (point: TerrainPoint, signal: AbortSignal) => (await import("@/features/terrain/elevation.client")).readTerrain(point, signal));
 
+const readCover = createClientOnlyFn(async (point: TerrainPoint, signal: AbortSignal) => (await import("@/features/terrain/landcover.client")).readLandCover(point, signal));
+
 const readZones = createClientOnlyFn(async (point: TerrainPoint, signal: AbortSignal) => (await import("@/features/terrain/elevation.client")).readSlopeZones(point, signal));
 
 const EMPTY_EVENTS: import("@/features/seismic/types").SeismicEvent[] = [];
@@ -46,6 +48,7 @@ function Terrenos() {
   const [seismicMetric, setSeismicMetric] = useState<SeismicSurfaceMetric>("activity");
   const [satellite, setSatellite] = useState(true);
   const [landContext, setLandContext] = useState<LandContext>(UNKNOWN_LAND);
+  const [coverContext, setCoverContext] = useState<LandContext>(UNKNOWN_LAND);
   const [slopeVisible, setSlopeVisible] = useState(false);
   const [buildings, setBuildings] = useState(false);
   const [period, setPeriod] = useState<PeriodId>("90d");
@@ -68,8 +71,10 @@ function Terrenos() {
     if (!point) return;
     const controller = new AbortController();
     zoneRequest.current?.abort(); setZones([]); setZonesState("");
+    setCoverContext(UNKNOWN_LAND);
     setReading(null); setElevationState("loading"); setElevationError("");
     const timer = window.setTimeout(() => {
+      void Promise.resolve(readCover(point, controller.signal)).then(value => { if (value && !controller.signal.aborted) setCoverContext(value); }).catch(() => { /* Unknown remains explicit if coverage is unavailable. */ });
       void Promise.resolve(readElevation(point, controller.signal))
         .then(value => { if (value && !controller.signal.aborted) { setReading(value); setElevationState("ready"); } })
         .catch(reason => { if (!controller.signal.aborted) { setElevationState("error"); setElevationError(reason instanceof Error ? reason.message : "La elevación no está disponible."); } });
@@ -91,7 +96,7 @@ function Terrenos() {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
     zoneRequest.current?.abort(); setZones([]); setZonesState("");
-    setLandContext(UNKNOWN_LAND); setSlopeVisible(false);
+    setLandContext(UNKNOWN_LAND); setCoverContext(UNKNOWN_LAND); setSlopeVisible(false);
     setError(""); setReading(null); setElevationState("loading"); setPoint(next); setLatitude(next.latitude.toFixed(6)); setLongitude(next.longitude.toFixed(6));
     void navigate({ search: { lat: Number(next.latitude.toFixed(6)), lon: Number(next.longitude.toFixed(6)) }, replace: true, resetScroll: false });
   }
@@ -113,7 +118,7 @@ function Terrenos() {
 
   function download() {
     if (!point) return;
-    const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province, mappedLandContext: landContext,
+    const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province, mappedLandContext: landContext.kind !== "unknown" ? landContext : coverContext,
       slopeZones: zones, conclusion: terrainConclusion(reading), topography: reading, topographyStatus: elevationState, regionalFault: fault,
       seismicity: statistics && catalog.data ? { period: catalog.data.range, radiusKm: radius, count: statistics.count, maxMagnitude: statistics.maxMagnitude, nearestEpicenterKm: statistics.closest?.distanceKm ?? null } : null,
       pending: ["Geotecnia y sondeos del predio", "Parámetros normativos y microzonificación", "Geología local y nivel freático", "Licuefacción, inundación y deslizamientos", "Uso de suelo y restricciones"],
@@ -142,7 +147,7 @@ function Terrenos() {
         <button type="button" className="terrain-location" disabled={!hydrated || gpsPending} onClick={locate}><LocateFixed aria-hidden="true" />{gpsPending ? "Obteniendo ubicación…" : "Usar mi ubicación"}</button>
         {error && <p role="alert" className="terrain-error">{error}</p>}
         <div className="terrain-context"><div><label htmlFor="terrain-period">Catálogo sísmico</label><select id="terrain-period" value={period} onChange={event => setPeriod(event.target.value as PeriodId)}><option value="30d">30 días</option><option value="90d">90 días</option><option value="365d">1 año</option></select></div><div><label htmlFor="terrain-radius">Radio alrededor del punto</label><select id="terrain-radius" value={radius} onChange={event => setRadius(Number(event.target.value))}><option value={5}>5 km</option><option value={25}>25 km</option><option value={50}>50 km</option></select></div></div>
-        <p className="terrain-privacy">Los proveedores reciben las teselas de la zona consultada. No se guarda la ubicación en una cuenta. Savia solo se consulta cuando envías tu pregunta.</p>
+        <p className="terrain-privacy">Las fuentes cartográficas reciben las coordenadas y las teselas consultadas. No se guarda la ubicación en una cuenta. Savia solo se consulta cuando envías tu pregunta.</p>
       </aside>
 
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
@@ -155,7 +160,7 @@ function Terrenos() {
       </section>
     </div>
 
-    {point && <><TerrainOverview point={point} reading={reading} land={landContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /><details className="terrain-secondary-details"><summary>Suelo, seguimiento y explicación de los datos</summary><TerrainSeismicWatch point={point} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} enabled={seismicOverlay} onToggle={() => { setSeismicOverlay(value => !value); setSlopeVisible(false); }} metric={seismicMetric} onMetric={value => { setSeismicMetric(value); setSeismicOverlay(true); setSlopeVisible(false); }} onRefresh={() => void catalog.refetch()} /></details></>}
+    {point && <><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /><details className="terrain-secondary-details"><summary>Suelo, seguimiento y explicación de los datos</summary><TerrainSeismicWatch point={point} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} enabled={seismicOverlay} onToggle={() => { setSeismicOverlay(value => !value); setSlopeVisible(false); }} metric={seismicMetric} onMetric={value => { setSeismicMetric(value); setSeismicOverlay(true); setSlopeVisible(false); }} onRefresh={() => void catalog.refetch()} /></details></>}
 
     {!point ? <section className="terrain-empty"><Ruler aria-hidden="true" /><h2>Tu ficha empieza en un punto.</h2><p>Elige una ubicación para consultar relieve, actividad sísmica cercana, referencias tectónicas y estudios pendientes.</p></section> : <section className="terrain-report" aria-labelledby="terrain-report-title">
       <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Descargar ficha</button><button type="button" onClick={() => window.print()}><Printer aria-hidden="true" /> Imprimir / PDF</button></div></div>
@@ -179,7 +184,7 @@ function Terrenos() {
       <section className="terrain-next-steps" aria-labelledby="terrain-next-title"><div><p className="terrain-kicker">03 · Próximos pasos</p><h2 id="terrain-next-title">Qué solicitar antes de decidir.</h2><p>Prioridades de consulta para este punto, sin convertir observaciones regionales en un dictamen.</p></div><ol>{recommendations.map((recommendation, index) => <li key={recommendation.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{recommendation.title}</h3><p>{recommendation.body}</p></div></li>)}</ol><Link to="/savia" search={{ question: prompt }} className="terrain-savia-link"><Bot aria-hidden="true" /> Preparar una consulta con Savia</Link><p className="terrain-hint">Abrirá tu pregunta para revisarla. La IA no se ejecuta automáticamente al mover el mapa.</p></section>
 
       <details className="terrain-nearby"><summary>Registros sísmicos cercanos · {statistics?.count ?? "sin datos"}</summary>{statistics && statistics.count === 0 && <p>No hay registros en este radio y período. Esto no implica ausencia de amenaza sísmica.</p>}{statistics && statistics.count > 0 && <div className="savia-table-scroll" role="region" aria-label="Sismos cerca de la ubicación" tabIndex={0}><table className="savia-table"><caption>Hasta los 20 registros más recientes dentro del radio elegido</caption><thead><tr><th scope="col">Fecha · Panamá</th><th scope="col">Lugar</th><th scope="col">Magnitud</th><th scope="col">Distancia</th></tr></thead><tbody>{statistics.nearby.slice(0, 20).map(row => <tr key={row.event.id}><th scope="row">{fmtDateTime(row.event.primary.occurredAtUtc)}</th><td>{placeOf(row.event)}</td><td>{fmtMag(row.event.primary.magnitude)}</td><td>{row.distanceKm.toFixed(1)} km</td></tr>)}</tbody></table></div>}</details>
-      <details className="terrain-sources"><summary>Fuentes, precisión y consumo de recursos</summary><ul><li><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">AWS / Mapzen Terrain Tiles</a>: relieve global; resolución de origen variable. Lectura a zoom fijo 13, muestra de 300 m; no precisión topográfica certificada.</li><li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap / OpenStreetMap</a>: edificios y calles; cobertura incompleta y alturas aproximadas. No es fotogrametría ni catastro.</li><li>Esri: imágenes satelitales y etiquetas, con la atribución del visor. Las imágenes pueden tener distinta antigüedad según la zona.</li><li>USGS y EMSC: catálogo compartido de Telúrica. Los cálculos de proximidad se realizan en tu navegador.</li><li>Las trazas tectónicas están simplificadas a escala regional. GEM se consulta en su visor; no se inventan valores locales.</li><li>La ficha y el relieve no requieren llamadas a la IA ni bases de datos adicionales. La elevación descarga solo las teselas necesarias y conserva una caché local acotada.</li></ul></details>
+      <details className="terrain-sources"><summary>Fuentes, precisión y consumo de recursos</summary><ul><li><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">AWS / Mapzen Terrain Tiles</a>: relieve global; resolución de origen variable. Lectura a zoom fijo 13, muestra de 300 m; no precisión topográfica certificada.</li><li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap / OpenStreetMap</a>: edificios y calles; cobertura incompleta y alturas aproximadas. No es fotogrametría ni catastro.</li><li><a href="https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer" target="_blank" rel="noopener noreferrer">Sentinel-2 10 m · Impact Observatory, Microsoft y Esri</a>: cobertura de 2025; nueve muestras en un entorno de 200 × 200 m. Respaldo cuando falta una etiqueta OSM; no identifica subsuelo ni materiales de edificios.</li><li>Esri: imágenes satelitales y etiquetas, con la atribución del visor. Las imágenes pueden tener distinta antigüedad según la zona.</li><li>USGS y EMSC: catálogo compartido de Telúrica. Los cálculos de proximidad se realizan en tu navegador.</li><li>Las trazas tectónicas están simplificadas a escala regional. GEM se consulta en su visor; no se inventan valores locales.</li><li>La ficha y el relieve no requieren llamadas a la IA ni bases de datos adicionales. La elevación descarga solo las teselas necesarias y conserva una caché local acotada.</li></ul></details>
       </details>
     </section>}
   </main>;
