@@ -28,7 +28,7 @@ try {
     assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
     await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
     await page.getByRole("button", { name: "Cercanía a fallas", exact: true }).click();
-    await page.locator(".terrain-map-legend").getByText("Más cerca", { exact: true }).waitFor();
+    await page.locator(".terrain-map-legend li").filter({ hasText: "Más cerca" }).waitFor();
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);

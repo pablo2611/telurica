@@ -146,8 +146,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     const instance = map.current;
     if (!ready || !instance) return;
     setSelectedCell(null);
-    const show = seismicOverlay && point && seismicEvents !== undefined;
-    instance.getSource<GeoJSONSource>("seismic-surface")?.setData(show ? seismicSurface(point, seismicEvents, seismicMetric) : { type: "FeatureCollection", features: [] });
+    const show = seismicOverlay && point && (seismicMetric === "faults" || seismicEvents !== undefined);
+    instance.getSource<GeoJSONSource>("seismic-surface")?.setData(show ? seismicSurface(point, seismicEvents ?? [], seismicMetric) : { type: "FeatureCollection", features: [] });
     for (const id of ["seismic-surface", "seismic-surface-lines"]) instance.setLayoutProperty(id, "visibility", show ? "visible" : "none");
     instance.setPaintProperty("seismic-surface", "fill-color", (seismicMetric === "activity"
       ? ["step", ["get", "count"], cssColor("--muted"), 1, cssColor("--terrain-low"), 2, cssColor("--terrain-medium"), 5, cssColor("--terrain-high")]
@@ -170,7 +170,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     {failure && <p className="terrain-map-loading">{failure}</p>}
     {ready && <span className="terrain-map-label">{pickMode ? "Toca el mapa para elegir otro punto" : "Vista desde arriba · norte arriba"}</span>}
     {ready && <div className="terrain-flat-controls"><button type="button" aria-pressed={pickMode} onClick={() => setPickMode(value => !value)}>{pickMode ? "Cancelar selección" : "Cambiar punto"}</button><button type="button" disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: seismicOverlay ? 12.5 : 14, pitch: 0, bearing: 0 })}>Ver entorno</button><button type="button" disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div>}
-    {ready && point && (seismicOverlay || !!slopeZones?.length) && <div className="terrain-map-legend"><TerrainLegend metric={seismicOverlay ? seismicMetric : "slope"} compact />{seismicOverlay && seismicEvents === undefined && <p>Sin catálogo disponible</p>}</div>}
+    {ready && point && (seismicOverlay || !!slopeZones?.length) && <div className="terrain-map-legend"><TerrainLegend metric={seismicOverlay ? seismicMetric : "slope"} compact />{seismicOverlay && seismicMetric === "activity" && seismicEvents === undefined && <p>Sin catálogo disponible</p>}</div>}
     {selectedCell && <div className="terrain-cell-detail"><strong>Celda seleccionada</strong><span>{selectedCell.count} registros · traza a ~{selectedCell.distanceKm.toFixed(1)} km</span><button type="button" onClick={() => setSelectedCell(null)}>Cerrar detalle</button></div>}
     {ready && !settled && <span className="terrain-tile-status">Actualizando la vista…</span>}
     {layerWarning && <p className="terrain-layer-warning" role="status">{layerWarning}</p>}
