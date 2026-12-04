@@ -555,3 +555,37 @@
 .terrain-slope-key { position: absolute; top: 54px; left: 12px; right: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 10px; line-height: 1.7; background: var(--background); pointer-events: none; }
 @media(max-width:1000px) { .savia-studio { grid-template-columns: 190px minmax(0,1fr); column-gap: 24px; } .savia-guide { padding: 20px 14px; } }
 @media(max-width:760px) { .savia-studio { display: block; } .savia-guide { display: none; } .savia-studio .savia-composer { bottom: calc(76px + env(safe-area-inset-bottom)); } .savia-studio .savia-assistant-message { padding: 16px; } .savia-studio .savia-starters button { min-height: 120px; } .savia-studio .savia-intro { margin-top: 20px; } }
+
+/* Original Telúrica data-flow component. No licensed React Bits Pro code. */
+.sources-flow { border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: clamp(18px,3vw,36px); margin-bottom: 24px; }
+.sources-flow-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.sources-flow-heading p { font-family: var(--font-mono); color: var(--primary); font-size: 10px; letter-spacing: .1em; }
+.sources-flow-heading h2 { font-family: var(--font-display); font-size: clamp(30px,3vw,46px); margin-top: 10px; }
+.sources-flow-heading > span { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12px; }
+.sources-flow-heading svg { width: 18px; }
+.sources-flow-intro { color: var(--muted-foreground); font-size: 13px; line-height: 1.8; max-width: 750px; margin-block: 16px 28px; }
+.sources-flow-track { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 14px; }
+.sources-flow-track li { position: relative; min-width: 0; }
+.sources-flow-track li:not(:last-child)::after { content: ""; position: absolute; left: 100%; top: 50%; width: 14px; height: 2px; background: var(--primary); opacity: .45; }
+.sources-flow-track button { display: flex; flex-direction: column; justify-content: space-between; text-align: start; width: 100%; min-height: 164px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); transition: border-color 160ms ease, background-color 160ms ease; }
+.sources-flow-track button[aria-pressed=true] { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 8%,var(--background)); }
+.sources-step-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; color: var(--muted-foreground); font-family: var(--font-mono); font-size: 10px; }
+.sources-step-top svg { width: 18px; height: 18px; color: var(--primary); flex-shrink: 0; }
+.sources-flow-track strong { font-size: 14px; line-height: 1.5; margin-block: 16px; }
+.sources-step-bottom { color: var(--primary); font-size: 10px; }
+.sources-flow button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.sources-stage-detail { display: flex; align-items: flex-start; gap: 16px; padding: 22px; margin-top: 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); min-height: 130px; }
+.sources-stage-detail > svg { width: 22px; height: 22px; color: var(--primary); flex-shrink: 0; }
+.sources-stage-detail h3 { font-size: 16px; font-weight: 500; }
+.sources-stage-detail p { max-width: 920px; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; margin-top: 8px; }
+.sources-independent { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; font-size: 12px; }
+.sources-independent > span { color: var(--primary); font-family: var(--font-mono); font-size: 10px; }
+.sources-independent p { color: var(--muted-foreground); line-height: 1.8; }
+@media(max-width:1100px) { .sources-flow-track { grid-template-columns: repeat(3,minmax(0,1fr)); } .sources-flow-track li:nth-child(3)::after { display: none; } }
+@media(max-width:620px) { .sources-flow-track { grid-template-columns: 1fr; gap: 12px; } .sources-flow-track li:not(:last-child)::after { display: block; left: 28px; top: 100%; width: 2px; height: 12px; } .sources-flow-track button { min-height: 120px; } .sources-stage-detail { padding: 16px; } }
+/* Keep chat controls in normal flow: no response or navigation may be obscured. */
+.savia-studio .savia-composer { position: relative; bottom: auto; z-index: auto; margin-top: 24px; }
+.savia-studio .savia-topline { scroll-margin-top: 80px; }
+.savia-studio .savia-intro-compact { margin-bottom: 20px; }
+.savia-studio .savia-intro > p:last-of-type { margin-inline: 0; text-align: start; }
+.savia-studio .savia-result-anchor { scroll-margin-top: 84px; }

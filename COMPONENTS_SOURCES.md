@@ -18,3 +18,8 @@
 Instalados con `shadcn add` desde los registries públicos de cada biblioteca.
 
 **No incluidos:** el código de React Bits Pro (requiere licencia; solo se usó como referencia visual), 21st.dev (requiere cuenta e inicio de sesión), Unicorn Studio (requiere una escena publicada), tsParticles y React Three Fiber (no aportaban a ninguna vista sin competir con los datos).
+
+
+## Flujo de Fuentes · diciembre 2026
+
+El usuario solicitó Pipeline de React Bits Pro, pero confirmó que no dispone de licencia. No se instaló `@reactbits-starter/pipeline-tw`, no se copió código privado y no se configura una cabecera con una clave inexistente. `SourcesFlow` en fuentes.tsx es una implementación original de Telúrica: seis etapas seleccionables, conectores, detalle accesible y canal independiente NOAA. No representa ejecución en tiempo real ni reemplaza los estados de las fuentes. Documentación consultada: https://pro.reactbits.dev/docs/installation y https://pro.reactbits.dev/docs/components/pipeline.

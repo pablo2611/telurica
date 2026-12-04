@@ -1,16 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { forwardRef, useRef } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
-import { AnimatedBeam } from "@/components/ui/animated-beam";
+import { ExternalLink, Database, Filter, Fingerprint, Layers, Radio, ScanLine, Monitor } from "lucide-react";
 import { StateDot } from "@/components/seismic/bits";
 import { useSeismicPeriod, syncLogQuery, tsunamiQuery } from "@/features/seismic/queries";
 import { SOURCE_LABEL, fmtDate, fmtNum, fmtRelative, fmtTime } from "@/features/seismic/format";
 import { DEFAULT_TOLERANCE } from "@/features/seismic/dedupe";
 import { MARITIME_BUFFER_KM } from "@/features/seismic/geo";
-import { cssColor } from "@/lib/css-color";
-import { useHydrated } from "@/hooks/use-hydrated";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/fuentes")({
   head: () => ({
@@ -26,48 +22,27 @@ export const Route = createFileRoute("/fuentes")({
   component: Fuentes,
 });
 
-const Node = forwardRef<HTMLDivElement, { label: string; sub: string; className?: string }>(({ label, sub, className }, ref) => (
-  <div ref={ref} className={cn("relative z-10 w-full max-w-[11rem] rounded-sm border border-border bg-surface-raised px-3 py-2.5", className)}>
-    <div className="text-sm font-medium">{label}</div>
-    <div className="meta mt-0.5">{sub}</div>
-  </div>
-));
-Node.displayName = "Node";
+const DATA_STEPS = [
+  { id: "agencies", title: "Catálogos públicos", label: "01 · Consultar", detail: "USGS y EMSC se consultan en paralelo. NOAA tiene un canal independiente para boletines; no se mezcla con el catálogo de sismos.", icon: Radio },
+  { id: "validate", title: "Datos consistentes", label: "02 · Validar", detail: "Los adaptadores validan la estructura y normalizan fechas, coordenadas y magnitudes. Los datos desconocidos se mantienen como no informados.", icon: ScanLine },
+  { id: "geography", title: "Dentro de cobertura", label: "03 · Ubicar", detail: `Se contrasta cada epicentro con los polígonos de Panamá y su zona marítima de ${MARITIME_BUFFER_KM} km. La clasificación no depende del texto del lugar.`, icon: Filter },
+  { id: "dedupe", title: "Un sismo, varios reportes", label: "04 · Consolidar", detail: `La deduplicación compara tiempo, distancia y magnitud. Tolerancia inicial: ${DEFAULT_TOLERANCE.maxSeconds} segundos y ${DEFAULT_TOLERANCE.maxKm} km; se conservan los reportes de cada agencia.`, icon: Fingerprint },
+  { id: "cache", title: "Consulta compartida", label: "05 · Reutilizar", detail: "El servidor reutiliza la respuesta durante 60 segundos. La caché reduce llamadas a las agencias y puede variar entre instancias del servidor.", icon: Database },
+  { id: "view", title: "Información para explorar", label: "06 · Mostrar", detail: "El mismo catálogo alimenta el Monitor, Historial, Análisis y las cifras de Savia. Las visualizaciones no son una predicción ni una alerta temprana.", icon: Monitor },
+];
 
-function Pipeline() {
-  const container = useRef<HTMLDivElement>(null);
-  const usgs = useRef<HTMLDivElement>(null);
-  const emsc = useRef<HTMLDivElement>(null);
-  const norm = useRef<HTMLDivElement>(null);
-  const geo = useRef<HTMLDivElement>(null);
-  const dedupe = useRef<HTMLDivElement>(null);
-  const cache = useRef<HTMLDivElement>(null);
-  const ui = useRef<HTMLDivElement>(null);
-  const hydrated = useHydrated();
-  const beam = hydrated ? { pathColor: cssColor("--foreground"), pathOpacity: 0.15, gradientStartColor: cssColor("--primary"), gradientStopColor: cssColor("--chart-3"), duration: 4 } : null;
-  return (
-    <div ref={container} className="relative grid grid-cols-2 gap-x-6 gap-y-8 py-6 md:grid-cols-6 md:items-center">
-      <div className="flex flex-col gap-6 md:col-span-1">
-        <Node ref={usgs} label="USGS" sub="FDSN · GeoJSON" />
-        <Node ref={emsc} label="EMSC" sub="FDSN · JSON" />
-      </div>
-      <Node ref={norm} label="Adaptadores" sub="validación Zod + normalización" />
-      <Node ref={geo} label="Filtro geográfico" sub={`territorio + ${MARITIME_BUFFER_KM} km mar`} />
-      <Node ref={dedupe} label="Deduplicación" sub={`≤${DEFAULT_TOLERANCE.maxSeconds} s · ≤${DEFAULT_TOLERANCE.maxKm} km`} />
-      <Node ref={cache} label="Caché del servidor" sub="60 s · consulta única" />
-      <Node ref={ui} label="Visualización" sub="mapa · archivo · análisis" />
-      {beam && (
-        <>
-          <AnimatedBeam containerRef={container} fromRef={usgs} toRef={norm} {...beam} />
-          <AnimatedBeam containerRef={container} fromRef={emsc} toRef={norm} {...beam} delay={0.4} />
-          <AnimatedBeam containerRef={container} fromRef={norm} toRef={geo} {...beam} delay={0.8} />
-          <AnimatedBeam containerRef={container} fromRef={geo} toRef={dedupe} {...beam} delay={1.2} />
-          <AnimatedBeam containerRef={container} fromRef={dedupe} toRef={cache} {...beam} delay={1.6} />
-          <AnimatedBeam containerRef={container} fromRef={cache} toRef={ui} {...beam} delay={2} />
-        </>
-      )}
-    </div>
-  );
+function SourcesFlow() {
+  const [selected, setSelected] = useState("agencies");
+  const active = DATA_STEPS.find(step => step.id === selected)!;
+  return <div className="sources-flow">
+    <div className="sources-flow-heading"><div><p>TRAZABILIDAD DEL CATÁLOGO</p><h2>Del reporte al mapa.</h2></div><span><Layers aria-hidden="true" /> Seis etapas, una misma evidencia</span></div>
+    <p className="sources-flow-intro">Selecciona una etapa para ver cómo trabaja Telúrica. Este esquema explica el proceso; el estado real de las fuentes aparece debajo.</p>
+    <ol className="sources-flow-track" aria-label="Etapas de procesamiento">
+      {DATA_STEPS.map(step => <li key={step.id}><button type="button" onClick={() => setSelected(step.id)} aria-pressed={selected === step.id} aria-controls="sources-stage-detail"><span className="sources-step-top"><span>{step.label}</span><step.icon aria-hidden="true" /></span><strong>{step.title}</strong><span className="sources-step-bottom">{selected === step.id ? "Etapa seleccionada" : "Ver cómo funciona"}</span></button></li>)}
+    </ol>
+    <div id="sources-stage-detail" className="sources-stage-detail" role="region" aria-label="Detalle de la etapa" aria-live="polite"><active.icon aria-hidden="true" /><div><h3>{active.title}</h3><p>{active.detail}</p></div></div>
+    <div className="sources-independent"><span>Canal independiente</span><strong>NOAA · boletines de tsunami</strong><p>Se presenta su contenido publicado. Un sismo del catálogo no se convierte automáticamente en un aviso.</p></div>
+  </div>;
 }
 
 function Fuentes() {
@@ -89,8 +64,7 @@ function Fuentes() {
       </header>
 
       <section className="mx-auto max-w-[1600px] px-4 pt-10 lg:px-8" aria-label="Flujo de datos">
-        <h2 className="meta">Flujo de datos</h2>
-        <Pipeline />
+        <SourcesFlow />
         <p className="max-w-3xl text-sm text-muted-foreground">
           El servidor centraliza las consultas: todos los visitantes comparten la misma respuesta durante 60 segundos, por lo que las fuentes no reciben una petición por cada navegador. No hay base de datos propia: el historial se consulta directamente en los catálogos de las agencias, que conservan sus registros.
         </p>
