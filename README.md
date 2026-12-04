@@ -193,3 +193,8 @@ Savia presenta una mesa de análisis con guía de alcance, fuentes, conversació
 El flujo de Fuentes incluye paquetes animados que recorren sus conexiones en secuencia. Se puede pausar y se detiene fuera de pantalla o con la pestaña oculta; reduced-motion mantiene la vista estática. Es ilustrativo, con los estados reales separados.
 
 Terrenos añade seguimiento del catálogo cada 60 s en primer plano y tras señales EMSC/USGS, material del suelo declarado y capa sísmica de 7×7 km con dos métricas separadas (recuento observado o proximidad regional a trazas corticales). Las celdas muestran sus valores al tocarlas y la cámara permite encuadrar toda la cuadrícula. No se deducen probabilidad del próximo sismo, suelo real del predio ni vulnerabilidad estructural a partir de esos colores. Véase API_SOURCES.md.
+
+
+### Lectura y tipografía
+
+La interfaz usa cuerpo de 18 px equivalentes en rem, controles de 16–17 px y texto auxiliar de al menos 15 px (navegación móvil de 14 px). Blanco y gris claro sustituyen el texto secundario azulado. La escala comparte tokens CSS/Tailwind; gráficas y ventanas de mapas usan la misma jerarquía. Los tamaños rem respetan preferencias de fuente y el menú cambia de formato antes de comprimir las etiquetas. Educación comparte el fondo oscuro y las explicaciones de sus diagramas también existen como texto HTML. No implica una certificación WCAG; se comprueban reflujo, contraste y navegación en las rutas principales.

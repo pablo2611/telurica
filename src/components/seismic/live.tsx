@@ -44,7 +44,7 @@ export function LiveBadge({ className, compact = false }: { className?: string; 
   const label = rt.ws === "open" ? "En vivo" : rt.ws === "unsupported" && rt.lastPollOk ? "En vivo (sondeo)" : WS_LABEL[rt.ws];
   return (
     <span
-      className={cn("inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/70 px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-[0.14em]", className)}
+      className={cn("inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/70 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.14em]", className)}
       title={`WebSocket EMSC: ${WS_LABEL[rt.ws]} · Feed USGS: ${rt.lastPollAt ? `${rt.lastPollOk ? "operativo" : "sin respuesta"} · ${fmtTime(rt.lastPollAt, true)}` : "pendiente"}`}
     >
       <LiveDot tone={tone} pulse={tone === "ok"} />
@@ -70,14 +70,14 @@ function LiveRow({ e, live, isNew }: { e: FeedRow; live: boolean; isNew: boolean
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-sm">{e.province ?? e.place ?? "Zona marítima"}</span>
-          {isNew && <span className="rounded-sm bg-primary px-1.5 py-px font-mono text-[0.6rem] uppercase tracking-wider text-primary-foreground">Nuevo</span>}
+          {isNew && <span className="rounded-sm bg-primary px-1.5 py-px font-mono text-xs uppercase tracking-wider text-primary-foreground">Nuevo</span>}
         </span>
         <span className="meta block truncate">
           {live ? fmtTime(e.occurredAtUtc, true) : fmtDate(e.occurredAtUtc)} · {fmtRelative(e.occurredAtUtc)} · {fmtDepth(e.depthKm)} · {e.classification === "maritima" ? "Mar" : "Tierra"}
         </span>
       </span>
       <span className="hidden flex-col items-end gap-1 sm:flex">
-        <span className={cn("font-mono text-[0.65rem]", MAG_TEXT[k])}>{e.sources.map((s) => s.toUpperCase()).join(" + ")}</span>
+        <span className={cn("font-mono text-xs", MAG_TEXT[k])}>{e.sources.map((s) => s.toUpperCase()).join(" + ")}</span>
         <LocateFixed className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
       </span>
     </Link>

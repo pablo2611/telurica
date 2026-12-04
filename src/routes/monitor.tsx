@@ -126,7 +126,7 @@ function Monitor() {
   const end = data ? Date.parse(data.range.end) : Date.now();
 
   return (
-    <main className="relative h-[calc(100dvh-3.5rem)] overflow-hidden">
+    <main className="relative h-[calc(100dvh-4rem)] overflow-hidden">
       <SeismicMap legendPlacement="monitor" {...(focusedFault && { focusedFault })} {...(focusedPlate && { focusedPlate })} events={mapEvents} layers={layers} view={view} selectedId={selected?.id ?? null} onSelect={selectEvent} {...(epicenter && { epicenter })} className="absolute inset-0" padding={{ top: 60, bottom: 160, left: 340, right: 60 }} />
 
       {/* Herramientas contextuales */}
@@ -190,7 +190,7 @@ function Monitor() {
       <AnimatePresence>
         {(selected || epicenter) && (
           <motion.aside key="detail" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.25 }}
-            className="absolute bottom-[calc(4.4rem+env(safe-area-inset-bottom))] right-0 z-20 max-h-[44dvh] w-full overflow-y-auto border-t lg:top-0 lg:max-h-none lg:max-w-sm lg:border-l border-hairline bg-background/95 p-6 backdrop-blur-md lg:bottom-0" aria-label="Detalle del evento">
+            className="absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-0 z-20 max-h-[44dvh] w-full overflow-y-auto border-t min-[90rem]:top-0 min-[90rem]:max-h-none min-[90rem]:max-w-sm min-[90rem]:border-l border-hairline bg-background/95 p-6 backdrop-blur-md min-[90rem]:bottom-0" aria-label="Detalle del evento">
             <button type="button" onClick={() => selectEvent(null)} className="absolute right-4 top-4 rounded-sm p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Cerrar detalle">
               <X className="size-4" />
             </button>
@@ -207,7 +207,7 @@ function Monitor() {
       </AnimatePresence>
 
       {/* Cronología */}
-      <div className={cn("glass absolute bottom-[calc(4.4rem+env(safe-area-inset-bottom))] left-0 z-10 border-t border-hairline lg:bottom-0", selected ? "right-0 lg:right-96" : "right-0")}>
+      <div className={cn("glass absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-0 z-10 border-t border-hairline min-[90rem]:bottom-0", selected ? "right-0 min-[90rem]:right-96" : "right-0")}>
         <button type="button" onClick={() => setTimelineOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-accent/40" aria-expanded={timelineOpen}>
           <span className="flex items-center gap-3"><span className="font-display">Cronología</span><span className="meta">magnitud en el tiempo · clic para ubicar</span></span>
           {timelineOpen ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}

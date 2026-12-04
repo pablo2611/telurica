@@ -45,7 +45,7 @@ export function StateDot({ state, withLabel = true }: { state: SourceState; with
 
 export function ZoneTag({ e }: { e: SeismicEvent }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 font-mono text-[0.7rem]", e.classification === "maritima" ? "text-primary" : "text-muted-foreground")}>
+    <span className={cn("inline-flex items-center gap-1.5 font-mono text-xs", e.classification === "maritima" ? "text-primary" : "text-muted-foreground")}>
       <span className={cn("size-1.5 rounded-full", e.classification === "maritima" ? "border border-primary" : "bg-foreground/60")} />
       {e.classification === "maritima" ? "Marítimo" : "Terrestre"}
     </span>

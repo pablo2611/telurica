@@ -88,8 +88,8 @@ function Analisis() {
     };
     const prov = byProvince(events);
     const provChart: EChartsOption = {
-      textStyle: b.textStyle, tooltip: { ...b.tooltip, trigger: "axis" }, grid: { left: 150, right: 24, top: 8, bottom: 24 },
-      yAxis: { type: "category", inverse: true, data: prov.map((p) => p[0]), ...b.axis, axisLabel: { ...b.axis.axisLabel, fontFamily: "IBM Plex Sans", fontSize: 12 }, splitLine: { show: false } },
+      textStyle: b.textStyle, tooltip: { ...b.tooltip, trigger: "axis" }, grid: { left: 12, right: 24, top: 8, bottom: 24, containLabel: true },
+      yAxis: { type: "category", inverse: true, data: prov.map((p) => p[0]), ...b.axis, axisLabel: { ...b.axis.axisLabel, fontFamily: "IBM Plex Sans" }, splitLine: { show: false } },
       xAxis: { type: "value", minInterval: 1, ...b.axis },
       series: [{ type: "bar", name: "Eventos", data: prov.map((p) => p[1]), itemStyle: { color: cssColor("--chart-2") }, barWidth: "56%" }],
     };

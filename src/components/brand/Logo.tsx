@@ -37,7 +37,7 @@ export function Logo({ className, size = "md", tagline = true }: { className?: s
         <span className={cn("font-brand text-foreground", s.word)}>
           tel<span className="text-primary">ú</span>rica
         </span>
-        {tagline && <span className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.24em] text-muted-foreground">Sismos · Panamá</span>}
+        {tagline && <span className="mt-1 hidden min-[24rem]:block font-sans text-[0.875rem] tracking-[0.04em] text-muted-foreground">Sismos · Panamá</span>}
       </span>
     </span>
   );

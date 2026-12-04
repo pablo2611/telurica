@@ -254,7 +254,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
                 if (!map || map.queryRenderedFeatures(e.point, { layers: ["ev-dot"] }).length) return;
                 const f = FAULTS.find((x) => x.id === e.features?.[0]?.properties?.["id"]);
                 if (!f) return;
-                fpop.setLngLat(e.lngLat).setHTML(`<div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:${f.k === "limite" ? "#ff5a4f" : "#ffb347"}">${f.k === "limite" ? "Límite de placa" : "Falla cortical"}</div><div style="font-size:14px;font-weight:600;margin-top:2px">${f.n}</div><div style="font-size:12px;opacity:.8;margin-top:2px">${f.t}${f.r ? " · " + f.r : ""}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${f.d}</div>`).addTo(map);
+                fpop.setLngLat(e.lngLat).setHTML(`<div style="font-family:var(--font-mono);font-size:0.9375rem;text-transform:uppercase;color:${f.k === "limite" ? "#ff5a4f" : "#ffb347"}">${f.k === "limite" ? "Límite de placa" : "Falla cortical"}</div><div style="font-size:1.125rem;font-weight:600;margin-top:2px">${f.n}</div><div style="font-size:1rem;opacity:1;margin-top:2px">${f.t}${f.r ? " · " + f.r : ""}</div><div style="font-size:1rem;opacity:1;margin-top:6px">${f.d}</div>`).addTo(map);
               });
             }
           }

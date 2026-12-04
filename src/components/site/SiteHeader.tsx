@@ -20,7 +20,7 @@ function SyncStatus() {
       ? "Consultando fuentes…"
       : `${failing ? `${2 - failing}/2 fuentes` : "Fuentes al día"} · ${fmtTime(data.generatedAt)}`;
   return (
-    <Link to="/fuentes" className="group hidden items-center gap-2 meta hover:text-foreground md:flex lg:hidden xl:flex" title="Ver estado de las fuentes">
+    <Link to="/fuentes" className="group hidden items-center gap-2 meta hover:text-foreground min-[100rem]:flex" title="Ver estado de las fuentes">
       <span className="relative flex size-2">
         {isFetching && <span className={cn("absolute inline-flex size-full rounded-full animate-blip", tone)} />}
         <span className={cn("relative inline-flex size-2 rounded-full", tone)} />
@@ -41,13 +41,13 @@ export function Logo() {
 export function SiteHeader() {
   return (
     <header className="glass sticky top-0 z-40 border-b border-hairline pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 xl:gap-8 lg:px-8">
+      <div className="mx-auto flex min-h-16 max-w-[1800px] items-center gap-3 px-4 py-2 xl:gap-5 lg:px-8">
         <Logo />
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label="Principal" className="min-w-0 overflow-x-auto hidden min-[90rem]:block">
           <ul className="flex items-center gap-0.5 rounded-full border border-hairline bg-surface/50 p-1">
             {NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} className="group relative block rounded-full px-2.5 py-1.5 text-xs xl:text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary-foreground">
+                <Link to={n.to} className="group relative block rounded-full px-2.5 py-1.5 text-[1rem] text-foreground transition-colors hover:text-foreground data-[status=active]:text-primary-foreground">
                   {({ isActive }) => (
                     <>
                       {isActive && (
@@ -65,7 +65,7 @@ export function SiteHeader() {
           <SyncStatus />
           <Magnet strength={0.2}>
             <Link to="/alertas" aria-label="Estado en vivo y alertas">
-              <LiveBadge />
+              <span className="min-[30rem]:hidden"><LiveBadge compact /></span><span className="hidden min-[30rem]:inline"><LiveBadge /></span>
             </Link>
           </Magnet>
         </div>
@@ -75,12 +75,12 @@ export function SiteHeader() {
 }
 
 const dockItem =
-  "flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[0.64rem] font-medium text-muted-foreground transition-colors data-[status=active]:bg-primary/12 data-[status=active]:text-primary";
+  "flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[0.875rem] font-medium text-muted-foreground transition-colors data-[status=active]:bg-primary/12 data-[status=active]:text-primary";
 
 /** Navegación inferior en móvil: 4 secciones principales + menú "Más" (drawer). */
 export function MobileDock() {
   return (
-    <nav aria-label="Principal (móvil)" className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline px-2 pt-1.5 lg:hidden">
+    <nav aria-label="Principal (móvil)" className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline px-2 pt-1.5 min-[90rem]:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
         {PRIMARY_NAV.map((n) => (
           <li key={n.to}>
@@ -96,7 +96,7 @@ export function MobileDock() {
               <MoreHorizontal className="size-5" aria-hidden="true" />
               Más
             </DrawerTrigger>
-            <DrawerContent className="pb-safe">
+            <DrawerContent className="pb-safe max-h-[90dvh] overflow-y-auto">
               <DrawerHeader>
                 <DrawerTitle className="font-display text-xl">Más secciones</DrawerTitle>
               </DrawerHeader>
@@ -128,7 +128,7 @@ export function MobileDock() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-hairline pb-24 lg:pb-0">
+    <footer className="border-t border-hairline pb-28 min-[90rem]:pb-0">
       <div className="mx-auto grid max-w-[1600px] gap-8 px-4 py-10 text-sm text-muted-foreground md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div className="space-y-3">
           <Logo />
