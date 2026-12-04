@@ -33,6 +33,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
   const contextCallback = useRef(onLandContext); contextCallback.current = onLandContext;
   const selectedPoint = useRef(point); selectedPoint.current = point;
   const pickedOnMap = useRef<TerrainPoint | null>(null);
+  const lastRadius = useRef(radiusKm);
   const toolbar = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -151,11 +152,12 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     const instance = map.current;
     if (!ready || !instance || !point) return;
     marker.current?.setLngLat([point.longitude, point.latitude]).addTo(instance);
+    const radiusChanged = lastRadius.current !== radiusKm; lastRadius.current = radiusKm;
     const clicked = pickedOnMap.current; pickedOnMap.current = null;
     if (clicked && clicked.latitude === point.latitude && clicked.longitude === point.longitude) return;
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
-    if (seismicOverlay) instance.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14, duration });
-    else instance.flyTo({ center: [point.longitude, point.latitude], zoom: Math.min(point.zoom ?? 13.5, 15), pitch: 0, bearing: 0, duration });
+    if (seismicOverlay && (radiusChanged || (point.zoom ?? 0) < 15)) instance.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14, duration });
+    else instance.flyTo({ center: [point.longitude, point.latitude], zoom: Math.min(point.zoom ?? 13.5, 16), pitch: 0, bearing: 0, duration });
   }, [ready, point, radiusKm, seismicOverlay]);
 
   useEffect(() => {
@@ -164,8 +166,9 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     instance.setLayoutProperty("sat", "visibility", satellite ? "visible" : "none");
     instance.setLayoutProperty("labels", "visibility", satellite ? "visible" : "none");
     instance.setLayoutProperty("dark", "visibility", satellite ? "none" : "visible");
-    if (!instance.getLayer("terrain-buildings")) instance.addLayer({ id: "terrain-buildings", type: "line", source: "city", "source-layer": "building", minzoom: 14.5, paint: { "line-color": cssColor("--foreground"), "line-width": 1, "line-opacity": 0.65 } });
-    instance.setLayoutProperty("terrain-buildings", "visibility", buildings ? "visible" : "none");
+    if (!instance.getLayer("terrain-building-fill")) instance.addLayer({ id: "terrain-building-fill", type: "fill", source: "city", "source-layer": "building", minzoom: 14.5, paint: { "fill-color": cssColor("--primary"), "fill-opacity": .24 } });
+    if (!instance.getLayer("terrain-buildings")) instance.addLayer({ id: "terrain-buildings", type: "line", source: "city", "source-layer": "building", minzoom: 14.5, paint: { "line-color": cssColor("--primary"), "line-width": 1.3, "line-opacity": .9 } });
+    for (const id of ["terrain-building-fill", "terrain-buildings"]) instance.setLayoutProperty(id, "visibility", buildings ? "visible" : "none");
   }, [ready, satellite, buildings]);
 
   useEffect(() => {
@@ -265,12 +268,13 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
   }, [ready, events, point]);
 
   return <div className="terrain-map-shell">
-    {ready && <div className="terrain-map-actions"><p>Vista desde arriba · norte arriba</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-disabled={!point} onClick={() => { if (!point) return; if (seismicOverlay) map.current?.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14 }); else orient({ center: [point.longitude, point.latitude], zoom: 14, pitch: 0, bearing: 0 }); }}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div></div>}
-    <div className="terrain-viewport" data-distance-ring-tone="distance" data-distance-ring-count={point && seismicOverlay ? distanceRadii(radiusKm).length : 0} data-slope-format="terrain-areas" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-areas" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
+    {ready && <div className="terrain-map-actions"><p>Vista desde arriba · norte arriba</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-disabled={!point} onClick={() => { if (!point) return; if (seismicOverlay) map.current?.fitBounds(consultationBounds(point, radiusKm), { padding: 36, maxZoom: 14 }); else orient({ center: [point.longitude, point.latitude], zoom: 14, pitch: 0, bearing: 0 }); }}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Ver casas y edificios</button></div></div>}
+    <div className="terrain-viewport" data-buildings-enabled={buildings} data-distance-ring-tone="distance" data-distance-ring-count={point && seismicOverlay ? distanceRadii(radiusKm).length : 0} data-slope-format="terrain-areas" data-map-settled={settled} data-map-layer={seismicOverlay ? seismicMetric : slopeZones?.length ? "slope-areas" : "none"} data-scroll-zoom="enabled" data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
     <div ref={host} className="terrain-canvas" role="region" aria-label="Mapa desde arriba para explorar terrenos de Panamá" />
     {!ready && !failure && <p className="terrain-map-loading" role="status">Cargando el visor de Panamá…</p>}
     {failure && <p className="terrain-map-loading">{failure}</p>}
     </div>
+    {buildings && ready && <p className="terrain-buildings-hint">{camera.zoom < 14.5 ? "Casas activadas: pulsa Ver casas y edificios para ver sus contornos." : visibleBuildings > 0 ? `${visibleBuildings} contornos visibles de casas y edificios · OSM. No indican seguridad.` : "Sin contornos OSM visibles en esta vista; la cobertura puede ser incompleta."}</p>}
     <div className="terrain-map-feedback" role="status">{ready && !settled ? "Actualizando la vista…" : ""}{seismicOverlay && seismicMetric === "activity" && seismicEvents === undefined && point ? " Catálogo sísmico pendiente de cargar." : ""}{layerWarning && <p>{layerWarning}</p>}</div>
     {selectedInfo && <div className="terrain-cell-detail" aria-live="polite"><strong>Detalle de la observación</strong><span>{selectedInfo}</span><button type="button" onClick={() => setSelectedInfo("")}>Cerrar detalle</button></div>}
     {selectedSlope && <div className="terrain-cell-detail"><strong>Condición observada en esta zona</strong><TerrainSlopeReading zone={selectedSlope} /><button type="button" onClick={() => { setSelectedSlope(null); map.current?.setFilter("slope-active-border", ["==", ["get", "selected"], true]); }}>Cerrar detalle del terreno</button></div>}

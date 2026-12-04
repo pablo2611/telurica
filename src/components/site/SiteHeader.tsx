@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import { NAV, PRIMARY_NAV, SECONDARY_NAV } from "./nav-items";
@@ -127,6 +127,8 @@ export function MobileDock() {
 }
 
 export function SiteFooter() {
+  const path = useRouterState({ select: state => state.location.pathname });
+  if (path === "/terrenos") return <footer className="terrain-compact-footer"><p>Telúrica · Información orientativa, sin predicción ni certificación del terreno.</p><div><Link to="/fuentes">Fuentes y precisión</Link><span>Emergencias: 911</span></div></footer>;
   return (
     <footer className="border-t border-hairline pb-28 min-[90rem]:pb-0">
       <div className="mx-auto grid max-w-[1600px] gap-8 px-4 py-10 text-sm text-muted-foreground md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
