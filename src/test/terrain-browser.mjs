@@ -28,12 +28,13 @@ try {
     assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
     await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
     await page.getByRole("button", { name: "Cercanía a fallas", exact: true }).click();
-    await page.locator(".terrain-map-legend li").filter({ hasText: "Más cerca" }).waitFor();
+    await page.locator(".terrain-map-section > .terrain-legend li").filter({ hasText: "Más cerca" }).waitFor();
     await page.getByRole("button", { name: "Inclinación del suelo", exact: true }).click();
     await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
     assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
     await page.getByRole("button", { name: "Sin colores", exact: true }).click();
-    assert.equal(await page.locator(".terrain-map-legend").count(), 0);
+    assert.equal(await page.locator(".terrain-map-section > .terrain-legend").count(), 0);
+    assert.equal(await viewport.locator(".terrain-legend, .terrain-map-actions, .terrain-cell-detail").count(), 0);
     await page.getByLabel("Latitud", { exact: true }).fill("9.93");
     await page.getByLabel("Longitud", { exact: true }).fill("-84.09");
     await page.getByRole("button", { name: "Ubicar coordenadas", exact: true }).click();

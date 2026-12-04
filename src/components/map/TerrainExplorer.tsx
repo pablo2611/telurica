@@ -1,4 +1,3 @@
-import { TerrainLegend } from "./TerrainLegend";
 import { landContextFromTags, type LandContext } from "@/features/terrain/visual-context";
 import { seismicSurface, type SeismicSurfaceMetric } from "@/features/terrain/seismic-context";
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +26,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
   const selectedPoint = useRef(point); selectedPoint.current = point;
   const [pickMode, setPickMode] = useState(false);
   const selecting = useRef(false); selecting.current = pickMode;
+  const toolbar = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -112,7 +112,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
           instance.addLayer({ id: "slope-zone-lines", type: "line", source: "slope-zones", paint: { "line-color": cssColor("--foreground"), "line-width": 1 } });
           instance.addSource("seismic-surface", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           instance.addLayer({ id: "seismic-surface", type: "fill", source: "seismic-surface", layout: { visibility: "none" }, paint: { "fill-color": cssColor("--primary"), "fill-opacity": 0.35 } });
-          instance.addLayer({ id: "seismic-surface-lines", type: "line", source: "seismic-surface", layout: { visibility: "none" }, paint: { "line-color": cssColor("--foreground"), "line-opacity": 0.3, "line-width": 0.7 } });
+          instance.addLayer({ id: "seismic-surface-lines", type: "line", source: "seismic-surface", layout: { visibility: "none" }, paint: { "line-color": cssColor("--foreground"), "line-opacity": 0.15, "line-width": 0.5 } });
           setReady(true);
         });
         observer = new ResizeObserver(() => instance?.resize()); observer.observe(host.current);
@@ -155,6 +155,26 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     instance.setPaintProperty("seismic-surface", "fill-opacity", (seismicMetric === "activity" ? ["case", ["==", ["get", "count"], 0], 0.07, 0.45] : 0.35) as never);
   }, [ready, point, seismicEvents, seismicMetric, seismicOverlay]);
 
+  useEffect(() => {
+    const bar = toolbar.current;
+    if (!ready || !bar || "focusGroup" in HTMLElement.prototype) return;
+    const items = [...bar.querySelectorAll<HTMLButtonElement>("button")];
+    const activate = (target: EventTarget | null) => items.forEach(item => { item.tabIndex = item === target ? 0 : -1; });
+    activate(items[0] ?? null);
+    const focus = (event: FocusEvent) => { if (items.includes(event.target as HTMLButtonElement)) activate(event.target); };
+    const keys = (event: KeyboardEvent) => {
+      const current = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (current < 0) return;
+      const direction = getComputedStyle(bar).direction === "rtl" ? -1 : 1;
+      const step = event.key === "ArrowRight" ? direction : event.key === "ArrowLeft" ? -direction : 0;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : step ? (current + step + items.length) % items.length : null;
+      if (next === null) return;
+      event.preventDefault(); items[next]?.focus();
+    };
+    bar.addEventListener("focusin", focus); bar.addEventListener("keydown", keys);
+    return () => { bar.removeEventListener("focusin", focus); bar.removeEventListener("keydown", keys); };
+  }, [ready]);
+
   function orient(options: { bearing?: number; pitch?: number; center?: [number, number]; zoom?: number }) {
     map.current?.easeTo({ ...options, duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250 });
   }
@@ -164,15 +184,14 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     map.current?.getSource<GeoJSONSource>("terrain-events")?.setData({ type: "FeatureCollection", features: events.map(event => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [event.primary.longitude, event.primary.latitude] } })) });
   }, [ready, events]);
 
-  return <div className="terrain-viewport" data-map-settled={settled} data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
+  return <div className="terrain-map-shell">
+    {ready && <div className="terrain-map-actions"><p>{pickMode ? "Toca el mapa para elegir otro punto" : "Vista desde arriba · norte arriba"}</p><div ref={toolbar} role="toolbar" aria-label="Acciones del mapa" {...({ focusgroup: "toolbar wrap" } as Record<string, string>)}><button type="button" aria-pressed={pickMode} onClick={() => setPickMode(value => !value)}>Cambiar punto</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: seismicOverlay ? 12.5 : 14, pitch: 0, bearing: 0 })}>Ver entorno</button><button type="button" aria-disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div></div>}
+    <div className="terrain-viewport" data-map-settled={settled} data-visible-buildings={visibleBuildings} data-camera-bearing={camera.bearing} data-camera-pitch={camera.pitch} data-camera-zoom={camera.zoom}>
     <div ref={host} className="terrain-canvas" role="region" aria-label="Mapa desde arriba para explorar terrenos de Panamá" />
     {!ready && !failure && <p className="terrain-map-loading" role="status">Cargando el visor de Panamá…</p>}
     {failure && <p className="terrain-map-loading">{failure}</p>}
-    {ready && <span className="terrain-map-label">{pickMode ? "Toca el mapa para elegir otro punto" : "Vista desde arriba · norte arriba"}</span>}
-    {ready && <div className="terrain-flat-controls"><button type="button" aria-pressed={pickMode} onClick={() => setPickMode(value => !value)}>{pickMode ? "Cancelar selección" : "Cambiar punto"}</button><button type="button" disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: seismicOverlay ? 12.5 : 14, pitch: 0, bearing: 0 })}>Ver entorno</button><button type="button" disabled={!point} onClick={() => point && orient({ center: [point.longitude, point.latitude], zoom: 16, pitch: 0, bearing: 0 })}>Acercar al punto</button></div>}
-    {ready && point && (seismicOverlay || !!slopeZones?.length) && <div className="terrain-map-legend"><TerrainLegend metric={seismicOverlay ? seismicMetric : "slope"} compact />{seismicOverlay && seismicMetric === "activity" && seismicEvents === undefined && <p>Sin catálogo disponible</p>}</div>}
-    {selectedCell && <div className="terrain-cell-detail"><strong>Celda seleccionada</strong><span>{selectedCell.count} registros · traza a ~{selectedCell.distanceKm.toFixed(1)} km</span><button type="button" onClick={() => setSelectedCell(null)}>Cerrar detalle</button></div>}
-    {ready && !settled && <span className="terrain-tile-status">Actualizando la vista…</span>}
-    {layerWarning && <p className="terrain-layer-warning" role="status">{layerWarning}</p>}
+    </div>
+    <div className="terrain-map-feedback" role="status">{ready && !settled ? "Actualizando la vista…" : ""}{seismicOverlay && seismicMetric === "activity" && seismicEvents === undefined && point ? " Catálogo sísmico pendiente de cargar." : ""}{layerWarning && <p>{layerWarning}</p>}</div>
+    {selectedCell && <div className="terrain-cell-detail" aria-live="polite"><strong>Celda seleccionada</strong><span>{selectedCell.count} registros · traza a ~{selectedCell.distanceKm.toFixed(1)} km</span><button type="button" onClick={() => setSelectedCell(null)}>Cerrar detalle</button></div>}
   </div>;
 }
