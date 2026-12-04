@@ -128,7 +128,7 @@ function Monitor() {
 
   return (
     <main className="monitor-workspace" data-tools-open={toolsOpen} data-detail-open={!!(selected || epicenter)}>
-      <div className="monitor-canvas"><SeismicMap legendPlacement="monitor" {...(focusedFault && { focusedFault })} {...(focusedPlate && { focusedPlate })} events={mapEvents} layers={layers} view={view} selectedId={selected?.id ?? null} onSelect={selectEvent} {...(epicenter && { epicenter })} className="absolute inset-0" padding={MONITOR_PADDING} /></div>
+
 
       {/* Herramientas contextuales */}
       <section className="monitor-tools" aria-label="Herramientas del monitor">
@@ -186,6 +186,8 @@ function Monitor() {
           </div>
         )}
       </section>
+
+      <div className="monitor-canvas"><SeismicMap legendPlacement="monitor" {...(focusedFault && { focusedFault })} {...(focusedPlate && { focusedPlate })} events={mapEvents} layers={layers} view={view} selectedId={selected?.id ?? null} onSelect={selectEvent} {...(epicenter && { epicenter })} className="absolute inset-0" padding={MONITOR_PADDING} /></div>
 
       {/* Panel de detalle */}
         {(selected || epicenter) && (
