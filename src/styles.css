@@ -86,47 +86,47 @@
   --type-caption: 0.9375rem;
   --type-control: 1rem;
   --type-body: 1.125rem;
-  /* Tema claro: fondo blanco, tinta pizarra y acentos vivos con contraste AA sobre blanco */
-  --background: oklch(0.985 0.004 220);
-  --foreground: oklch(0.24 0.03 235);
-  --surface: #ffffff;
-  --surface-raised: oklch(0.955 0.008 220);
-  --card: #ffffff;
-  --card-foreground: oklch(0.24 0.03 235);
-  --popover: #ffffff;
-  --popover-foreground: oklch(0.24 0.03 235);
-  --primary: oklch(0.56 0.12 200);
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.95 0.01 220);
-  --secondary-foreground: oklch(0.28 0.03 235);
-  --muted: oklch(0.955 0.008 220);
-  --muted-foreground: oklch(0.47 0.022 235);
-  --accent: oklch(0.94 0.035 200);
-  --accent-foreground: oklch(0.3 0.06 210);
-  --destructive: oklch(0.57 0.21 27);
+  /* Fondo petróleo oscuro, letras blancas nítidas y acentos vivos */
+  --background: oklch(0.165 0.024 222);
+  --foreground: #ffffff;
+  --surface: oklch(0.2 0.024 224);
+  --surface-raised: oklch(0.25 0.026 226);
+  --card: oklch(0.2 0.024 224);
+  --card-foreground: #ffffff;
+  --popover: oklch(0.235 0.026 226);
+  --popover-foreground: #ffffff;
+  --primary: oklch(0.84 0.15 190);
+  --primary-foreground: oklch(0.17 0.03 222);
+  --secondary: oklch(0.27 0.024 226);
+  --secondary-foreground: #ffffff;
+  --muted: oklch(0.24 0.022 226);
+  --muted-foreground: #e8eef2;
+  --accent: oklch(0.3 0.05 200);
+  --accent-foreground: #ffffff;
+  --destructive: oklch(0.68 0.21 26);
   --destructive-foreground: #ffffff;
-  --ok: oklch(0.55 0.13 155);
-  --warn: oklch(0.62 0.15 60);
-  --danger: oklch(0.57 0.21 27);
-  --border: oklch(0.89 0.012 225);
-  --hairline: oklch(0.24 0.03 235 / 10%);
-  --input: oklch(0.86 0.014 225);
-  --ring: oklch(0.56 0.12 200);
+  --ok: oklch(0.83 0.17 155);
+  --warn: oklch(0.86 0.16 80);
+  --danger: oklch(0.7 0.2 25);
+  --border: oklch(0.36 0.026 226);
+  --hairline: oklch(1 0 0 / 14%);
+  --input: oklch(0.38 0.026 226);
+  --ring: oklch(0.84 0.15 190);
   /* Papel editorial (Educación) */
-  --paper: oklch(0.975 0.008 85);
-  --ink: oklch(0.24 0.03 235);
-  /* Escala discreta de magnitud: legible sobre blanco y sobre satélite */
-  --mag-0: oklch(0.68 0.015 230);
-  --mag-1: oklch(0.66 0.11 225);
-  --mag-2: oklch(0.66 0.14 170);
-  --mag-3: oklch(0.76 0.16 95);
-  --mag-4: oklch(0.68 0.18 50);
-  --mag-5: oklch(0.58 0.22 26);
-  --chart-1: oklch(0.56 0.12 200);
-  --chart-2: oklch(0.72 0.16 70);
-  --chart-3: oklch(0.6 0.14 155);
-  --chart-4: oklch(0.58 0.15 255);
-  --chart-5: oklch(0.58 0.21 27);
+  --paper: oklch(0.955 0.014 85);
+  --ink: oklch(0.2 0.025 222);
+  /* Escala discreta de magnitud, saturada para leerse sobre fondo oscuro y satélite */
+  --mag-0: oklch(0.72 0.015 222);
+  --mag-1: oklch(0.78 0.12 215);
+  --mag-2: oklch(0.84 0.17 165);
+  --mag-3: oklch(0.9 0.17 100);
+  --mag-4: oklch(0.78 0.19 55);
+  --mag-5: oklch(0.68 0.23 27);
+  --chart-1: oklch(0.84 0.15 190);
+  --chart-2: oklch(0.86 0.16 80);
+  --chart-3: oklch(0.83 0.17 155);
+  --chart-4: oklch(0.74 0.15 255);
+  --chart-5: oklch(0.7 0.2 25);
   --sidebar: var(--surface);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -136,16 +136,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --aurora-a: oklch(0.9 0.06 200);
-  --aurora-b: oklch(0.93 0.04 230);
-  --aurora-c: oklch(0.92 0.06 175);
+  --aurora-a: oklch(0.55 0.09 200);
+  --aurora-b: oklch(0.42 0.07 230);
+  --aurora-c: oklch(0.62 0.1 175);
   --gradient-fade-bottom: linear-gradient(to bottom, transparent, var(--background));
-  --shadow-float: 0 18px 40px -20px oklch(0.3 0.04 235 / 28%);
+  --shadow-float: 0 18px 40px -18px oklch(0 0 0 / 70%);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { color-scheme: light; scroll-padding-block-start: 6rem; }
+  html { color-scheme: dark; scroll-padding-block-start: 6rem; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -441,7 +441,7 @@
 .terrain-canvas { position: absolute; inset: 0; }
 .terrain-map-caption { margin-top: 12px; font-size: var(--type-caption); line-height: 1.8; color: var(--muted-foreground); }
 .terrain-map-loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 30px; text-align: center; background: var(--surface); font-size: var(--type-body); line-height: 1.9; }
-.terrain-pin { width: 24px; height: 24px; border: 3px solid var(--foreground); border-radius: 50% 50% 50% 0; background: var(--primary); transform: rotate(-45deg); box-shadow: 0 3px 16px #0004; }
+.terrain-pin { width: 24px; height: 24px; border: 3px solid var(--foreground); border-radius: 50% 50% 50% 0; background: var(--primary); transform: rotate(-45deg); box-shadow: 0 3px 16px #0008; }
 .terrain-report { margin-top: 44px; scroll-margin-top: 80px; }
 .terrain-report-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
 .terrain-report-header h2 { font-family: var(--font-display); font-size: 2.25rem; margin-top: 10px; }
