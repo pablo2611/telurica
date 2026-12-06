@@ -41,6 +41,8 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           cd test-results/screens
+          # Rama solo de imágenes: Vercel no debe intentar desplegarla.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           git init -q && git checkout -q -b ci-screens
           git add . && git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Capturas del run ${{ github.run_id }} (${{ github.sha }})"
           git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" ci-screens
