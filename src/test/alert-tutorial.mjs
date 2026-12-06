@@ -42,7 +42,8 @@ async function overlay() {
 
 async function say(title, detail = "", chapter = null) {
   await overlay();
-  if (chapter) chapters.push({ t: Math.max(0, Math.round((Date.now() - started) / 100) / 10), label: chapter });
+  // El primer capítulo empieza en 0:00 (incluye la carga inicial de la página).
+  if (chapter) chapters.push({ t: chapters.length ? Math.round((Date.now() - started) / 100) / 10 : 0, label: chapter });
   await page.evaluate(([t, d]) => {
     const el = document.getElementById("tour-caption");
     el.innerHTML = ""; el.append(t);
