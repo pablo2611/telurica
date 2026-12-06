@@ -48,7 +48,7 @@ function LevelGauge({ study }: { study: SiteStudy | null }) {
   );
 }
 
-function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
+function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string | undefined }) {
   return (
     <div className="terrain-stat">
       <Icon className="size-4" aria-hidden="true" />
