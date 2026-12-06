@@ -131,7 +131,7 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
         const d = (p as { data: [number, number, number, number, string] }).data;
         return `${d[0]} · M ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${d[4]}` : ""}`;
       } },
-      xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear(), splitNumber: 6, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => String(v) } },
+      xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear(), interval: 10, axisLabel: { ...b.axis.axisLabel, hideOverlap: true, formatter: (v: number) => (v % 20 === 0 || typeof window === "undefined" || window.innerWidth >= 640 ? String(v) : "") } },
       yAxis: { ...b.axis, type: "value", min: 1, max: 9, interval: 1, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][v] ?? "" } },
       series: [{
         type: "scatter",
@@ -156,7 +156,7 @@ export function DistanceChart({ point, events, range, radius }: { point: Terrain
     const b = baseChart();
     return {
       textStyle: b.textStyle, grid: { left: 36, right: 12, top: 18, bottom: 30 }, tooltip: { ...b.tooltip, trigger: "axis" },
-      xAxis: { ...b.axis, type: "category", data: bands.map((band) => band.innerKm === 0 ? `≤${band.outerKm} km` : `${band.innerKm}–${band.outerKm} km`) },
+      xAxis: { ...b.axis, type: "category", data: bands.map((band) => band.innerKm === 0 ? `≤${band.outerKm}` : `${band.innerKm}–${band.outerKm}`), name: "km", nameGap: 6, axisLabel: { ...b.axis.axisLabel, interval: 0 } },
       yAxis: { ...b.axis, type: "value", minInterval: 1 },
       series: [{ type: "bar", name: "Sismos", barWidth: "52%", data: bands.map((band, i) => ({ value: band.count ?? 0, itemStyle: { color: cssColor("--primary", 1 - i * 0.2), borderRadius: [6, 6, 0, 0] } })),
         label: { show: true, position: "top", color: b.text, fontFamily: "IBM Plex Mono" } }],
@@ -191,7 +191,8 @@ export function MagnitudeDistanceChart({ point, events, radius }: { point: Terra
   }, [rows, radius]);
   return (
     <ChartCard id="chart-magdist" title="Magnitud y distancia" caption={`${rows.length} sismos del período a menos de ${Math.max(radius, 50)} km. Zona sombreada = tu radio.`}>
-      <EChart option={option} className="h-56" ariaLabel="Magnitud de cada sismo frente a su distancia al punto" />
+      {rows.length ? <EChart option={option} className="h-56" ariaLabel="Magnitud de cada sismo frente a su distancia al punto" />
+        : <p className="terrain-chart-empty">{events === undefined ? "Esperando el catálogo…" : "Sin sismos con magnitud cerca del punto en este período."}</p>}
     </ChartCard>
   );
 }
