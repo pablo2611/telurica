@@ -35,16 +35,16 @@ export function CrossSection() {
         <path d="M0 60 Q160 48 320 60 T640 56" fill="none" stroke="var(--foreground)" strokeOpacity="0.7" strokeWidth="2" />
         {[0, 1, 2, 3].map((i) => (
           <motion.circle key={i} cx="320" cy="210" fill="none" stroke="var(--primary)" strokeWidth="1.5"
-            initial={{ r: 8, opacity: 0 }} whileInView={{ r: 34 + i * 34, opacity: 0.7 - i * 0.15 }} viewport={{ once: true, amount: 0.6 }}
+            initial={{ r: 8, opacity: 0 }} whileInView={{ r: 34 + i * 34, opacity: 0.7 - i * 0.15 }} viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 1.1, delay: i * 0.18, ease: [0.22, 1, 0.36, 1] }} />
         ))}
         <line x1="320" y1="60" x2="320" y2="210" stroke="var(--foreground)" strokeOpacity="0.6" strokeDasharray="3 5" />
         <circle cx="320" cy="210" r="7" fill="var(--mag-5)" />
         <circle cx="320" cy="58" r="6" fill="var(--foreground)" />
-        <g className="font-sans" fontSize="15" fill="var(--foreground)">
-          <text x="334" y="40">Epicentro</text>
-          <text x="334" y="214">Hipocentro</text>
-          <text x="232" y="140">Profundidad</text>
+        <g className="font-sans" fontSize="24" fill="var(--foreground)">
+          <text x="336" y="38">Epicentro</text>
+          <text x="336" y="218">Hipocentro</text>
+          <text x="172" y="142">Profundidad</text>
         </g>
       </svg>
       <dl className="guide-defs">
@@ -63,14 +63,14 @@ export function MagnitudeScale() {
         {rows.map((m, i) => {
           const width = Math.max(1.2, (32 ** i / 32 ** 4) * 100);
           return (
-            <div key={m} className="grid grid-cols-[3rem_1fr_5.5rem] items-center gap-3">
+            <div key={m} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3">
               <span className="num font-mono text-sm">M{m}</span>
               <div className="h-3 overflow-hidden rounded-full bg-surface-raised">
                 <motion.div className="h-full rounded-full" style={{ background: `var(--mag-${i + 1})` }}
-                  initial={{ width: 0 }} whileInView={{ width: `${width}%` }} viewport={{ once: true, amount: 0.8 }}
+                  initial={{ width: 0 }} whileInView={{ width: `${width}%` }} viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.9, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }} />
               </div>
-              <span className="num text-right font-mono text-xs text-muted-foreground">×{(32 ** i).toLocaleString("es-PA")}</span>
+              <span className="num whitespace-nowrap text-right font-mono text-xs text-muted-foreground">×{(32 ** i).toLocaleString("es-PA")}</span>
             </div>
           );
         })}

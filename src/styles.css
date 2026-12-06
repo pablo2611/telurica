@@ -1079,7 +1079,7 @@
 .guide-now li strong { display: block; font-size: 1.0625rem; }
 .guide-now li span > span { display: block; font-size: 0.9375rem; color: var(--muted-foreground); line-height: 1.45; }
 .guide-now-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in oklab, var(--warn) 16%, transparent); color: var(--warn); }
-.guide-now-coast { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent); text-underline-offset: 4px; }
+.guide-now-coast { margin-top: 10px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 500; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent); text-underline-offset: 4px; }
 .guide-now-coast:hover { text-decoration-color: var(--foreground); }
 
 .guide-chips { position: sticky; top: calc(4rem + env(safe-area-inset-top)); z-index: 30; border-block: 1px solid var(--hairline); background: color-mix(in oklab, var(--background) 94%, transparent); backdrop-filter: blur(10px); }
