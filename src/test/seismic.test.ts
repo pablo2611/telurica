@@ -108,8 +108,8 @@ describe("alertas", () => {
   it("avisa una sola vez por sismo aunque cumpla varias reglas", () => {
     const two = { ...prefs, rules: [...prefs.rules, { ...prefs.rules[0]!, id: "r-2", name: "Otra", minMagnitude: 3 }] };
     const plan = planNotifications(events, two, new Set(), new Set());
-    expect(plan.map((p) => p.event.primary.externalId)).toEqual(["e1", "e2"]);
-    expect(plan[0]!.rule.id).toBe("r-default");
+    expect(plan.map((p) => p.event.primary.externalId).sort()).toEqual(["e1", "e2"]);
+    expect(plan.find((p) => p.event.primary.externalId === "e1")!.rule.id).toBe("r-default");
   });
   it("la vista previa cuenta los sismos que habría avisado cada regla", () => {
     expect(previewRule(events, prefs.rules[0]!)).toBe(1);
