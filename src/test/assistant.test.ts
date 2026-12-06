@@ -153,7 +153,7 @@ describe("Savia grounded response", () => {
     expect(body.mode).toBe("ai");
     expect(body.answer).toContain("La selección no contiene registros.");
     expect(body.answer).not.toContain("999999");
-    expect(body.answer).toContain("Datos verificados del catálogo");
+    expect(body.facts.length).toBeGreaterThan(0);
   });
 
   it("repairs one invalid response and never substitutes catalog prose", async () => {
@@ -261,7 +261,7 @@ describe("Savia grounded response", () => {
     const body = await response.json();
     expect(body.range).toEqual({ start: "2026-11-23T05:00:00.000Z", end: "2026-11-24T05:00:00.000Z" });
     expect(body.presentation.views).toContain("table");
-    expect(body.answer).toContain("23 de noviembre de 2026");
+    expect(body.periodLabel).toContain("23 de noviembre de 2026");
     expect(body.mode).toBe("ai");
   });
 
@@ -290,7 +290,7 @@ describe("Savia grounded response", () => {
       const body = await response.json();
       expect(body.mode).toBe("catalog");
       expect(body.answer).not.toContain(forbidden);
-      expect(body.answer).toContain("Datos verificados del catálogo");
+      expect(body.facts.length).toBeGreaterThan(0);
       expect(run.fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(2);
     }
     const unrelated = configure(JSON.stringify({ answer: "Tema ajeno", inScope: false }));

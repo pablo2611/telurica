@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
-import { ChartColumn, MapPinned, Table2 } from "lucide-react";
+import { ChartColumn, MapPinned, Table2, X } from "lucide-react";
 import { ActivityResultMap } from "./ActivityResultMap";
 import { EChart } from "@/components/charts/EChart";
 import { baseChart } from "@/components/charts/theme";
@@ -58,7 +58,7 @@ function ResultChart({ reply }: { reply: AssistantReply }) {
       yAxis: { ...theme.axis, type: "value", minInterval: 1 },
       series: daily ? [
         { name: "Terrestres", type: "line", showSymbol: false, data: reply.days.map(day => day.panama), lineStyle: { width: 2, color: cssColor("--primary") }, itemStyle: { color: cssColor("--primary") }, areaStyle: { color: cssColor("--primary", 0.1) } },
-        { name: "Marítimos", type: "line", showSymbol: false, data: reply.days.map(day => day.maritima), lineStyle: { width: 2, color: "#8aa9ff" }, itemStyle: { color: "#8aa9ff" } },
+        { name: "Marítimos", type: "line", showSymbol: false, data: reply.days.map(day => day.maritima), lineStyle: { width: 2, color: cssColor("--chart-4") }, itemStyle: { color: cssColor("--chart-4") } },
       ] : [{ name: "Epicentros terrestres", type: "bar", data: reply.provinces.map(row => row[1]), itemStyle: { color: cssColor("--primary"), borderRadius: [4, 4, 0, 0] }, barMaxWidth: 38 }],
     };
   }, [reply, daily, hydrated]);
@@ -71,6 +71,16 @@ function ResultChart({ reply }: { reply: AssistantReply }) {
   );
 }
 
+const VIEW_META = [
+  { id: "table", label: "Tabla", icon: Table2 },
+  { id: "chart", label: "Gráfica", icon: ChartColumn },
+  { id: "map", label: "Mapa", icon: MapPinned },
+] as const;
+
+/**
+ * Datos de una respuesta: cifras compactas, las visualizaciones que la pregunta pidió
+ * y las demás como opción. Las preguntas conceptuales no muestran nada de esto.
+ */
 export function SaviaResult({ reply, question }: { reply: AssistantReply; question: string }) {
   const presentation = reply.presentation ?? presentationFor(question);
   const [views, setViews] = useState<ViewKind[]>(presentation.views);
@@ -80,31 +90,42 @@ export function SaviaResult({ reply, question }: { reply: AssistantReply; questi
     const latitude = reply.events.map(event => event.primary.latitude);
     return [[Math.min(...longitude) - 0.08, Math.min(...latitude) - 0.08], [Math.max(...longitude) + 0.08, Math.max(...latitude) + 0.08]];
   }, [presentation.regions, reply.events]);
-  function toggle(view: ViewKind) {
-    setViews(current => current.includes(view) ? current.filter(item => item !== view) : [...current, view]);
-  }
+  if (presentation.intent === "concept") return null;
+  const toggle = (view: ViewKind) => setViews(current => current.includes(view) ? current.filter(item => item !== view) : [...current, view]);
+  const hidden = VIEW_META.filter(view => !views.includes(view.id));
   return (
-    <div className="savia-result">
-      <div className="savia-result-summary">
-        <span><strong>{reply.total}</strong> registros</span>
-        <span><strong>{reply.maxMagnitude?.toFixed(1) ?? "—"}</strong> magnitud máxima</span>
-        {presentation.regions.length > 0 && <span className="savia-scope">{presentation.regions.join(" · ")}</span>}
-      </div>
-      <div className="savia-result-actions" role="group" aria-label="Visualización de esta respuesta">
-        {([{ id: "table", label: "Tabla", icon: Table2 }, { id: "chart", label: "Gráfica", icon: ChartColumn }, { id: "map", label: "Mapa", icon: MapPinned }] as const).map(view => (
-          <button key={view.id} type="button" aria-pressed={views.includes(view.id)} onClick={() => toggle(view.id)}><view.icon className="size-4" aria-hidden="true" />{view.label}</button>
-        ))}
-      </div>
-      {views.includes("table") && <ResultTable reply={reply} question={question} />}
-      {views.includes("chart") && <ResultChart reply={reply} />}
-      {views.includes("map") && (
-        <ActivityResultMap reply={reply} bounds={bounds} />
+    <div className="sv-data">
+      <ul className="sv-chips" aria-label="Cifras del período">
+        <li><strong className="num">{reply.total}</strong> sismos</li>
+        <li>Máx. <strong className="num">{reply.maxMagnitude == null ? "—" : `M${reply.maxMagnitude.toFixed(1)}`}</strong></li>
+        {reply.periodLabel && <li>{reply.periodLabel.replace(" · hora de Panamá", "")}</li>}
+        {presentation.regions.length > 0 && <li>{presentation.regions.join(", ")}</li>}
+      </ul>
+
+      {views.map(view => (
+        <section key={view} className="sv-visual" aria-label={VIEW_META.find(v => v.id === view)!.label}>
+          <button type="button" className="sv-visual-close" onClick={() => toggle(view)} aria-label={`Ocultar ${VIEW_META.find(v => v.id === view)!.label.toLowerCase()}`}><X className="size-4" aria-hidden="true" /></button>
+          {view === "table" && <ResultTable reply={reply} question={question} />}
+          {view === "chart" && <ResultChart reply={reply} />}
+          {view === "map" && <ActivityResultMap reply={reply} bounds={bounds} />}
+        </section>
+      ))}
+
+      {hidden.length > 0 && (
+        <div className="sv-more" role="group" aria-label="Ver también">
+          <span>Ver también</span>
+          {hidden.map(view => <button key={view.id} type="button" onClick={() => toggle(view.id)}><view.icon className="size-4" aria-hidden="true" />{view.label}</button>)}
+        </div>
       )}
-      <details className="savia-sources">
-        <summary>Fuentes y período de esta respuesta</summary>
-        <p>{saviaDate(reply.range.start)} — {saviaDate(reply.range.end)} · hora de Panamá</p>
-        <ul>{reply.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a><span>{source.state.replaceAll("_", " ")}</span></li>)}</ul>
-      </details>
+
+      {!!reply.facts?.length && (
+        <details className="sv-facts">
+          <summary>Datos verificados y fuentes</summary>
+          <ul>{reply.facts.map(fact => <li key={fact}>{fact}</li>)}</ul>
+          <p>{saviaDate(reply.range.start)} — {saviaDate(reply.range.end)} · hora de Panamá</p>
+          <ul className="sv-sources">{reply.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> <span>{source.state.replaceAll("_", " ")}</span></li>)}</ul>
+        </details>
+      )}
     </div>
   );
 }

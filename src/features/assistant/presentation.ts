@@ -1,20 +1,34 @@
 import { periodById, periodStart } from "@/features/seismic/periods";
-import type { AssistantInput, Presentation, ViewKind } from "./contract";
+import type { AssistantInput, Presentation, QuestionIntent, ViewKind } from "./contract";
 import type { SeismicEvent } from "@/features/seismic/types";
 
 const REGIONS = ["Chiriquí", "Los Santos", "Herrera", "Veraguas", "Coclé", "Bocas del Toro", "Darién", "Colón", "Panamá Oeste", "Comarca Emberá-Wounaan", "Comarca Ngäbe-Buglé", "Guna Yala"];
 const normalized = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+const DATA_WORDS = /cuant|cual fue|mas fuerte|mayor|ultim|reciente|resum|registr|tabla|lista|mapa|graf|donde|zonas? (?:con|de) mas|compar|provincia|\bhoy\b|\bayer\b|semana|\bmes\b|\bano\b|\bdias?\b|\bhoras?\b|estadistic|evolucion|tendencia|magnitud maxima|cerca de/;
+const CONCEPT_START = /^(?:¿\s*)?(?:que es|que son|que significa|que hago|que hacer|que debo|por que|como (?:se|funciona|prepar|actuar|proteg|me)|cual es la diferencia|explica|diferencia entre|es (?:posible|cierto)|se pueden?|consejos|recomendaciones)/;
+
+/** Pregunta conceptual (se explica) o de datos (se responde con el catálogo). */
+export function intentFor(question: string): QuestionIntent {
+  const text = normalized(question).trim();
+  return CONCEPT_START.test(text.replace(/^¿/, "")) && !DATA_WORDS.test(text) ? "concept" : "data";
+}
+
 export function presentationFor(question: string, previous = ""): Presentation {
   const text = normalized(question);
+  const intent = intentFor(question);
   const regionText = /^(y\b|ahora\b|eso\b|muestra|haz|pon|agrega|tambien|quiero|dame|puedes)/.test(text) ? normalized(previous + " " + question) : text;
   const regions = REGIONS.filter(name => regionText.includes(normalized(name)));
   if (/provincia de panama(?! oeste)/.test(regionText)) regions.push("Panamá");
+  // Solo se abre una visualización si la pregunta la pide o la sugiere; el resto queda como opción.
   const views: ViewKind[] = [];
-  if (/tabla|tabular|listado|ultimos? sismos|sismos.*(?:ayer|hoy)|(?:ayer|hoy).*sismos/.test(text)) views.push("table");
-  if (/mapa|calor|epicentro.*ver|ubica/.test(text)) views.push("map");
-  if (/graf|evolucion|tendencia|serie|diari/.test(text)) views.push("chart");
+  if (intent === "data") {
+    if (/tabla|tabular|listado|lista\b|ultimos? sismos|sismos.*(?:ayer|hoy)|(?:ayer|hoy).*sismos/.test(text)) views.push("table");
+    if (/mapa|calor|donde|zonas?\b|ubica|cerca de/.test(text)) views.push("map");
+    if (/graf|evolucion|tendencia|serie|diari|por dia|compara.*provincia|provincias.*compara/.test(text) && !views.includes("table")) views.push("chart");
+  }
   return {
+    intent,
     views,
     regions,
     tableKind: /fuente/.test(text) ? "sources" : /diari|por dia|evolucion/.test(text) ? "daily" : /provincia|compara/.test(text) ? "provinces" : "events",

@@ -27,6 +27,10 @@ export const assistantInput = z.object({
 export type AssistantInput = z.infer<typeof assistantInput>;
 export interface AssistantReply {
   answer: string;
+  /** Cifras verificadas en el servidor; se muestran solo en preguntas de datos. */
+  facts?: string[];
+  /** Período consultado, p. ej. «Últimos 7 días · hora de Panamá». */
+  periodLabel?: string;
   presentation?: Presentation;
   period?: PeriodId;
   mode: "ai" | "catalog";
@@ -44,18 +48,21 @@ export interface AssistantReply {
 }
 
 export const SUGGESTIONS = [
-  "Resume la actividad sísmica de Panamá.",
-  "Haz una tabla comparando los sismos por provincia.",
-  "Muéstrame las zonas con más sismos registrados en Chiriquí.",
-  "Grafica la evolución diaria de los sismos de Panamá.",
-];
+  { text: "¿Cuál fue el sismo más fuerte esta semana?", hint: "Dato puntual" },
+  { text: "¿Dónde tembló más en Chiriquí este mes?", hint: "Con mapa" },
+  { text: "¿Cómo evolucionó la actividad en los últimos 30 días?", hint: "Con gráfica" },
+  { text: "¿Por qué tiembla tanto en Panamá?", hint: "Explicación" },
+] as const;
 
 export function isSeismicQuestion(question: string) {
   return /constru|terreno|ladera|pendiente|licuefac|geot[eé]c|inundaci|tabla|mapa|gr[aá]fic|compara|resume|estad[ií]stic|datos|distribuc|fuente|bolet[ií]n|profundidad|intensidad|sism|terremot|tembl|epicentr|magnitud|tect[oó]nic|falla|tsunami|panam[aá]|chiriqu[ií]|veraguas|azuero|los santos|cocl[eé]|dari[eé]n|usgs|emsc|noaa|sinaproc|geociencia|cat[aá]logo|provinci|riesgo.*terreno/i.test(question);
 }
 
 export type ViewKind = "table" | "map" | "chart";
+/** concept: se explica sin datos ni visuales. data: se responde con cifras del catálogo. */
+export type QuestionIntent = "concept" | "data";
 export interface Presentation {
+  intent: QuestionIntent;
   views: ViewKind[];
   tableKind: "events" | "provinces" | "sources" | "daily";
   chartKind: "provinces" | "daily";

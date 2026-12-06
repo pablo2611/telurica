@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, ChartColumn, MapPinned, Send, ShieldCheck, Sparkles, Square, Table2, Trash2 } from "lucide-react";
-import { SaviaResult, saviaDate } from "@/components/assistant/SaviaResult";
+import { ArrowUp, BookOpen, CalendarDays, ChartLine, Check, Copy, MapPinned, ShieldCheck, Sparkles, Square, SquarePen, Zap } from "lucide-react";
+import { SaviaResult } from "@/components/assistant/SaviaResult";
 import { SaviaThinking } from "@/components/assistant/SaviaThinking";
 import { SUGGESTIONS, isSeismicQuestion, type AssistantReply, type ChatPhase, type AssistantInput } from "@/features/assistant/contract";
 import { readAssistant } from "@/features/assistant/stream";
@@ -12,13 +12,13 @@ export const Route = createFileRoute("/savia")({
   validateSearch: (search: Record<string, unknown>): { question?: string } => typeof search["question"] === "string" ? { question: search["question"].slice(0, 12000) } : {},
   head: () => ({ meta: [
     { title: "Savia · Asistente sísmico de Telúrica" },
-    { name: "description", content: "Pregunta por los sismos de Panamá y recibe explicaciones, tablas, gráficas y mapas con datos de las fuentes." },
+    { name: "description", content: "Pregunta por los sismos de Panamá: respuestas claras con datos de USGS y EMSC, y mapas o gráficas cuando hacen falta." },
   ] }),
   component: Savia,
 });
 
 type Turn = { id: number; question: string; reply: AssistantReply; seconds: number };
-const icons = [Sparkles, Table2, MapPinned, ChartColumn];
+const icons = [Zap, MapPinned, ChartLine, BookOpen];
 
 function Savia() {
   const hydrated = useHydrated();
@@ -92,6 +92,7 @@ function Savia() {
       const id = sequence.current;
       setTurns(previous => [...previous, { id, question: submitted, seconds: Math.max(1, Math.round((performance.now() - started.current) / 1000)), reply: { ...reply, period: requestedPeriod(data) } }]);
       setQuestion("");
+      if (input.current) input.current.style.height = "auto";
       setPeriod(requestedPeriod(data));
       requestAnimationFrame(() => resultAnchor.current?.scrollIntoView({ behavior: "instant", block: "start" }));
     };
@@ -114,84 +115,120 @@ function Savia() {
     }
   }
 
-  return (
-    <main className="savia-page savia-studio">
-      <header className="savia-topline">
-        <span className="whitespace-nowrap"><span className="savia-signal" aria-hidden="true" /> Savia · Telúrica</span>
-        <div className="savia-top-actions">
-          <button type="button" className="savia-clear" disabled={!hydrated || (!engaged && !question)} onClick={() => stop(true)}><Trash2 className="size-4" aria-hidden="true" /> Limpiar chat</button>
-        <Link to="/fuentes"><ShieldCheck className="size-4" aria-hidden="true" /> Fuentes de los datos</Link></div>
-      </header>
-      <aside className="savia-guide" aria-label="Alcance del asistente"><span className="savia-guide-mark"><Bot aria-hidden="true" /></span><h2>Tu mesa de análisis</h2><p>Datos de Panamá, explicaciones claras y evidencias a la vista.</p><Link to="/terrenos"><MapPinned aria-hidden="true" /> Analizar un terreno</Link><Link to="/fuentes"><ShieldCheck aria-hidden="true" /> Revisar las fuentes</Link><div><strong>Cómo trabaja Savia</strong><ol><li>Consulta el catálogo del período.</li><li>Calcula cifras y visualizaciones.</li><li>Explica resultados y datos faltantes.</li></ol><p>Puede orientar estudios. No emite permisos de construcción ni predice sismos.</p></div></aside>
-      <section className={engaged ? "savia-intro savia-intro-compact" : "savia-intro"} aria-labelledby="savia-title">
-        <div className="savia-orb" aria-hidden="true"><span /><Bot /></div>
-        <p className="savia-eyebrow">Asistente de análisis · Panamá</p>
-        <h1 id="savia-title">Hola, soy Savia.</h1>
-        <p>Pregunta por Panamá. Exploremos sus datos con <span>tablas, gráficas y mapas.</span></p>
-        {!engaged && <div className="savia-starters">
-          {SUGGESTIONS.map((suggestion, index) => {
-            const Icon = icons[index] ?? Sparkles;
-            return <button key={suggestion} type="button" disabled={pending || !hydrated} onClick={() => { setQuestion(suggestion); input.current?.focus(); }}>
-              <Icon aria-hidden="true" /><span>{suggestion}</span>
-            </button>;
-          })}
-        </div>}
-      </section>
+  function ask(text: string) {
+    setQuestion(text);
+    // Doble frame: el formulario se envía cuando el texto ya está en el estado.
+    requestAnimationFrame(() => requestAnimationFrame(() => input.current?.form?.requestSubmit()));
+  }
 
-      <section className="savia-conversation" aria-label="Conversación con Savia">
-        <div role="log" aria-label="Conversación con Savia" aria-live="polite" aria-relevant="additions">
+  function grow(element: HTMLTextAreaElement) {
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 200)}px`;
+  }
+
+  return (
+    <main className="sv-page">
+      <header className="sv-top">
+        <div className="sv-brand"><span className="sv-avatar" aria-hidden="true"><Sparkles className="size-4" /></span><span><strong>Savia</strong><span>Asistente sísmico de Panamá</span></span></div>
+        <div className="sv-top-actions">
+          {engaged && <button type="button" onClick={() => stop(true)} disabled={!hydrated}><SquarePen className="size-4" aria-hidden="true" /><span>Nueva conversación</span></button>}
+          <Link to="/fuentes"><ShieldCheck className="size-4" aria-hidden="true" /><span>Fuentes</span></Link>
+        </div>
+      </header>
+
+      {!engaged && (
+        <section className="sv-empty" aria-labelledby="savia-title">
+          <div className="sv-orb" aria-hidden="true"><Sparkles /></div>
+          <h1 id="savia-title">¿Qué quieres saber de los sismos de Panamá?</h1>
+          <p>Respondo con datos de USGS y EMSC. Si la pregunta lo pide, te muestro un mapa, una gráfica o una tabla.</p>
+          <ul className="sv-suggestions">
+            {SUGGESTIONS.map(({ text, hint }, index) => {
+              const Icon = icons[index] ?? Sparkles;
+              return (
+                <li key={text}>
+                  <button type="button" disabled={pending || !hydrated} onClick={() => ask(text)}>
+                    <Icon className="size-4" aria-hidden="true" /><span>{text}</span><small>{hint}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section className="sv-thread" aria-label="Conversación con Savia" hidden={!engaged}>
+        <div role="log" aria-live="polite" aria-relevant="additions">
           {turns.map((turn, index) => (
-            <article className="savia-turn" key={turn.id}>
-              {index === turns.length - 1 && <div ref={resultAnchor} className="savia-result-anchor" />}
-              <div className="savia-user-message"><h2>{turn.question}</h2></div>
-              <div className="savia-assistant-message">
-                <div className="savia-author"><span className="savia-avatar"><Bot aria-hidden="true" /></span><strong>Savia</strong><span>{turn.reply.mode === "catalog" ? "Datos del catálogo" : "Análisis con IA"}</span></div>
-                <div className="savia-prose">{turn.reply.answer.split("\n\n").map((paragraph, paragraphIndex) => {
-                  const [title, ...items] = paragraph.split("\n· ");
-                  if (items.length) return (
-                    <section key={paragraphIndex} className="savia-facts" aria-label="Datos verificados del catálogo">
-                      <h3>{title!.replace(/\*\*/g, "")}</h3>
-                      <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul>
-                    </section>
-                  );
-                  return <p key={paragraphIndex} className={paragraphIndex === 0 ? "savia-period" : undefined}>{paragraph}</p>;
-                })}</div>
-                <SaviaResult reply={turn.reply} question={turn.question} />
-                <p className="savia-footnote">Datos consultados el {saviaDate(turn.reply.generatedAt)} · hora de Panamá · Respuesta en {turn.seconds} s</p>
+            <article className="sv-turn" key={turn.id}>
+              {index === turns.length - 1 && <div ref={resultAnchor} className="sv-anchor" />}
+              <p className="sv-user">{turn.question}</p>
+              <div className="sv-reply">
+                <span className="sv-avatar" aria-hidden="true"><Sparkles className="size-4" /></span>
+                <div className="sv-reply-body">
+                  <div className="sv-prose">{turn.reply.answer.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
+                  <SaviaResult reply={turn.reply} question={turn.question} />
+                  <div className="sv-meta">
+                    <span>{turn.reply.mode === "catalog" ? "Solo datos del catálogo" : "Respuesta con IA"} · {turn.seconds} s</span>
+                    <CopyButton text={turn.reply.answer} />
+                  </div>
+                </div>
               </div>
             </article>
           ))}
         </div>
-        {pending && <div className="savia-turn"><div className="savia-user-message"><h2>{pendingQuestion}</h2></div><div ref={pendingAnchor}><SaviaThinking phase={phase} elapsed={elapsed} onStop={() => stop()} /></div></div>}
+        {pending && (
+          <article className="sv-turn">
+            <p className="sv-user">{pendingQuestion}</p>
+            <div className="sv-reply" ref={pendingAnchor}>
+              <span className="sv-avatar is-busy" aria-hidden="true"><Sparkles className="size-4" /></span>
+              <div className="sv-reply-body"><SaviaThinking phase={phase} elapsed={elapsed} onStop={() => stop()} /></div>
+            </div>
+          </article>
+        )}
       </section>
 
-      <form action="/api/chat" method="post" onSubmit={submit} aria-label="Pregunta a Savia" className="savia-composer">
-        <label htmlFor="savia-question" className="sr-only">Tu pregunta sobre Panamá</label>
-        <textarea ref={input} id="savia-question" name="question" value={question} onChange={event => { setQuestion(event.target.value); setError(""); }}
-          required minLength={1} maxLength={12000} rows={2} disabled={pending || !hydrated}
-          aria-describedby="savia-help" aria-invalid={!!error}
-          onKeyDown={event => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-              event.preventDefault(); event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder="Escribe tu pregunta. Por ejemplo: ¿qué estudios necesita mi terreno?" />
-        <div className="savia-composer-bottom">
-          <div className="savia-period">
-            <label htmlFor="savia-period">Período</label>
-            <select id="savia-period" name="period" value={period} disabled={pending || !hydrated} onChange={event => setPeriod(event.target.value as AssistantInput["period"])}>
-              <option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option><option value="30d">Últimos 30 días</option><option value="90d">Últimos 90 días</option><option value="365d">Último año</option>
-            </select>
+      <div className="sv-dock">
+        {error && <div className="sv-error" role="alert"><span>{error}</span><button type="button" onClick={() => input.current?.form?.requestSubmit()} disabled={pending}>Reintentar</button></div>}
+        {notice && <p role="status" className="sv-notice">{notice}</p>}
+        <form action="/api/chat" method="post" onSubmit={submit} aria-label="Pregunta a Savia" className="sv-composer">
+          <label htmlFor="savia-question" className="sr-only">Tu pregunta sobre Panamá</label>
+          <textarea ref={input} id="savia-question" name="question" value={question}
+            onChange={event => { setQuestion(event.target.value); setError(""); grow(event.currentTarget); }}
+            required minLength={1} maxLength={12000} rows={1} disabled={pending || !hydrated}
+            aria-describedby="savia-help" aria-invalid={!!error}
+            onKeyDown={event => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                event.preventDefault(); event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder="Pregunta sobre sismos, fallas o tu terreno…" />
+          <div className="sv-composer-row">
+            <label className="sv-period">
+              <CalendarDays className="size-4" aria-hidden="true" />
+              <span className="sr-only">Período</span>
+              <select id="savia-period" name="period" value={period} disabled={pending || !hydrated} onChange={event => setPeriod(event.target.value as AssistantInput["period"])}>
+                <option value="24h">24 horas</option><option value="7d">7 días</option><option value="30d">30 días</option><option value="90d">90 días</option><option value="365d">1 año</option>
+              </select>
+            </label>
+            {pending
+              ? <button type="button" className="sv-send is-stop" onClick={() => stop()} aria-label="Detener"><Square className="size-4" aria-hidden="true" /></button>
+              : <button type="submit" className="sv-send" disabled={!hydrated || !question.trim()} aria-label="Enviar pregunta"><ArrowUp className="size-5" aria-hidden="true" /></button>}
           </div>
-          {pending ? <button type="button" className="savia-submit savia-stop" onClick={() => stop()}><Square className="size-4" aria-hidden="true" /> Detener</button>
-            : <button type="submit" className="savia-submit" disabled={!hydrated}><Send className="size-4" aria-hidden="true" /> Consultar a Savia</button>}
-        </div>
-        {error && <div className="savia-error-panel"><p role="alert" className="savia-form-error">{error}</p><button type="submit" className="savia-text-button" disabled={pending}>Reintentar consulta</button></div>}
-        {notice && <p role="status" className="savia-footnote">{notice}</p>}
-      </form>
-      <p id="savia-help" className="savia-help">Enter para enviar · Mayús + Enter para una nueva línea. Verifica las fuentes antes de tomar decisiones.</p>
-      <p className="savia-disclaimer">Actividad observada y orientación educativa. Para construir, consulta estudios geotécnicos y a un profesional. <Link to="/educacion">Preparación y prevención</Link></p>
+        </form>
+        <p id="savia-help" className="sv-help">Enter envía · Mayús + Enter salta de línea. Orientación educativa: no predice sismos ni certifica terrenos. <Link to="/educacion">Preparación</Link></p>
+      </div>
     </main>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button type="button" className="sv-copy" onClick={() => {
+      void navigator.clipboard?.writeText(text).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }).catch(() => undefined);
+    }}>
+      {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}{copied ? "Copiado" : "Copiar"}
+    </button>
   );
 }
