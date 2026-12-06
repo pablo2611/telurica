@@ -290,6 +290,12 @@
 .savia-author > span:last-child { color: var(--muted-foreground); font-size: var(--type-caption); }
 .savia-prose { max-width: 76ch; font-size: var(--type-body); line-height: 1.95; overflow-wrap: anywhere; }
 .savia-prose p { margin: 0 0 15px; white-space: pre-wrap; }
+.savia-prose .savia-period { margin-bottom: 10px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+.savia-facts { margin: 6px 0 4px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; background: color-mix(in oklab, var(--surface, var(--card)) 88%, var(--primary) 4%); }
+.savia-facts h3 { margin: 0 0 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+.savia-facts ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; line-height: 1.55; }
+.savia-facts li { padding-left: 14px; position: relative; }
+.savia-facts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 999px; background: var(--primary); }
 .savia-result { margin: 24px 0 12px; border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: var(--surface); }
 .savia-result-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; color: var(--muted-foreground); font-size: var(--type-caption); }
 .savia-result-summary strong { margin-right: 5px; font-family: var(--font-mono); font-size: 1.3125rem; color: var(--foreground); font-weight: 500; }

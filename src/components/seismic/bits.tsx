@@ -18,11 +18,11 @@ export function MagValue({ m, className }: { m: number | null; className?: strin
 /** Selector de período (Motion Primitives · Animated Background). Cambia la consulta real. */
 export function PeriodSwitch({ value, onChange, options = PERIODS.map((p) => p.id), className }: { value: PeriodId; onChange: (p: PeriodId) => void; options?: PeriodId[]; className?: string }) {
   return (
-    <div role="radiogroup" aria-label="Período" className={cn("inline-flex rounded-md border border-border bg-surface p-0.5", className)}>
+    <div role="radiogroup" aria-label="Período" className={cn("inline-grid grid-flow-col auto-cols-fr rounded-md border border-border bg-surface p-0.5", className)}>
       <AnimatedBackground defaultValue={value} className="rounded-[5px] bg-accent" transition={{ type: "spring", bounce: 0.15, duration: 0.35 }} onValueChange={(id) => id && onChange(id as PeriodId)}>
         {options.map((id) => (
           <button key={id} data-id={id} type="button" role="radio" aria-checked={value === id}
-            className="px-3 py-1 font-mono text-xs text-muted-foreground transition-colors aria-checked:text-foreground">
+            className="justify-center whitespace-nowrap px-2.5 py-1.5 text-center font-mono text-xs text-muted-foreground transition-colors hover:text-foreground aria-checked:text-foreground">
             {PERIODS.find((p) => p.id === id)!.label}
           </button>
         ))}

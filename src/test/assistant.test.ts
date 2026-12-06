@@ -145,14 +145,15 @@ describe("Savia grounded response", () => {
     expect(fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(1);
   });
 
-  it("accepts grounded digits instead of rejecting valid provider responses", async () => {
-    const { r } = configure(JSON.stringify({ answer: "Se registraron 0 sismos en la selección. La selección no contiene registros.", inScope: true }));
+  it("keeps verified sentences and drops only the ones with invented figures", async () => {
+    const { r } = configure(JSON.stringify({ answer: "Se registraron 999999 sismos en la selección. La selección no contiene registros.", inScope: true }));
     const response = await handleAssistant(r);
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.mode).toBe("ai");
     expect(body.answer).toContain("La selección no contiene registros.");
-    expect(body.answer).not.toContain("Se registraron 0 sismos");
+    expect(body.answer).not.toContain("999999");
+    expect(body.answer).toContain("Datos verificados del catálogo");
   });
 
   it("repairs one invalid response and never substitutes catalog prose", async () => {
@@ -193,8 +194,10 @@ describe("Savia grounded response", () => {
     fetch.mockImplementation(async (url, init) => url.includes("nvidia")
       ? Response.json({ error: "test-secret-provider-body" }, { status: 401 }) : original(url, init));
     const response = await handleAssistant(r);
-    expect(response.status).toBe(503);
-    expect(await response.text()).not.toContain("test-secret");
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    expect(text).not.toContain("test-secret");
+    expect(JSON.parse(text).mode).toBe("catalog");
     expect(fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(1);
   });
 
@@ -203,7 +206,9 @@ describe("Savia grounded response", () => {
     const original = fetch.getMockImplementation()!;
     fetch.mockImplementation(async (url, init) => url.includes("nvidia")
       ? Response.json({}, { status: 429, headers: { "Retry-After": "60" } }) : original(url, init));
-    expect((await handleAssistant(r)).status).toBe(429);
+    const response = await handleAssistant(r);
+    expect(response.status).toBe(200);
+    expect((await response.json()).mode).toBe("catalog");
     expect(fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(1);
   });
 
@@ -270,18 +275,24 @@ describe("Savia grounded response", () => {
     expect(body.answer).toContain("geotecnia");
   });
 
-  it("rejects unstructured or off-topic provider output", async () => {
-    const malformed = configure(JSON.stringify({ answer: "Sin datos", inScope: true, tool: "execute" }));
-    expect((await handleAssistant(malformed.r)).status).toBe(502);
-    const inventedCount = configure(JSON.stringify({ answer: "Hay 5 boletines y no hay peligro para Panamá.", inScope: true }));
-    expect((await handleAssistant(inventedCount.r)).status).toBe(502);
-    const unsafeSite = configure(JSON.stringify({ answer: "El terreno es seguro para construir.", inScope: true }));
-    expect((await handleAssistant(unsafeSite.r)).status).toBe(502);
-    const inventedRisk = configure(JSON.stringify({ answer: "Este terreno tiene un riesgo alto por los sismos cercanos.", inScope: true }));
-    expect((await handleAssistant(inventedRisk.r)).status).toBe(502);
-    const fabricated = configure(JSON.stringify({ answer: "Se registraron 999999 sismos.", inScope: true }));
-    expect((await handleAssistant(fabricated.r)).status).toBe(502);
-    expect(fabricated.fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(2);
+  it("never shows unstructured, unsafe or invented provider output; falls back to verified data", async () => {
+    const cases = [
+      [JSON.stringify({ answer: "Sin datos", inScope: true, tool: "execute" }), "Sin datos"],
+      [JSON.stringify({ answer: "Hay 5 boletines y no hay peligro para Panamá.", inScope: true }), "boletines"],
+      [JSON.stringify({ answer: "El terreno es seguro para construir.", inScope: true }), "seguro"],
+      [JSON.stringify({ answer: "Este terreno tiene un riesgo alto por los sismos cercanos.", inScope: true }), "riesgo alto"],
+      [JSON.stringify({ answer: "Se registraron 999999 sismos.", inScope: true }), "999999"],
+    ] as const;
+    for (const [content, forbidden] of cases) {
+      const run = configure(content);
+      const response = await handleAssistant(run.r);
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.mode).toBe("catalog");
+      expect(body.answer).not.toContain(forbidden);
+      expect(body.answer).toContain("Datos verificados del catálogo");
+      expect(run.fetch.mock.calls.filter(([url]) => url.includes("nvidia"))).toHaveLength(2);
+    }
     const unrelated = configure(JSON.stringify({ answer: "Tema ajeno", inScope: false }));
     expect((await handleAssistant(unrelated.r)).status).toBe(422);
   });

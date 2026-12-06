@@ -1,4 +1,4 @@
-import { periodStart } from "@/features/seismic/periods";
+import { periodById, periodStart } from "@/features/seismic/periods";
 import type { AssistantInput, Presentation, ViewKind } from "./contract";
 import type { SeismicEvent } from "@/features/seismic/types";
 
@@ -51,5 +51,6 @@ export function requestedRange(input: AssistantInput, now = Date.now()) {
     const date = new Intl.DateTimeFormat("es", { timeZone: "America/Panama", day: "2-digit", month: "long", year: "numeric" }).format(new Date(start));
     return { start, end, label: `${offset === 0 ? "Hoy" : offset === 1 ? "Ayer" : "Anteayer"}: ${date} · hora de Panamá` };
   }
-  return { start: periodStart(requestedPeriod(input), now), end: null, label: "Período seleccionado · hora de Panamá" };
+  const period = periodById(requestedPeriod(input)).long;
+  return { start: periodStart(requestedPeriod(input), now), end: null, label: `${period[0]!.toUpperCase()}${period.slice(1)} · hora de Panamá` };
 }

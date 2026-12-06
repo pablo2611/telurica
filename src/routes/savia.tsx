@@ -146,7 +146,16 @@ function Savia() {
               <div className="savia-user-message"><h2>{turn.question}</h2></div>
               <div className="savia-assistant-message">
                 <div className="savia-author"><span className="savia-avatar"><Bot aria-hidden="true" /></span><strong>Savia</strong><span>{turn.reply.mode === "catalog" ? "Datos del catálogo" : "Análisis con IA"}</span></div>
-                <div className="savia-prose">{turn.reply.answer.split("\n\n").map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>
+                <div className="savia-prose">{turn.reply.answer.split("\n\n").map((paragraph, paragraphIndex) => {
+                  const [title, ...items] = paragraph.split("\n· ");
+                  if (items.length) return (
+                    <section key={paragraphIndex} className="savia-facts" aria-label="Datos verificados del catálogo">
+                      <h3>{title!.replace(/\*\*/g, "")}</h3>
+                      <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul>
+                    </section>
+                  );
+                  return <p key={paragraphIndex} className={paragraphIndex === 0 ? "savia-period" : undefined}>{paragraph}</p>;
+                })}</div>
                 <SaviaResult reply={turn.reply} question={turn.question} />
                 <p className="savia-footnote">Datos consultados el {saviaDate(turn.reply.generatedAt)} · hora de Panamá · Respuesta en {turn.seconds} s</p>
               </div>
