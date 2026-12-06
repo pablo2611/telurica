@@ -1,42 +1,46 @@
 [
   {
-    "t": 0,
+    "t": 2.7,
     "label": "Introducción"
   },
   {
-    "t": 5.6,
+    "t": 9.8,
     "label": "Abrir Alertas"
   },
   {
-    "t": 12.2,
+    "t": 13.9,
     "label": "Activar alertas"
   },
   {
-    "t": 16.8,
+    "t": 22.7,
     "label": "Elegir el sonido"
   },
   {
-    "t": 25.6,
+    "t": 32.6,
+    "label": "Volumen"
+  },
+  {
+    "t": 37.2,
     "label": "Niveles de sonido"
   },
   {
-    "t": 30.5,
+    "t": 47,
     "label": "Notificación del sistema"
   },
   {
-    "t": 35.2,
+    "t": 54.9,
     "label": "Crear una regla"
   },
   {
-    "t": 39.9,
+    "t": 63.7,
     "label": "Ajustar la magnitud"
   },
   {
-    "t": 47.8,
+    "t": 72.6,
     "label": "Probar la alerta"
   },
   {
-    "t": 54.2,
+    "t": 81.9,
     "label": "Listo"
   }
 ]
