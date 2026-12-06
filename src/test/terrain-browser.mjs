@@ -32,7 +32,7 @@ try {
     assert.equal(await page.locator(".terrain-cities").isVisible(), true);
     assert.equal(await page.getByLabel("Catálogo sísmico", { exact: true }).isVisible(), true);
     assert.equal(await page.getByRole("button", { name: "Casas y edificios", exact: true }).getAttribute("aria-pressed"), "true");
-    await page.getByRole("heading", { name: /¿Puedo construir aquí/ }).waitFor();
+    await page.getByRole("heading", { name: /Nivel de estudio|Preparando el pre-diagnóstico/ }).waitFor();
     assert.equal(await page.locator(".terrain-construction").isVisible(), false);
     await page.locator("#terrain-place:not(:disabled)").waitFor();
     await page.getByRole("tab", { name: "Mapa", exact: true }).focus();

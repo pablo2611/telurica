@@ -2,8 +2,9 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { MapCapture, TerrainReportSnapshot } from "./report";
 import { fmtDateTime, fmtMag, placeOf } from "@/features/seismic/format";
 import { CONSTRUCTION_USES } from "./construction";
+import { ENGINEER_QUESTIONS, mmiLabel } from "./site-study";
 
-const clean = (value: unknown) => String(value ?? "Sin dato").normalize("NFC").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u202f|\u00a0/g, " ").replace(/[^\x20-\x7e\u00a0-\u00ff\n]/g, "");
+const clean = (value: unknown) => String(value ?? "Sin dato").normalize("NFC").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/±/g, "+/-").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u202f|\u00a0/g, " ").replace(/[^\x20-\x7e\u00a0-\u00ff\n]/g, "");
 
 /** Client-side export: no map or coordinates are uploaded to a PDF service. */
 export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapture): Promise<Uint8Array> {
@@ -53,6 +54,24 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
   paragraph(`Capa: ${report.layer}. Vista: zoom ${capture.zoom.toFixed(1)}. Esquina SO: ${capture.bounds[0].map(v => v.toFixed(5)).join(", ")}; esquina NE: ${capture.bounds[1].map(v => v.toFixed(5)).join(", ")}.`, 10.5, false, muted);
   paragraph("Imagen: Esri, Maxar, Earthstar Geographics. Cartografía: OpenStreetMap, OpenMapTiles y OpenFreeMap.", 10, false, muted);
   paragraph(`Área de consulta sísmica: radio de ${report.radius} km alrededor del punto. La imagen muestra la vista del mapa, no el límite de una parcela.`, 11);
+
+  if (report.study) {
+    newPage(); section("Pre-diagnóstico del sitio");
+    paragraph(`Nivel de estudio recomendado: ${report.study.levelInfo.label}.`, 14, true, accent);
+    paragraph(report.study.levelInfo.summary);
+    paragraph("No es un permiso ni certifica que sea seguro construir: ordena qué estudiar primero y por qué.", 10.5, false, muted);
+    for (const f of report.study.factors) { paragraph(`${f.label}: ${f.value} (${f.level})`, 11.5, true, ink, 2); paragraph(`${f.why} Fuente: ${f.source}.`, 10.5, false, muted); }
+    const sh = report.study.shaking;
+    if (sh) {
+      paragraph(`Historial desde 1960 (USGS, M >= 4.5 a <= 150 km): ${sh.counts.m6in100} sismos M >= 6 a <= 100 km; ${sh.counts.m5in50} sismos M >= 5 a <= 50 km; ${sh.damaging} sacudidas estimadas >= VI.`, 11.5, true);
+      for (const r of sh.rows.slice(0, 6)) { const l = mmiLabel(r.mmi); paragraph(`${new Date(r.event.occurredAtUtc).getUTCFullYear()} | M ${r.event.magnitude.toFixed(1)} | ${Math.round(r.distanceKm)} km | profundidad ${r.event.depthKm == null ? "s/d" : `${Math.round(r.event.depthKm)} km`} | intensidad estimada ${l.roman} (${l.shaking})`, 10.5); }
+      paragraph("Intensidad estimada con Allen, Wald y Worden (2012), distancia hipocentral, sin efecto del suelo del predio (margen aproximado de un grado).", 10, false, muted);
+    }
+    section("Estudios que debe pedir");
+    report.study.studies.forEach((item, i) => { paragraph(`${i + 1}. ${item.title} (${item.priority})`, 12, true); paragraph(item.detail); paragraph(`Por qué aquí: ${item.why}`, 10.5, false, muted); });
+    paragraph("Preguntas para su ingeniero o geotecnista:", 12, true);
+    for (const q of ENGINEER_QUESTIONS) paragraph(`- ${q}`, 11);
+  }
 
   newPage(); section("1. Antecedentes sísmicos para el proyecto");
   paragraph(`Uso previsto: ${CONSTRUCTION_USES[report.projectType ?? "unspecified"].label}. ${CONSTRUCTION_USES[report.projectType ?? "unspecified"].focus}`, 11.5, true);

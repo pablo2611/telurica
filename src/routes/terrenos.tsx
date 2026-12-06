@@ -23,6 +23,9 @@ import { findProvince } from "@/features/seismic/geo";
 import { fmtDateTime, fmtMag } from "@/features/seismic/format";
 import { terrainConclusion, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { getSiteHistory } from "@/features/terrain/site-history.functions";
+import { siteStudy } from "@/features/terrain/site-study";
+import { TerrainSiteStudy, TerrainStudyBanner } from "@/components/map/TerrainSiteStudy";
 
 const createTerrainPdf = createClientOnlyFn(async (report: Parameters<typeof import("@/features/terrain/pdf.client").terrainPdf>[0], image: MapCapture) => (await import("@/features/terrain/pdf.client")).terrainPdf(report, image));
 
@@ -83,6 +86,14 @@ function Terrenos() {
   const fault = useMemo(() => point ? nearestRegionalFault(point) : null, [point]);
   const mapEvents = useMemo(() => statistics?.nearby.map(row => row.event) ?? EMPTY_EVENTS, [statistics]);
   const recommendations = terrainRecommendations(reading);
+  // Historial sísmico desde 1960 (servidor, caché compartida ~5 km / 6 h) para el pre-diagnóstico del sitio.
+  const historyKey = point ? [Math.round(point.latitude * 20) / 20, Math.round(point.longitude * 20) / 20] as const : null;
+  const siteHistory = useQuery({
+    queryKey: ["site-history", historyKey?.[0] ?? null, historyKey?.[1] ?? null],
+    queryFn: () => getSiteHistory({ data: { latitude: point!.latitude, longitude: point!.longitude } }),
+    enabled: hydrated && !!point, staleTime: 6 * 3600_000, gcTime: 6 * 3600_000, retry: 1, refetchOnWindowFocus: false,
+  });
+  const study = useMemo(() => point ? siteStudy(point, reading, siteHistory.data ?? null, project) : null, [point, reading, siteHistory.data, project]);
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
@@ -134,7 +145,7 @@ function Terrenos() {
   const province = point ? findProvince(point.longitude, point.latitude) : null;
   const prompt = point ? `Ayúdame a preparar los estudios necesarios antes de construir en ${province ?? "Panamá"}. Uso previsto: ${CONSTRUCTION_USES[project].label}. Punto de referencia: ${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}. Prioriza fallas próximas, historial de eventos, magnitudes, profundidades y distancias para orientar suelo, cimentación y estructura. No dispongo de sondeos ni microzonificación. No certifiques aptitud ni probabilidades para este terreno.` : "";
 
-  latestReport.current = point ? { point, province, radius, reading, zones, land: landContext.kind !== "unknown" ? landContext : coverContext, projectType: project, catalog: catalog.data, dataAvailable: sourcesAvailable && !catalog.isError, analysis, layer: seismicOverlay ? seismicMetric === "faults" ? "Trazas regionales de falla" : "Radio de consulta, fallas regionales y eventos registrados" : slopeVisible ? "Zonas orientativas de inclinación" : "Sin observaciones superpuestas" } : null;
+  latestReport.current = point ? { point, province, radius, reading, zones, study, land: landContext.kind !== "unknown" ? landContext : coverContext, projectType: project, catalog: catalog.data, dataAvailable: sourcesAvailable && !catalog.isError, analysis, layer: seismicOverlay ? seismicMetric === "faults" ? "Trazas regionales de falla" : "Radio de consulta, fallas regionales y eventos registrados" : slopeVisible ? "Zonas orientativas de inclinación" : "Sin observaciones superpuestas" } : null;
   async function exportPdf(openViewer = false) {
     if (!point || exportStage) return;
     const version = selectionVersion.current;
@@ -166,6 +177,10 @@ function Terrenos() {
     const report = { title: "Telúrica · Ficha preliminar de terreno", status: "incompleta", generatedAt: new Date().toISOString(), location: point, province, projectType: project, mappedLandContext: landContext.kind !== "unknown" ? landContext : coverContext,
       slopeZones: zones, conclusion: terrainConclusion(reading), topography: reading, topographyStatus: elevationState, regionalFault: fault,
       seismicity: statistics && catalog.data ? { period: catalog.data.range, radiusKm: radius, count: statistics.count, maxMagnitude: statistics.maxMagnitude, nearestEpicenterKm: statistics.closest?.distanceKm ?? null } : null,
+      siteStudy: study ? { level: study.levelInfo.label, summary: study.levelInfo.summary, factors: study.factors, studies: study.studies,
+        history: study.shaking ? { sinceYear: 1960, radiusKm: 150, minMagnitude: 4.5, counts: study.shaking.counts, damagingShaking: study.shaking.damaging,
+          topShaking: study.shaking.rows.slice(0, 10).map(r => ({ year: new Date(r.event.occurredAtUtc).getUTCFullYear(), magnitude: r.event.magnitude, distanceKm: Math.round(r.distanceKm), depthKm: r.event.depthKm, estimatedMMI: Number(r.mmi.toFixed(1)), url: r.event.url })) } : null,
+        method: "Intensidad estimada con Allen, Wald y Worden (2012), distancia hipocentral; sin efecto de sitio." } : null,
       pending: ["Geotecnia y sondeos del predio", "Parámetros normativos y microzonificación", "Geología local y nivel freático", "Licuefacción, inundación y deslizamientos", "Uso de suelo y restricciones"],
       recommendations, limitations: "No determina aptitud constructiva ni probabilidad de un próximo sismo. Pendiente regional aproximada; las trazas de falla no tienen precisión predial. Edificios OSM no representan un levantamiento ni un inventario completo.",
       sources: ["https://registry.opendata.aws/terrain-tiles/", "https://openfreemap.org/", "https://maps.openquake.org/map/gshm-v2026_1/", "https://www.ipde.gob.pa/geoservicios/", ...(catalog.data?.sources.map(source => source.url) ?? [])] };
@@ -176,7 +191,7 @@ function Terrenos() {
   return <main className="terrain-page">
     <header className="terrain-header"><div><h1>Explora el lugar antes de construir.</h1></div></header>
 
-    <section className="terrain-construction-answer" aria-labelledby="terrain-answer-title"><div><span className="terrain-answer-status">Evaluación pendiente</span><h2 id="terrain-answer-title">¿Puedo construir aquí? <strong>Sin determinar.</strong></h2><p>Faltan un estudio del suelo y una evaluación sísmica local del proyecto. Cero sismos recientes no confirma seguridad.</p></div><button type="button" onClick={() => setView("evaluation")}>Ver qué falta</button></section>
+    <TerrainStudyBanner study={study} loading={siteHistory.isLoading || elevationState === "loading"} onOpen={() => { setView("evaluation"); window.setTimeout(() => document.getElementById("site-study-title")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
     <Tabs value={view} onValueChange={setView} className="terrain-views">
       <TabsList className="terrain-tabs-list" aria-label="Vistas de terrenos"><TabsTrigger value="map">Mapa</TabsTrigger><TabsTrigger value="evaluation">Evaluación</TabsTrigger><TabsTrigger value="studies">Estudios</TabsTrigger></TabsList>
       <TabsContent forceMount value="map" hidden={view !== "map"} className="terrain-view-panel" data-view="map">
@@ -219,6 +234,7 @@ function Terrenos() {
 
       </TabsContent>
       <TabsContent forceMount value="evaluation" hidden={view !== "evaluation"} className="terrain-view-panel" data-view="evaluation">
+    <TerrainSiteStudy study={study} loading={siteHistory.isLoading} error={siteHistory.isError ? (siteHistory.error instanceof Error ? siteHistory.error.message : "No se pudo consultar el historial de USGS") : null} />
     {point && <TerrainConstruction point={point} data={catalog.data} failed={catalog.isError} fetching={catalog.isFetching} radius={radius} period={period} project={project} onRefresh={() => void catalog.refetch()} />}
     {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={view === "evaluation"} />}
       </TabsContent>

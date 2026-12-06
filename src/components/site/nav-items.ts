@@ -13,6 +13,12 @@ export const NAV = [
   { to: "/fuentes", label: "Fuentes", icon: Network, hint: "Estado de USGS, EMSC y NOAA" },
 ] as const;
 
-const PRIMARY = new Set<string>(["/resumen", "/monitor", "/alertas", "/historial"]);
+/** Barra inferior en móvil: 4 accesos + "Más". */
+const PRIMARY = new Set<string>(["/resumen", "/monitor", "/terrenos", "/alertas"]);
 export const PRIMARY_NAV = NAV.filter((n) => PRIMARY.has(n.to));
 export const SECONDARY_NAV = NAV.filter((n) => !PRIMARY.has(n.to));
+
+/** Menú superior en escritorio (≥ 1024 px): 6 secciones visibles + menú "Más". */
+const DESKTOP = new Set<string>(["/resumen", "/monitor", "/terrenos", "/tectonica", "/alertas", "/savia"]);
+export const DESKTOP_NAV = NAV.filter((n) => DESKTOP.has(n.to));
+export const DESKTOP_MORE = NAV.filter((n) => !DESKTOP.has(n.to));

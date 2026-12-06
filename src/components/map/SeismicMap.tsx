@@ -49,7 +49,8 @@ export const BASE_STYLE = {
   version: 8 as const,
   sources: {
     sat: { type: "raster" as const, tiles: esri("World_Imagery"), tileSize: 256, maxzoom: 19, attribution: "Imágenes © Esri, Maxar, Earthstar Geographics" },
-    labels: { type: "raster" as const, tiles: esri("Reference/World_Boundaries_and_Places"), tileSize: 256, maxzoom: 19 },
+    // Etiquetas de OpenStreetMap vía CARTO: nombres locales en español ("Ciudad de Panamá", "Golfo de Panamá").
+    labels: { type: "raster" as const, tiles: ["a", "b", "c", "d"].map((x) => `https://${x}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: "Etiquetas © OpenStreetMap · © CARTO" },
     dark: { type: "raster" as const, tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" },
     dem: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13, attribution: "Relieve: AWS Terrain Tiles" },
     demhs: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13 },
@@ -58,7 +59,8 @@ export const BASE_STYLE = {
     { id: "bg", type: "background" as const, paint: { "background-color": "#0b1519" } },
     { id: "sat", type: "raster" as const, source: "sat", paint: { "raster-contrast": 0.08, "raster-fade-duration": 200 } },
     { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -1, "raster-brightness-max": 0.42, "raster-brightness-min": 0.02, "raster-contrast": 0.15 } },
-    { id: "hill", type: "hillshade" as const, source: "demhs", paint: { "hillshade-exaggeration": 0.25 } },
+    // El satélite ya muestra el relieve: el sombreado solo se activa con el mapa oscuro (menos descargas iniciales).
+    { id: "hill", type: "hillshade" as const, source: "demhs", layout: { visibility: "none" as const }, paint: { "hillshade-exaggeration": 0.5 } },
     { id: "labels", type: "raster" as const, source: "labels", paint: { "raster-opacity": 0.9 } },
   ],
 };
@@ -113,6 +115,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
   const eventRadius = useRef<unknown>(4);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [settled, setSettled] = useState(false);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -273,6 +276,9 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
             raf = requestAnimationFrame(tick);
           }
           setReady(true);
+          // Primera vez que el mapa queda en reposo: todas las teselas visibles ya llegaron.
+          map.once("idle", () => { if (!disposed) setSettled(true); });
+          window.setTimeout(() => { if (!disposed) setSettled(true); }, 12_000);
         });
         map.on("error", (e) => console.warn("Mapa:", e.error?.message));
       } catch (e) {
@@ -317,7 +323,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
     map.setLayoutProperty("sat", "visibility", vis(sat));
     map.setLayoutProperty("labels", "visibility", vis(sat));
     map.setLayoutProperty("dark", "visibility", vis(!sat));
-    map.setPaintProperty("hill", "hillshade-exaggeration", sat ? 0.25 : 0.5);
+    map.setLayoutProperty("hill", "visibility", vis(!sat));
     for (const l of ["f-glow", "f-lim", "f-cor", "f-focus"]) map.setLayoutProperty(l, "visibility", vis(v.faults));
     map.setLayoutProperty("ev-cols", "visibility", vis(v.columns));
     for (const id of ["activity-fill", "activity-line", "activity-selected"]) map.setLayoutProperty(id, "visibility", vis(v.heat));
@@ -407,7 +413,8 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
         <div>{(v.activityMetric === "magnitude" ? ["< 3", "3–3.9", "4–4.9", "5–5.9", "≥ 6"] : ["1", "2–4", "5–9", "10–19", "≥ 20"]).map((label, i) => <span key={label}><i className={`bg-mag-${i + 1}`} />{label}</span>)}</div>
         <p>Hexágonos ~{CELL_AREA_KM2} km² · sin color = sin registros en esta selección</p>
       </div>}
-      {!ready && !failed && <div className="absolute inset-0 grid place-items-center meta">Cargando mapa…</div>}
+      {!ready && !failed && <div className="absolute inset-0 grid place-items-center meta" role="status">Cargando mapa…</div>}
+      {ready && !settled && !failed && <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-hairline bg-background/90 px-3 py-1 meta shadow-float" role="status">Cargando imágenes satelitales…</div>}
       {failed && <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">El mapa no se pudo cargar: {failed}</div>}
     </div>
   );

@@ -5,8 +5,13 @@ import { buildEvents } from "./pipeline";
 import type { SeismicPayload, SourceState, SourceStatus, SyncLogEntry, TsunamiBulletin } from "./types";
 
 const CACHE_TTL_MS = 60_000;
+/** Si una agencia no respondió, el resultado incompleto solo se reutiliza 10 s para reintentar pronto. */
+const PARTIAL_TTL_MS = 10_000;
+/** Última respuesta válida de cada agencia por rango: evita que el catálogo "salte" de 482 a 11 sismos cuando EMSC tarda. */
+const STALE_MAX_MS = 20 * 60_000;
+const lastGood = new Map<string, { usgs?: { at: number; r: AdapterResult<unknown[]> }; emsc?: { at: number; r: AdapterResult<unknown[]> } }>();
 const SLOW_MS = 8000;
-const cache = new Map<string, { at: number; promise: Promise<SeismicPayload> }>();
+const cache = new Map<string, { at: number; ttl: number; promise: Promise<SeismicPayload> }>();
 const syncLog: SyncLogEntry[] = [];
 const lastSuccess: { usgs: string | null; emsc: string | null; noaa: string | null } = { usgs: null, emsc: null, noaa: null };
 
@@ -39,24 +44,38 @@ function staticSources(): SourceStatus[] {
   ];
 }
 
-async function sync(startIso: string, endIso: string): Promise<SeismicPayload> {
+/** Reutiliza la última respuesta válida (≤ 20 min) de una agencia que ahora falló, y lo declara en su estado. */
+function withFallback(key: string, id: "usgs" | "emsc", r: AdapterResult<unknown[]>) {
+  const slot = lastGood.get(key) ?? {};
+  if (r.ok) { slot[id] = { at: Date.now(), r }; lastGood.set(key, slot); if (lastGood.size > 40) lastGood.delete(lastGood.keys().next().value as string); return { r, staleMin: null as number | null }; }
+  const prev = slot[id];
+  if (prev && Date.now() - prev.at < STALE_MAX_MS) return { r: { ...prev.r, ok: true, error: r.error }, staleMin: Math.max(1, Math.round((Date.now() - prev.at) / 60_000)) };
+  return { r, staleMin: null as number | null };
+}
+
+async function sync(startIso: string, endIso: string, cacheKey: string): Promise<SeismicPayload> {
   const attemptAt = new Date().toISOString();
-  const [usgs, emsc] = await Promise.all([fetchUsgs(startIso, endIso), fetchEmsc(startIso, endIso)]);
-  logAttempt("usgs", usgs);
-  logAttempt("emsc", emsc);
+  const [usgsNow, emscNow] = await Promise.all([fetchUsgs(startIso, endIso), fetchEmsc(startIso, endIso)]);
+  logAttempt("usgs", usgsNow);
+  logAttempt("emsc", emscNow);
+  const u = withFallback(cacheKey, "usgs", usgsNow), m = withFallback(cacheKey, "emsc", emscNow);
+  const usgs = u.r, emsc = m.r;
+  const staleNote = (min: number, err: string | null): string => `No respondió ahora (${err ?? "sin respuesta"}); se muestran sus datos de hace ${min} min.`;
   const { events, excludedOutside } = buildEvents([...usgs.data, ...emsc.data], attemptAt);
   const sources: SourceStatus[] = [
     {
       id: "usgs", name: "USGS — Servicio Geológico de EE. UU.", url: "https://earthquake.usgs.gov/fdsnws/event/1/",
       serviceType: "API FDSN Event (GeoJSON)", method: "Consulta HTTP con recuadro geográfico",
-      state: stateOf(usgs), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.usgs, durationMs: usgs.durationMs,
+      state: u.staleMin != null ? "con_retraso" : stateOf(usgs), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.usgs, durationMs: usgs.durationMs,
       received: usgs.ok ? usgs.data.length : null, error: usgs.error,
+      ...(u.staleMin != null ? { note: staleNote(u.staleMin, usgsNow.error) } : {}),
     },
     {
       id: "emsc", name: "EMSC — Centro Sismológico Euromediterráneo", url: "https://www.seismicportal.eu/fdsnws/event/1/",
       serviceType: "API FDSN Event (JSON)", method: "Consulta HTTP con recuadro geográfico",
-      state: stateOf(emsc), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.emsc, durationMs: emsc.durationMs,
+      state: m.staleMin != null ? "con_retraso" : stateOf(emsc), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.emsc, durationMs: emsc.durationMs,
       received: emsc.ok ? emsc.data.length : null, error: emsc.error,
+      ...(m.staleMin != null ? { note: staleNote(m.staleMin, emscNow.error) } : {}),
     },
     ...staticSources(),
   ];
@@ -84,11 +103,14 @@ export const getSeismicData = createServerFn({ method: "GET" })
     const key = `${data.start}|${data.end ?? "now"}`;
     const hit = cache.get(key);
     // Protección contra consultas concurrentes duplicadas: todas las peticiones comparten la misma promesa.
-    const ttl = data.fresh ? FRESH_MIN_MS : CACHE_TTL_MS;
+    const ttl = data.fresh ? Math.min(FRESH_MIN_MS, hit?.ttl ?? FRESH_MIN_MS) : hit?.ttl ?? CACHE_TTL_MS;
     if (hit && Date.now() - hit.at < ttl) return hit.promise;
     const endIso = data.end ?? new Date().toISOString();
-    const promise = sync(data.start, endIso);
-    cache.set(key, { at: Date.now(), promise });
+    const promise = sync(data.start, endIso, key);
+    const entry = { at: Date.now(), ttl: CACHE_TTL_MS, promise };
+    cache.set(key, entry);
+    // Un catálogo incompleto (alguna agencia sin datos) se vuelve a pedir pronto.
+    void promise.then((p) => { if (p.sources.some((x) => (x.id === "usgs" || x.id === "emsc") && x.state !== "operativa" && x.state !== "con_retraso")) entry.ttl = PARTIAL_TTL_MS; }).catch(() => undefined);
     if (cache.size > 40) cache.delete(cache.keys().next().value as string);
     promise.catch(() => cache.delete(key));
     return promise;

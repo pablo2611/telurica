@@ -4,6 +4,7 @@ import type { TerrainPoint, TerrainReading, SlopeZone } from "./assessment";
 import { nearestRegionalFault, nearbySeismicity, terrainRecommendations } from "./assessment";
 import type { LandContext } from "./visual-context";
 import { constructionEvidence, type ConstructionUse } from "./construction";
+import type { SiteStudy } from "./site-study";
 
 export interface MapCapture {
   jpeg: string; width: number; height: number; capturedAt: string;
@@ -16,6 +17,8 @@ export interface TerrainReportInput {
   catalog: SeismicPayload | undefined; dataAvailable: boolean;
   analysis: AssistantReply | null; layer: string;
   projectType?: ConstructionUse;
+  /** Pre-diagnóstico del sitio (historial desde 1960, factores y estudios a pedir). */
+  study?: SiteStudy | null;
 }
 export function terrainReportSnapshot(input: TerrainReportInput) {
   const observed = input.dataAvailable && input.catalog ? nearbySeismicity(input.point, input.catalog.events, input.radius) : null;
