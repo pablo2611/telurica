@@ -111,15 +111,21 @@ function Terrenos() {
   }, [point]);
 
   useEffect(() => () => zoneRequest.current?.abort(), []);
-  async function analyzeZones() {
+  /** Mide las nueve celdas de pendiente. Con showOnMap también cambia el mapa a la capa de pendientes. */
+  async function analyzeZones(showOnMap = true) {
     if (!point) return;
     zoneRequest.current?.abort();
     const controller = new AbortController(); zoneRequest.current = controller;
-    setSeismicOverlay(false); setSlopeVisible(true);
+    if (showOnMap) { setSeismicOverlay(false); setSlopeVisible(true); }
     setZonesState("Calculando pendientes del entorno…");
     try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve áreas coloreadas a partir de mediciones regionales. Toca un cuadro para ver su condición."); } }
     catch { if (!controller.signal.aborted) setZonesState("No se completó el análisis de pendientes. No se muestran zonas parciales como resultado completo."); }
   }
+  // La cuadrícula de pendientes se mide sola cuando el relieve del punto está listo.
+  useEffect(() => {
+    if (elevationState === "ready" && zones.length === 0 && !zonesState) void analyzeZones(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elevationState, point]);
   function choose(next: TerrainPoint) {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
@@ -252,7 +258,6 @@ function Terrenos() {
         <TerrainSiteStudy study={study} loading={siteHistory.isLoading} error={siteHistory.isError ? (siteHistory.error instanceof Error ? siteHistory.error.message : "No se pudo consultar el historial de USGS") : null} />
         {point && <TerrainConstruction point={point} data={catalog.data} failed={catalog.isError} fetching={catalog.isFetching} radius={radius} period={period} project={project} onRefresh={() => void catalog.refetch()} />}
         {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={detailsOpen} />}
-        {point && <details className="terrain-secondary-details"><summary>Topografía complementaria · medir pendientes</summary><div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Medir pendientes del entorno</button><p role="status">{zonesState || "Mide nueve puntos del entorno. Una pendiente suave puede estar junto a una marcada; eso no delimita áreas seguras."}</p></div></details>}
         {point && <details className="terrain-secondary-details terrain-complementary"><summary>Información complementaria: cobertura y relieve</summary><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /></details>}
 
     {point && <section className="terrain-report" aria-labelledby="terrain-report-title">

@@ -204,7 +204,7 @@ export function CityActivityChart({ point, events, range, onChoose }: { point: T
     return {
       textStyle: b.textStyle, grid: { left: 8, right: 36, top: 8, bottom: 8, containLabel: true }, tooltip: { ...b.tooltip, trigger: "axis" },
       xAxis: { ...b.axis, type: "value", show: false },
-      yAxis: { ...b.axis, type: "category", data: cities.map((c) => c.name), axisLabel: { ...b.axis.axisLabel, fontFamily: "inherit" } },
+      yAxis: { ...b.axis, type: "category", data: cities.map((c) => c.name), axisLabel: { ...b.axis.axisLabel, fontFamily: "IBM Plex Sans, system-ui, sans-serif", fontSize: 13, color: cssColor("--foreground") } },
       series: [{ type: "bar", name: "Sismos a 25 km", barWidth: "60%", cursor: "pointer", data: cities.map((c) => ({ value: c.count, itemStyle: { color: cssColor("--chart-2"), borderRadius: [0, 6, 6, 0] } })),
         label: { show: true, position: "right", color: b.text, fontFamily: "IBM Plex Mono" } }],
     } as EChartsOption;
@@ -224,7 +224,7 @@ export function SlopeHeatmap({ zones, onMeasure, measuring }: { zones: SlopeZone
   const ordered = [...zones].sort((a, b) => b.latitude - a.latitude || a.longitude - b.longitude);
   const color = (s: number) => s < 5 ? "var(--ok)" : s < 15 ? "var(--warn)" : "var(--danger, #f0614f)";
   return (
-    <ChartCard id="chart-slope" title="Pendiente alrededor del punto" caption="Nueve celdas de 300 m. Verde: casi plano · ámbar: moderada · rojo: empinada.">
+    <ChartCard id="chart-slope" title="Pendiente alrededor del punto" caption="Nueve celdas de 300 m alrededor del punto (centro). Verde: casi plano · ámbar: moderada · rojo: empinada.">
       {ordered.length === 9 ? (
         <div className="terrain-slope-heat" role="img" aria-label="Pendiente de las nueve celdas alrededor del punto">
           {ordered.map((z, i) => (
@@ -234,7 +234,7 @@ export function SlopeHeatmap({ zones, onMeasure, measuring }: { zones: SlopeZone
           ))}
         </div>
       ) : (
-        <button type="button" className="terrain-measure" onClick={onMeasure} disabled={measuring}><Ruler className="size-4" aria-hidden="true" />{measuring ? "Midiendo…" : "Medir pendientes del entorno"}</button>
+        <button type="button" className="terrain-measure" onClick={onMeasure} disabled={measuring}><Ruler className="size-4" aria-hidden="true" />{measuring ? "Midiendo las pendientes…" : "Medir pendientes del entorno"}</button>
       )}
     </ChartCard>
   );

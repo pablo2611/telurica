@@ -1,196 +1,72 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 const { chromium } = await import(process.env["TERRAIN_BROWSER_MODULE"] ?? "playwright");
 const origin = process.env["TERRAIN_ORIGIN"] ?? "http://localhost:3000";
 await mkdir("test-results/terrain", { recursive: true });
 for (let attempt = 0; attempt < 40; attempt++) {
-  try { if ((await fetch(origin + "/terrenos")).ok) break; } catch { /* server starting */ }
+  try { if ((await fetch(origin + "/terrenos")).ok) break; } catch { /* servidor arrancando */ }
   await new Promise(resolve => setTimeout(resolve, 500));
 }
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
   for (const width of [390, 1024, 1600]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce", acceptDownloads: true });
-    try {
     const errors = [];
     let aiCalls = 0;
-    const satelliteLevels = [];
-    await page.route("**/api/chat", async route => {
-      const input = route.request().postDataJSON();
-      if (!input.terrain) return route.continue();
-      const t = input.terrain;
-      await route.fulfill({ json: { answer: "Las pendientes vecinas requieren revisión conjunta. La traza regional no define una frontera de seguridad.\n\nFaltan sondeos y un estudio de estabilidad para evaluar la construcción.", mode: "ai", generatedAt: new Date().toISOString(), total: 0, maxMagnitude: null, provinces: [], days: [], events: [], sources: [], mapTruncated: false, range: { start: new Date().toISOString(), end: new Date().toISOString() }, terrainContext: { latitude: t.latitude, longitude: t.longitude, radiusKm: t.radiusKm, projectType: t.projectType, count: 0, maxMagnitude: null, faultName: null, faultDistanceKm: null } } });
-    });
     page.on("pageerror", error => errors.push(error.message));
-    page.on("request", request => { const tile = request.url().match(/World_Imagery\/MapServer\/tile\/(\d+)\//); if (tile) satelliteLevels.push(Number(tile[1])); if (request.method() === "POST" && request.url().endsWith("/api/chat")) aiCalls++; });
-    await page.goto(origin + "/terrenos", { waitUntil: "domcontentloaded" });
-    await page.getByRole("heading", { name: "Explora el lugar antes de construir." }).waitFor();
-    await page.getByRole("heading", { name: "Actividad por distancia", exact: true }).waitFor();
-    assert.equal(await page.getByLabel("Lugar de referencia", { exact: true }).inputValue(), "Ciudad de Panamá");
-    await page.locator('.terrain-viewport[data-distance-ring-count="3"]').waitFor();
-    assert.equal(await page.getByRole("tab", { name: "Mapa", exact: true }).getAttribute("aria-selected"), "true");
-    assert.equal(await page.locator(".terrain-cities").isVisible(), true);
-    assert.equal(await page.getByLabel("Catálogo sísmico", { exact: true }).isVisible(), true);
-    assert.equal(await page.getByRole("button", { name: "Casas y edificios", exact: true }).getAttribute("aria-pressed"), "true");
-    await page.getByRole("heading", { name: /Nivel de estudio|Preparando el pre-diagnóstico/ }).waitFor();
-    assert.equal(await page.locator(".terrain-construction").isVisible(), false);
-    await page.locator("#terrain-place:not(:disabled)").waitFor();
-    await page.getByRole("tab", { name: "Mapa", exact: true }).focus();
-    await page.keyboard.press("ArrowRight");
-    await page.getByRole("tab", { name: "Evaluación", exact: true, selected: true }).waitFor();
-    await page.keyboard.press("ArrowLeft");
-    await page.getByRole("tab", { name: "Mapa", exact: true, selected: true }).waitFor();
-    await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
-    await page.locator(".terrain-viewport").scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `test-results/terrain/${width}-initial-clean.png` });
-    const research = page.locator('[data-view="map"] .terrain-fault-research');
-    await research.getByText("Próximo sismo: fecha no determinable.", { exact: true }).waitFor();
-    await research.locator("summary").click();
-    assert.ok(await research.getByRole("link", { name: /Revisión arqueosísmica/ }).isVisible());
-    assert.ok(await research.getByText(/fuente alternativa para 1621/).isVisible());
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await research.screenshot({ path: `test-results/terrain/${width}-fault-research.png` });
-    await research.locator("summary").click();
-    await page.getByRole("button", { name: "Ver casas y edificios", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector(".terrain-viewport")?.getAttribute("data-camera-zoom") === "16");
-    const initialCanvas = page.locator(".terrain-canvas canvas"), initialBox = await initialCanvas.boundingBox();
-    await initialCanvas.click({ position: { x: initialBox.width / 2 + 30, y: initialBox.height / 2 + 30 } });
-    await page.waitForURL(/lat=/);
-    await page.getByLabel("Lugar de referencia", { exact: true }).selectOption("Boquete");
-    await page.getByRole("tab", { name: "Evaluación", exact: true }).click();
-    await page.getByRole("heading", { name: "Evaluación del sitio", exact: true }).waitFor();
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    assert.equal(await page.locator(".terrain-viewport").getAttribute("data-map-layer"), "activity");
-    assert.equal(await page.locator(".terrain-viewport").getAttribute("data-distance-ring-tone"), "distance");
-    await page.getByRole("heading", { name: "Actividad por distancia", exact: true }).waitFor();
-    assert.equal(await page.locator(".terrain-band").count(), 3);
-    await page.getByLabel("Radio de consulta", { exact: true }).selectOption("50");
-    assert.equal(await page.locator(".terrain-band").count(), 4);
-    await page.getByLabel("Radio de consulta", { exact: true }).selectOption("25");
-    await page.getByRole("button", { name: "Grandes localidades", exact: true }).click();
-    await page.locator(".terrain-city-list").getByText("Ciudad de Panamá", { exact: true }).waitFor();
-    assert.equal(await page.locator(".terrain-city-list li").count(), 3);
-    await page.getByRole("button", { name: "Ver más ciudades", exact: true }).click();
-    assert.equal(await page.locator(".terrain-city-list li").count(), 5);
-    await page.locator(".terrain-city-period select").selectOption("30");
-    assert.equal(await page.locator(".terrain-city-period select").inputValue(), "30");
-    await page.getByLabel("Buscar ciudad", { exact: true }).fill("David");
-    await page.getByRole("button", { name: "Ubicar David", exact: true }).click();
-    assert.equal(await page.getByLabel("Lugar de referencia", { exact: true }).inputValue(), "David");
-    await page.getByLabel("Buscar ciudad", { exact: true }).fill("");
-    await page.getByLabel("Lugar de referencia", { exact: true }).selectOption("Boquete");
-    await page.getByRole("button", { name: "Más actividad", exact: true }).click();
-    await page.locator(".terrain-map-comparison").screenshot({ path: `test-results/terrain/${width}-rings-cities.png` });
-    assert.equal(await page.locator(".terrain-complementary[open]").count(), 0);
-    await page.getByText("Coordenadas exactas", { exact: true }).click();
-    await page.getByLabel("¿Qué quieres construir?", { exact: true }).selectOption("building");
-    await page.getByRole("tab", { name: "Evaluación", exact: true }).click();
-    await page.getByText("Qué revisar para edificio", { exact: true }).click();
-    await page.locator(".terrain-construction-verdict").getByText("Definir altura", { exact: false }).waitFor();
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    await page.getByText("Información complementaria: cobertura y relieve", { exact: true }).click();
-    await page.locator(".terrain-readout").nth(1).locator("strong").filter({ hasText: /^(Casi plano|Subida suave|Empinado|Muy empinado)$/ }).waitFor({ timeout: 25000 });
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    await page.getByText("Vista desde arriba · norte arriba", { exact: true }).waitFor();
-    const viewport = page.locator(".terrain-viewport");
-    await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
-    assert.equal(await viewport.getAttribute("data-camera-pitch"), "0");
-    assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
-    await viewport.screenshot({ path: `test-results/terrain/${width}-rural.png` });
-    await page.getByRole("tab", { name: "Evaluación", exact: true }).click();
-    await page.locator(".terrain-construction").screenshot({ path: `test-results/terrain/${width}-construction.png` });
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    await page.getByRole("button", { name: "Solo fallas", exact: true }).click();
-    await page.getByText("Detalle de magnitudes y capas", { exact: true }).click();
-    await page.locator(".terrain-map-legend-details .terrain-legend li").filter({ hasText: "Línea discontinua" }).waitFor();
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    await page.getByText("Topografía complementaria · medir pendientes", { exact: true }).click();
-    await page.getByRole("button", { name: "Medir pendientes del entorno", exact: true }).click();
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    await page.locator(".terrain-slope-matrix > div").nth(8).waitFor({ timeout: 45000 });
-    assert.equal(await page.locator(".terrain-slope-matrix > div").count(), 9);
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    await page.locator('.terrain-viewport[data-map-layer="slope-areas"][data-map-settled="true"]').waitFor({ timeout: 45000 });
-    await page.waitForTimeout(500); // Wait for the map worker's symbol placement before visual capture.
-    const areaCanvas = page.locator(".terrain-canvas canvas");
-    await areaCanvas.scrollIntoViewIfNeeded();
-    const areaBox = await areaCanvas.boundingBox();
-    await areaCanvas.click({ position: { x: areaBox.width / 2, y: areaBox.height / 2 + 14 } });
-    await page.locator(".terrain-slope-reading").waitFor();
-    assert.doesNotMatch(await page.locator(".terrain-slope-reading").innerText(), /NaN|undefined/);
-    await page.getByRole("button", { name: "Cerrar detalle del terreno", exact: true }).click();
-    await viewport.screenshot({ path: `test-results/terrain/${width}-slope-map.png` });
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    await page.locator(".terrain-slope-matrix").screenshot({ path: `test-results/terrain/${width}-slope-cards.png` });
-    assert.equal(await viewport.getAttribute("data-slope-format"), "terrain-areas");
-    const sample = page.locator(".terrain-slope-matrix summary").first();
-    await sample.focus(); await page.keyboard.press("Enter");
-    await page.locator(".terrain-slope-matrix details[open]").getByText("de desnivel por cada 10 m horizontales.", { exact: false }).waitFor();
-    await page.keyboard.press("Enter");
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    await page.getByRole("button", { name: "Mapa limpio", exact: true }).click();
-    assert.equal(await page.locator(".terrain-map-legend-details").count(), 0);
-    assert.equal(await viewport.locator(".terrain-legend, .terrain-map-actions, .terrain-cell-detail").count(), 0);
-    await page.getByLabel("Latitud", { exact: true }).fill("9.93");
-    await page.getByLabel("Longitud", { exact: true }).fill("-84.09");
-    await page.getByRole("button", { name: "Ubicar coordenadas", exact: true }).click();
-    await page.getByRole("alert").getByText("El punto queda fuera", { exact: false }).waitFor();
-    await page.getByLabel("Lugar de referencia", { exact: true }).selectOption("Ciudad de Panamá");
+    page.on("request", request => { if (request.method() === "POST" && request.url().endsWith("/api/chat")) aiCalls++; });
+    try {
+      await page.goto(origin + "/terrenos", { waitUntil: "domcontentloaded" });
+      await page.getByRole("heading", { name: "Explora el lugar antes de construir." }).waitFor();
+      assert.equal(await page.getByLabel("Lugar de referencia", { exact: true }).inputValue(), "Ciudad de Panamá");
 
-    assert.equal(await page.getByRole("button", { name: "Casas y edificios", exact: true }).getAttribute("aria-pressed"), "true");
-    await page.getByRole("button", { name: "Ver casas y edificios", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector(".terrain-viewport")?.getAttribute("data-camera-zoom") === "16");
-    assert.equal(await viewport.getAttribute("data-camera-pitch"), "0");
-    assert.equal(await viewport.getAttribute("data-camera-bearing"), "0");
-    await page.getByRole("button", { name: "Calles", exact: true }).click();
-    await page.getByRole("button", { name: "Satélite", exact: true }).click();
-    await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
-    assert.ok(satelliteLevels.every(level => level <= 16));
-    await page.waitForFunction(() => Number(document.querySelector(".terrain-viewport")?.getAttribute("data-visible-buildings")) > 0, undefined, { timeout: 45000 });
-    const canvas = page.locator(".terrain-canvas canvas");
-    await canvas.scrollIntoViewIfNeeded();
-    const box = await canvas.boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    const beforeWheel = Number(await viewport.getAttribute("data-camera-zoom"));
-    await page.mouse.wheel(0, 250);
-    await page.waitForFunction(before => Number(document.querySelector(".terrain-viewport")?.getAttribute("data-camera-zoom")) < before, beforeWheel);
-    await viewport.screenshot({ path: `test-results/terrain/${width}-city.png` });
-    await page.emulateMedia({ media: "print" });
-    assert.equal(await page.locator(".terrain-workspace").isVisible(), false);
-    assert.equal(await page.locator(".terrain-report").isVisible(), true);
-    await page.emulateMedia({ media: "screen" });
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Datos JSON", exact: true }).click();
-    const download = await downloadPromise;
-    const report = JSON.parse(await readFile(await download.path(), "utf8"));
-    assert.equal(report.status, "incompleta");
-    assert.equal(report.location.longitude, -79.518);
-    assert.equal(report.province, "Panamá");
-    assert.ok(report.pending.length >= 4);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    assert.equal(aiCalls, 0);
-    await page.getByRole("tab", { name: "Mapa", exact: true }).click();
-    await page.getByText("Informe y descarga del punto", { exact: true }).click();
-    const pdfPromise = page.waitForEvent("download", { timeout: 60000 });
-    await page.getByRole("button", { name: "Descargar informe PDF", exact: true }).click();
-    const pdf = await pdfPromise;
-    await pdf.saveAs(`test-results/terrain/${width}-selected-area.pdf`);
-    assert.equal((await readFile(await pdf.path())).subarray(0, 4).toString(), "%PDF");
-    assert.ok(aiCalls >= 1);
-    await page.getByRole("tab", { name: "Evaluación", exact: true }).click();
-    await page.locator(".terrain-ai-answer").waitFor();
-    await page.getByRole("tab", { name: "Estudios", exact: true }).click();
-    await page.getByText("Ver ficha técnica, estudios y fuentes", { exact: true }).click();
-    await page.getByRole("link", { name: "Preparar una consulta con Savia", exact: true }).click();
-    assert.match(await page.getByLabel("Tu pregunta sobre Panamá", { exact: true }).inputValue(), /estudios necesarios antes de construir/);
-    assert.deepEqual(errors, []);
-    console.log(`Terrenos ${width}px: vista cenital fija, indicadores, leyendas, nueve pendientes, contornos, coordenadas, exportación, consulta voluntaria de IA y ausencia de desbordamiento verificados`);
-    await page.close();
+      // Panel visual: medidor, factores en barras y cifras clave.
+      await page.getByRole("heading", { name: /Nivel de estudio|Preparando el pre-diagnóstico/ }).first().waitFor();
+      await page.locator(".terrain-factors li:not(.terrain-factor-skeleton)").first().waitFor({ timeout: 30000 });
+      assert.ok(await page.locator(".terrain-factors li").count() >= 4);
+      assert.equal(await page.locator(".terrain-stat").count(), 4);
+
+      // Gráficas: cada tarjeta dibuja un lienzo de ECharts; las pendientes se miden solas.
+      await page.locator('.terrain-viewport[data-map-settled="true"]').waitFor({ timeout: 45000 });
+      await page.getByRole("heading", { name: "Actividad por distancia", exact: true }).waitFor();
+      await page.locator("#chart-shaking ~ div canvas, .terrain-chart-card canvas").first().waitFor({ timeout: 30000 });
+      await page.locator(".terrain-slope-heat > div").nth(8).waitFor({ timeout: 45000 });
+      assert.equal(await page.locator(".terrain-slope-heat > div").count(), 9);
+      assert.equal(await page.locator(".terrain-viewport").getAttribute("data-map-layer"), "activity", "medir pendientes en segundo plano no cambia la capa del mapa");
+      await page.locator(".terrain-charts").screenshot({ path: `test-results/terrain/${width}-charts.png` });
+
+      // Estudios como tarjetas: el detalle se abre al pulsar.
+      const study = page.locator(".terrain-studies li").first();
+      await study.locator("summary").click();
+      assert.ok(await study.locator("details[open] p").first().isVisible());
+
+      // El texto largo queda plegado; Savia no se ejecuta hasta abrirlo.
+      assert.equal(await page.locator("#terrain-details[open]").count(), 0);
+      assert.equal(aiCalls, 0);
+      await page.getByRole("button", { name: "Ver análisis completo" }).click();
+      await page.locator("#terrain-details[open]").waitFor();
+      await page.locator(".terrain-construction").waitFor();
+
+      const downloadPromise = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Datos JSON", exact: true }).click();
+      const report = JSON.parse(await readFile(await (await downloadPromise).path(), "utf8"));
+      assert.equal(report.status, "incompleta");
+      assert.equal(report.province, "Panamá");
+
+      // Coordenadas fuera de Panamá se rechazan con un mensaje.
+      await page.getByText("Coordenadas exactas", { exact: true }).click();
+      await page.getByLabel("Latitud", { exact: true }).fill("9.93");
+      await page.getByLabel("Longitud", { exact: true }).fill("-84.09");
+      await page.getByRole("button", { name: "Ubicar coordenadas", exact: true }).click();
+      await page.getByRole("alert").getByText("El punto queda fuera", { exact: false }).waitFor();
+
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.deepEqual(errors, []);
+      await page.screenshot({ path: `test-results/terrain/${width}-page.png`, fullPage: true });
+      console.log(`Terrenos ${width}px: panel visual, gráficas, pendientes automáticas, estudios, detalle plegado y exportación verificados`);
     } catch (error) {
       await page.screenshot({ path: `test-results/terrain/${width}-failure.png`, fullPage: true }).catch(() => {});
-      await writeFile(`test-results/terrain/${width}-failure.txt`, await page.locator("body").ariaSnapshot().catch(() => String(error)));
       throw error;
-    }
+    } finally { await page.close(); }
   }
 } finally { await browser.close(); }

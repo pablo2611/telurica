@@ -1171,7 +1171,7 @@
 
 /* ── Terrenos: panel visual, gráficas y estudios ───────────────────── */
 .terrain-page .terrain-workspace { margin-bottom: 16px; }
-.terrain-dashboard { display: grid; gap: 16px; align-items: stretch; }
+.terrain-dashboard { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 1100px) { .terrain-dashboard { grid-template-columns: minmax(0, 1fr) 340px; } }
 .terrain-dashboard .terrain-map-main { min-width: 0; }
 
