@@ -41,12 +41,18 @@ export function allowedNumbers(text: string) {
   return set;
 }
 
-const UNSAFE = [
+/** Reglas comunes: avisos oficiales inventados, predicciones e instrucciones internas repetidas. */
+const ALWAYS = [
   /tsunami|bolet[ií]n|alerta (?:activ|vigente|emitid)|hay.{0,15}(?:alerta|tsunami)/i,
+  /(?:pr[oó]ximo|siguiente) (?:sismo|terremoto).{0,30}(?:ocurrir|llegar|ser[aá])|predic/i,
+  /^(?:no (?:certifiques|declares|afirmes|inventes|repitas|menciones|digas)|recuerda (?:no|que no)|como (?:asistente|modelo))/i,
+];
+/** En Terrenos el veredicto lo calcula el sistema: la IA puede decir «puedes construir» o «peligro alto», nunca garantizar seguridad. */
+const TERRAIN_ONLY = [/(?:es|ser[aá]|est[aá]|queda) (?:totalmente |completamente |100 ?% )?segur[oa]|garantiz|sin (?:ning[uú]n )?(?:peligro|riesgo)|(?:ning[uú]n|nulo) riesgo/i];
+const UNSAFE = [
   /sin (?:peligro|riesgo)|(?:ning[uú]n|bajo|nulo) riesgo|(?:no hay|no existe|no representa).{0,35}(?:peligro|riesgo|amenaza)/i,
   /(?:segur[oa]s?|apt[oa]s?) (?:para )?(?:constru|edific|vivir)|(?:puedes|puede|debes) constru/i,
   /riesgo\s+(?:alto|elevado|medio|moderado|bajo)|(?:alta|baja|elevada|media|moderada)\s+probabilidad|terreno\s+(?:peligroso|inseguro)/i,
-  /(?:pr[oó]ximo|siguiente) (?:sismo|terremoto).{0,30}(?:ocurrir|llegar|ser[aá])|predic/i,
 ];
 
 /**
@@ -61,7 +67,8 @@ export function spellMagnitude(text: string) {
     .replace(/(^|[.!?]\s+)magnitud/g, (_, start: string) => `${start}Magnitud`);
 }
 
-export function verifiedText(answer: string, allowed: Set<string>, paragraphSep = " ") {
+export function verifiedText(answer: string, allowed: Set<string>, paragraphSep = " ", mode: "catalog" | "terrain" = "catalog") {
+  const rules = mode === "terrain" ? [...ALWAYS, ...TERRAIN_ONLY] : [...ALWAYS, ...UNSAFE];
   const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
   const dropped: string[] = [];
   const paragraphs = answer.replace(/<[^>]*>/g, "").split(/\n+/).map(paragraph =>
@@ -70,7 +77,7 @@ export function verifiedText(answer: string, allowed: Set<string>, paragraphSep 
       .filter(sentence => {
         if (sentence.length < 4 || /\|/.test(sentence)) return false;
         const numbers = [...sentence.matchAll(NUMBER)].map(m => m[0]);
-        const ok = !UNSAFE.some(rule => rule.test(sentence)) && numbers.every(n => allowed.has(norm(n)));
+        const ok = !rules.some(rule => rule.test(sentence)) && numbers.every(n => allowed.has(norm(n)));
         if (!ok) dropped.push(sentence);
         return ok;
       }).join(" ")).filter(Boolean);

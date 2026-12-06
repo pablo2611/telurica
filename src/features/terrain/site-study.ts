@@ -159,7 +159,7 @@ export function recommendedStudies(factors: SiteFactor[], project: ConstructionU
   const lvl = (id: string) => factors.find((f) => f.id === id)?.level ?? "sin-dato";
   const isHigh = (id: string) => lvl(id) === "alto";
   const atLeast = (id: string) => lvl(id) === "alto" || lvl(id) === "moderado";
-  const building = project === "building", business = project === "business";
+  const building = project === "building" || project === "tower" || project === "essential", business = project === "business";
   const items: StudyItem[] = [];
 
   items.push({
@@ -199,7 +199,7 @@ export function recommendedStudies(factors: SiteFactor[], project: ConstructionU
     });
   items.push({
     id: "structural", priority: "requerido", title: "Diseño estructural sismorresistente (REP-2021)",
-    detail: project === "home"
+    detail: project === "home" || project === "home2"
       ? "Plano estructural firmado por un ingeniero idóneo: cimentación, muros confinados o pórticos, conexiones y refuerzo. Evita la autoconstrucción sin diseño."
       : building
         ? "Análisis sísmico (dinámico según altura y uso), control de derivas, detallado dúctil y anclaje de elementos no estructurales, con revisión independiente."

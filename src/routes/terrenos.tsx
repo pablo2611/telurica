@@ -25,6 +25,8 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { getSiteHistory } from "@/features/terrain/site-history.functions";
 import { siteStudy } from "@/features/terrain/site-study";
 import { TerrainSiteStudy } from "@/components/map/TerrainSiteStudy";
+import { TerrainVerdict } from "@/components/map/TerrainVerdict";
+import { constructionVerdict } from "@/features/terrain/verdict";
 
 const createTerrainPdf = createClientOnlyFn(async (report: Parameters<typeof import("@/features/terrain/pdf.client").terrainPdf>[0], image: MapCapture) => (await import("@/features/terrain/pdf.client")).terrainPdf(report, image));
 
@@ -93,6 +95,7 @@ function Terrenos() {
     enabled: hydrated && !!point, staleTime: 6 * 3600_000, gcTime: 6 * 3600_000, retry: 1, refetchOnWindowFocus: false,
   });
   const study = useMemo(() => point ? siteStudy(point, reading, siteHistory.data ?? null, project) : null, [point, reading, siteHistory.data, project]);
+  const verdict = useMemo(() => constructionVerdict(study, project), [study, project]);
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
@@ -237,8 +240,12 @@ function Terrenos() {
 
 
       </section>
-      <TerrainSitePanel study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} />
+      <TerrainSitePanel study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
     </div>
+
+    <TerrainVerdict verdict={verdict} project={project} onProject={setProject}>
+      {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={verdict.complete} />}
+    </TerrainVerdict>
 
     <div className="terrain-charts">
       <ShakingHistoryChart study={study} loading={siteHistory.isLoading} />
@@ -257,7 +264,6 @@ function Terrenos() {
         {point && <TerrainFaultResearch point={point} />}
         <TerrainSiteStudy study={study} loading={siteHistory.isLoading} error={siteHistory.isError ? (siteHistory.error instanceof Error ? siteHistory.error.message : "No se pudo consultar el historial de USGS") : null} />
         {point && <TerrainConstruction point={point} data={catalog.data} failed={catalog.isError} fetching={catalog.isFetching} radius={radius} period={period} project={project} onRefresh={() => void catalog.refetch()} />}
-        {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={detailsOpen} />}
         {point && <details className="terrain-secondary-details terrain-complementary"><summary>Información complementaria: cobertura y relieve</summary><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /></details>}
 
     {point && <section className="terrain-report" aria-labelledby="terrain-report-title">
