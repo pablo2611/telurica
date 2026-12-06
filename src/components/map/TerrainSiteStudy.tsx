@@ -4,17 +4,17 @@ import { fmtNum } from "@/features/seismic/format";
 import { cn } from "@/lib/utils";
 
 const LEVEL_STYLE: Record<FactorLevel, { label: string; chip: string; bar: string }> = {
-  alto: { label: "Alto", chip: "bg-[#f0614f]/15 text-[#ff8a7a] border-[#f0614f]/40", bar: "bg-[#f0614f]" },
+  alto: { label: "Alto", chip: "bg-danger/15 text-danger border-danger/40", bar: "bg-danger" },
   moderado: { label: "Moderado", chip: "bg-warn/15 text-warn border-warn/40", bar: "bg-warn" },
   bajo: { label: "Bajo", chip: "bg-ok/15 text-ok border-ok/40", bar: "bg-ok" },
   "sin-dato": { label: "Sin dato", chip: "bg-muted/40 text-muted-foreground border-border", bar: "bg-muted-foreground/40" },
 };
 const PRIORITY_STYLE = {
-  prioritario: "bg-[#f0614f]/15 text-[#ff8a7a] border-[#f0614f]/40",
+  prioritario: "bg-danger/15 text-danger border-danger/40",
   requerido: "bg-primary/15 text-primary border-primary/40",
   recomendado: "bg-muted/40 text-muted-foreground border-border",
 } as const;
-const LEVEL_TONE = { ampliado: "text-[#ff8a7a]", reforzado: "text-warn", estandar: "text-ok", incompleto: "text-muted-foreground" } as const;
+const LEVEL_TONE = { ampliado: "text-danger", reforzado: "text-warn", estandar: "text-ok", incompleto: "text-muted-foreground" } as const;
 
 const year = (iso: string) => new Date(iso).getUTCFullYear();
 

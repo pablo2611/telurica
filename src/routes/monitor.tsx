@@ -156,7 +156,7 @@ function Monitor() {
             <div className="space-y-2">
               <div className="meta">Vista</div>
               <div className="inline-flex rounded-lg border border-border bg-surface p-0.5" role="radiogroup" aria-label="Mapa base">
-                {([["satellite", "Satélite"], ["dark", "Oscuro"]] as const).map(([k, l]) => (
+                {([["satellite", "Satélite"], ["dark", "Claro"]] as const).map(([k, l]) => (
                   <button key={k} type="button" role="radio" aria-checked={view.basemap === k} onClick={() => setView((v) => ({ ...v, basemap: k }))}
                     className="rounded-md px-3 py-1 text-xs text-muted-foreground transition-colors aria-checked:bg-accent aria-checked:text-foreground">{l}</button>
                 ))}

@@ -115,7 +115,7 @@ function TectonicRows({ e }: { e: SeismicEvent }) {
       <div className="col-span-2">
         <dt className="meta">Falla más cercana</dt>
         <dd>
-          <span className={fault.k === "limite" ? "text-[#ff5a4f]" : "text-[#ffb347]"}>{fault.n}</span>{" "}
+          <span className={fault.k === "limite" ? "text-danger" : "text-warn"}>{fault.n}</span>{" "}
           <span className="meta">a {km.toFixed(0)} km · {fault.t}</span>
         </dd>
       </div>
