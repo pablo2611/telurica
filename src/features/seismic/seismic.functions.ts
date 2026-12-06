@@ -2,14 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fetchEmsc, fetchTsunami, fetchUsgs, type AdapterResult } from "./adapters";
 import { buildEvents } from "./pipeline";
-import type { SeismicPayload, SourceState, SourceStatus, SyncLogEntry, TsunamiBulletin } from "./types";
+import { loadSnapshot, saveSnapshot } from "./snapshots";
+import type { SeismicPayload, SourceId, SourceReport, SourceState, SourceStatus, SyncLogEntry, TsunamiBulletin } from "./types";
 
 const CACHE_TTL_MS = 60_000;
 /** Si una agencia no respondió, el resultado incompleto solo se reutiliza 10 s para reintentar pronto. */
 const PARTIAL_TTL_MS = 10_000;
 /** Última respuesta válida de cada agencia por rango: evita que el catálogo "salte" de 482 a 11 sismos cuando EMSC tarda. */
 const STALE_MAX_MS = 20 * 60_000;
-const lastGood = new Map<string, { usgs?: { at: number; r: AdapterResult<unknown[]> }; emsc?: { at: number; r: AdapterResult<unknown[]> } }>();
+const lastGood = new Map<string, Partial<Record<SourceId, { at: number; r: AdapterResult<SourceReport[]> }>>>();
 const SLOW_MS = 8000;
 const cache = new Map<string, { at: number; ttl: number; promise: Promise<SeismicPayload> }>();
 const syncLog: SyncLogEntry[] = [];
@@ -44,13 +45,31 @@ function staticSources(): SourceStatus[] {
   ];
 }
 
-/** Reutiliza la última respuesta válida (≤ 20 min) de una agencia que ahora falló, y lo declara en su estado. */
-function withFallback<T>(key: string, id: "usgs" | "emsc", r: AdapterResult<T[]>): { r: AdapterResult<T[]>; staleMin: number | null } {
+/**
+ * Si una agencia falla, reutiliza su última respuesta válida: primero la de memoria (≤ 20 min)
+ * y, si la instancia es nueva o el fallo dura más, la copia guardada en Redis (≤ 48 h).
+ * El estado de la fuente lo declara con la hora de esos datos.
+ */
+async function withFallback(key: string, id: SourceId, r: AdapterResult<SourceReport[]>, startIso: string, endIso: string): Promise<{ r: AdapterResult<SourceReport[]>; staleSince: string | null }> {
   const slot = lastGood.get(key) ?? {};
-  if (r.ok) { slot[id] = { at: Date.now(), r: r as AdapterResult<unknown[]> }; lastGood.set(key, slot); if (lastGood.size > 40) lastGood.delete(lastGood.keys().next().value as string); return { r, staleMin: null }; }
+  if (r.ok) {
+    slot[id] = { at: Date.now(), r }; lastGood.set(key, slot);
+    if (lastGood.size > 40) lastGood.delete(lastGood.keys().next().value as string);
+    await saveSnapshot(id, startIso, endIso, r.data).catch(() => undefined);
+    return { r, staleSince: null };
+  }
   const prev = slot[id];
-  if (prev && Date.now() - prev.at < STALE_MAX_MS) return { r: { ...(prev.r as AdapterResult<T[]>), ok: true, error: r.error }, staleMin: Math.max(1, Math.round((Date.now() - prev.at) / 60_000)) };
-  return { r, staleMin: null };
+  if (prev && Date.now() - prev.at < STALE_MAX_MS) return { r: { ...prev.r, ok: true, error: r.error }, staleSince: new Date(prev.at).toISOString() };
+  const saved = await loadSnapshot(id, startIso, endIso).catch(() => null);
+  if (saved) return { r: { ...r, ok: true, data: saved.reports }, staleSince: new Date(saved.savedAt).toISOString() };
+  return { r, staleSince: null };
+}
+
+function ageLabel(iso: string, now = Date.now()) {
+  const min = Math.max(1, Math.round((now - Date.parse(iso)) / 60_000));
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `hace ${h} h ${m} min` : `hace ${h} h`;
 }
 
 async function sync(startIso: string, endIso: string, cacheKey: string): Promise<SeismicPayload> {
@@ -58,24 +77,24 @@ async function sync(startIso: string, endIso: string, cacheKey: string): Promise
   const [usgsNow, emscNow] = await Promise.all([fetchUsgs(startIso, endIso), fetchEmsc(startIso, endIso)]);
   logAttempt("usgs", usgsNow);
   logAttempt("emsc", emscNow);
-  const u = withFallback(cacheKey, "usgs", usgsNow), m = withFallback(cacheKey, "emsc", emscNow);
+  const [u, m] = await Promise.all([withFallback(cacheKey, "usgs", usgsNow, startIso, endIso), withFallback(cacheKey, "emsc", emscNow, startIso, endIso)]);
   const usgs = u.r, emsc = m.r;
-  const staleNote = (min: number, err: string | null): string => `No respondió ahora (${err ?? "sin respuesta"}); se muestran sus datos de hace ${min} min.`;
+  const staleNote = (since: string, err: string | null): string => `No responde ahora (${err ?? "sin respuesta"}); se muestran sus datos de ${ageLabel(since)}.`;
   const { events, excludedOutside } = buildEvents([...usgs.data, ...emsc.data], attemptAt);
   const sources: SourceStatus[] = [
     {
       id: "usgs", name: "USGS — Servicio Geológico de EE. UU.", url: "https://earthquake.usgs.gov/fdsnws/event/1/",
       serviceType: "API FDSN Event (GeoJSON)", method: "Consulta HTTP con recuadro geográfico",
-      state: u.staleMin != null ? "con_retraso" : stateOf(usgs), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.usgs, durationMs: usgs.durationMs,
+      state: u.staleSince ? "con_retraso" : stateOf(usgs), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.usgs, durationMs: usgs.durationMs,
       received: usgs.ok ? usgs.data.length : null, error: usgs.error,
-      ...(u.staleMin != null ? { note: staleNote(u.staleMin, usgsNow.error) } : {}),
+      ...(u.staleSince ? { note: staleNote(u.staleSince, usgsNow.error), staleSince: u.staleSince } : {}),
     },
     {
       id: "emsc", name: "EMSC — Centro Sismológico Euromediterráneo", url: "https://www.seismicportal.eu/fdsnws/event/1/",
       serviceType: "API FDSN Event (JSON)", method: "Consulta HTTP con recuadro geográfico",
-      state: m.staleMin != null ? "con_retraso" : stateOf(emsc), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.emsc, durationMs: emsc.durationMs,
+      state: m.staleSince ? "con_retraso" : stateOf(emsc), lastAttemptAt: attemptAt, lastSuccessAt: lastSuccess.emsc, durationMs: emsc.durationMs,
       received: emsc.ok ? emsc.data.length : null, error: emsc.error,
-      ...(m.staleMin != null ? { note: staleNote(m.staleMin, emscNow.error) } : {}),
+      ...(m.staleSince ? { note: staleNote(m.staleSince, emscNow.error), staleSince: m.staleSince } : {}),
     },
     ...staticSources(),
   ];
