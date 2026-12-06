@@ -193,7 +193,8 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         const checked = verifiedText(parsed.data.answer, allowed, input.terrain || presentation.intent === "concept" ? "\n\n" : " ");
         let explanation = checked.text;
         if (checked.dropped) console.warn("Savia: frases descartadas por la verificación", { dropped: checked.dropped });
-        if (input.terrain && !explanation.includes("\n") && explanation.length > 500) {
+        // Las explicaciones largas se leen mejor en párrafos de dos o tres frases.
+        if ((input.terrain || presentation.intent === "concept") && !explanation.includes("\n") && explanation.length > 400) {
           const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
           const paragraphs: string[] = []; let current = "";
           for (const part of segmenter.segment(explanation)) {
