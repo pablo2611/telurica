@@ -39,7 +39,8 @@ interface UsgsFeature {
   geometry?: { coordinates?: (number | null)[] };
 }
 
-async function load(latitude: number, longitude: number): Promise<SiteHistoryPayload> {
+/** Carga (con caché) el historial; el chat lo usa en el servidor para calcular el mismo veredicto. */
+export async function loadSiteHistory(latitude: number, longitude: number): Promise<SiteHistoryPayload> {
   const url = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake&orderby=magnitude&limit=${SITE_HISTORY.limit}&starttime=${SITE_HISTORY.since}&minmagnitude=${SITE_HISTORY.minMagnitude}&latitude=${latitude}&longitude=${longitude}&maxradiuskm=${SITE_HISTORY.radiusKm}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
@@ -76,7 +77,7 @@ export const getSiteHistory = createServerFn({ method: "GET" })
     const key = `${lat}|${lon}`;
     const hit = cache.get(key);
     if (hit && Date.now() - hit.at < TTL_MS) return hit.promise;
-    const promise = load(lat, lon);
+    const promise = loadSiteHistory(lat, lon);
     cache.set(key, { at: Date.now(), promise });
     if (cache.size > 200) cache.delete(cache.keys().next().value as string);
     promise.catch(() => cache.delete(key));

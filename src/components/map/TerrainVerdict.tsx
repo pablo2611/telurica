@@ -1,0 +1,77 @@
+import { AlertTriangle, Ban, Building, Building2, CheckCircle2, CircleHelp, Hammer, Home, Hospital, ListChecks, ShieldAlert, Store, XCircle, type LucideIcon } from "lucide-react";
+import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
+import { HAZARD_INFO, VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
+import { cn } from "@/lib/utils";
+
+const PROJECT_ICON: Record<ConstructionUse, LucideIcon> = {
+  unspecified: CircleHelp, home: Home, home2: Home, business: Store, building: Building, tower: Building2, essential: Hospital,
+};
+const VERDICT_ICON = { si: CheckCircle2, "si-condiciones": AlertTriangle, especializado: ShieldAlert, "no-recomendable": XCircle, pendiente: CircleHelp } as const;
+
+/** Elegir la obra: el mismo terreno exige cosas distintas según lo que se construya. */
+export function ProjectPicker({ value, onChange }: { value: ConstructionUse; onChange: (p: ConstructionUse) => void }) {
+  return (
+    <div className="tv-projects" role="radiogroup" aria-label="¿Qué quieres construir?">
+      {(Object.keys(CONSTRUCTION_USES) as ConstructionUse[]).filter((id) => id !== "unspecified").map((id) => {
+        const Icon = PROJECT_ICON[id];
+        return (
+          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)} className="tv-project">
+            <Icon className="size-5" aria-hidden="true" /><span>{CONSTRUCTION_USES[id].label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Respuesta directa a «¿puedo construir aquí?»: veredicto, peligros y qué hacer. */
+export function TerrainVerdict({ verdict, project, onProject, children }: { verdict: Verdict; project: ConstructionUse; onProject: (p: ConstructionUse) => void; children?: React.ReactNode }) {
+  const Icon = VERDICT_ICON[verdict.id];
+  const tone = VERDICT_INFO[verdict.id].tone;
+  return (
+    <section className="tv" aria-labelledby="tv-title" id="veredicto">
+      <h2 id="tv-title">¿Puedo construir aquí?</h2>
+      <p className="tv-ask">Elige qué quieres construir:</p>
+      <ProjectPicker value={project} onChange={onProject} />
+
+      <div className={cn("tv-verdict", `is-${tone}`)} role="status" aria-live="polite">
+        <Icon className="tv-verdict-icon" aria-hidden="true" />
+        <div>
+          <p className="tv-verdict-title">{verdict.title}</p>
+          <p>{verdict.summary}</p>
+        </div>
+        {verdict.hazard && (
+          <div className={cn("tv-hazard", `is-${HAZARD_INFO[verdict.hazard].tone}`)}>
+            <span>Peligro sísmico del terreno</span>
+            <strong>{HAZARD_INFO[verdict.hazard].label}</strong>
+            <span className="tv-hazard-bar" aria-hidden="true">{["bajo", "moderado", "alto", "muy-alto"].map((h, i) => <i key={h} data-on={i <= ["bajo", "moderado", "alto", "muy-alto"].indexOf(verdict.hazard!)} />)}</span>
+          </div>
+        )}
+      </div>
+
+      {verdict.complete && (
+        <div className="tv-grid">
+          <article className="tv-col is-danger">
+            <h3><AlertTriangle className="size-5" aria-hidden="true" />Peligros que corres</h3>
+            {verdict.dangers.length ? <ul>{verdict.dangers.map((d) => <li key={d.id} data-level={d.level}><strong>{d.title}</strong><span>{d.detail}</span></li>)}</ul>
+              : <p className="tv-none">Los datos públicos no muestran peligros destacados. Aun así, Panamá es zona sísmica: construye siempre con diseño sismorresistente.</p>}
+          </article>
+          <article className="tv-col is-ok">
+            <h3><Hammer className="size-5" aria-hidden="true" />Qué puedes hacer</h3>
+            <ul>{verdict.canDo.map((s) => <li key={s}>{s}</li>)}</ul>
+          </article>
+          <article className="tv-col is-primary">
+            <h3><ListChecks className="size-5" aria-hidden="true" />Qué debes hacer, en orden</h3>
+            <ol>{verdict.mustDo.map((s) => <li key={s}>{s}</li>)}</ol>
+          </article>
+          <article className="tv-col is-warn">
+            <h3><Ban className="size-5" aria-hidden="true" />Evita</h3>
+            <ul>{verdict.avoid.map((s) => <li key={s}>{s}</li>)}</ul>
+          </article>
+        </div>
+      )}
+      {children}
+      <p className="tv-foot">Se calcula con datos públicos (USGS desde 1960, fallas regionales, relieve). Orienta tu decisión; el estudio de suelos y el diseño firmado por un ingeniero son obligatorios igualmente.</p>
+    </section>
+  );
+}

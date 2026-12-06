@@ -1,4 +1,5 @@
 import { pointProblem } from "@/features/terrain/assessment";
+import { CONSTRUCTION_USE_IDS } from "@/features/terrain/construction";
 import type { SpatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
 import type { PeriodId } from "@/features/seismic/periods";
@@ -9,7 +10,7 @@ export const terrainEvidence = z.object({
   catalogRevision: z.string().regex(/^[0-9a-f]{8}$/).default("00000000"),
   radiusKm: z.union([z.literal(5), z.literal(25), z.literal(50)]),
   ground: z.enum(["unknown", "rock", "soft", "fill"]).default("unknown"),
-  projectType: z.enum(["unspecified", "home", "building", "business"]).default("unspecified"),
+  projectType: z.enum(CONSTRUCTION_USE_IDS).default("unspecified"),
   reading: z.object({ elevation: z.number().min(-500).max(9000), slopeDegrees: z.number().min(0).max(90), sampleSpanMeters: z.literal(300), sampledAt: z.string().datetime() }).strict().nullable(),
   surroundings: z.object({ minSlope: z.number().min(0).max(90), maxSlope: z.number().min(0).max(90), samples: z.literal(9) }).strict().refine(value => value.minSlope <= value.maxSlope).nullable(),
   landKind: z.enum(["urban", "rural", "vegetated", "mixed", "other", "unknown"]),
@@ -44,7 +45,7 @@ export interface AssistantReply {
   activity?: SpatialActivity;
   sources: { name: string; url: string; state: string }[];
   mapTruncated: boolean;
-  terrainContext?: { latitude: number; longitude: number; radiusKm: number; count: number; maxMagnitude: number | null; faultName: string | null; faultDistanceKm: number | null; ground?: "unknown" | "rock" | "soft" | "fill"; projectType?: "unspecified" | "home" | "building" | "business" };
+  terrainContext?: { latitude: number; longitude: number; radiusKm: number; count: number; maxMagnitude: number | null; faultName: string | null; faultDistanceKm: number | null; ground?: "unknown" | "rock" | "soft" | "fill"; projectType?: import("@/features/terrain/construction").ConstructionUse };
 }
 
 export const SUGGESTIONS = [

@@ -1,12 +1,20 @@
 import { nearbySeismicity, regionalFaultDistances, type TerrainPoint } from "./assessment";
 import type { SeismicEvent } from "@/features/seismic/types";
 
+/**
+ * Tipos de obra. `demand` ordena cuánto exige cada uso frente a un sismo (1 = poco, 4 = máximo):
+ * más plantas, más ocupantes o un servicio esencial exigen más estudios para el mismo terreno.
+ */
 export const CONSTRUCTION_USES = {
-  unspecified: { label: "Proyecto por definir", focus: "Definir uso, ocupación, dimensiones y sistema estructural antes de estudiar cimentación y respuesta sísmica." },
-  home: { label: "Casa o vivienda", focus: "Revisar suelo y cimentación, sistema resistente y continuidad de muros y conexiones con un profesional de estructuras." },
-  building: { label: "Edificio", focus: "Definir altura, ocupación y sistema estructural; estudiar respuesta del sitio, cimentaciones, derivas y elementos no estructurales." },
-  business: { label: "Local o instalación de empresa", focus: "Revisar ocupación y continuidad de operación, estructura, cimentación y anclaje de equipos, estanterías e instalaciones." },
+  unspecified: { label: "Proyecto por definir", short: "tu proyecto", demand: 2, focus: "Definir uso, ocupación, dimensiones y sistema estructural antes de estudiar cimentación y respuesta sísmica." },
+  home: { label: "Casa de 1 planta", short: "una casa de una planta", demand: 1, focus: "Revisar suelo y cimentación, sistema resistente y continuidad de muros y conexiones con un profesional de estructuras." },
+  home2: { label: "Casa de 2 o 3 plantas", short: "una casa de dos o tres plantas", demand: 2, focus: "Cimentación según el suelo, pórticos o muros confinados continuos entre plantas y diseño estructural firmado." },
+  business: { label: "Local, bodega o nave", short: "un local o una bodega", demand: 2, focus: "Revisar ocupación y continuidad de operación, estructura, cimentación y anclaje de equipos, estanterías e instalaciones." },
+  building: { label: "Edificio de 4 a 10 plantas", short: "un edificio de 4 a 10 plantas", demand: 3, focus: "Definir altura, ocupación y sistema estructural; estudiar respuesta del sitio, cimentaciones, derivas y elementos no estructurales." },
+  tower: { label: "Edificio de más de 10 plantas", short: "un edificio de más de 10 plantas", demand: 4, focus: "Respuesta de sitio, análisis dinámico, cimentación profunda y revisión estructural independiente." },
+  essential: { label: "Escuela, clínica u hospital", short: "una escuela, clínica u hospital", demand: 4, focus: "Edificación esencial: debe seguir funcionando tras el sismo; exige los estudios y el diseño más estrictos." },
 } as const;
+export const CONSTRUCTION_USE_IDS = Object.keys(CONSTRUCTION_USES) as [ConstructionUse, ...ConstructionUse[]];
 export type ConstructionUse = keyof typeof CONSTRUCTION_USES;
 
 /** Catalog observations, never a prediction, damage model or construction approval. */

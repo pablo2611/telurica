@@ -13,6 +13,8 @@ import type { SeismicEvent } from "@/features/seismic/types";
 import { TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { cityActivity, distanceBands, type CatalogRange } from "@/features/terrain/distance-bands";
 import { mmiLabel, type FactorLevel, type SiteStudy, type StudyItem } from "@/features/terrain/site-study";
+import { CONSTRUCTION_USES } from "@/features/terrain/construction";
+import { VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
 
 const LEVEL_COLOR: Record<FactorLevel, string> = { alto: "var(--danger, #f0614f)", moderado: "var(--warn)", bajo: "var(--ok)", "sin-dato": "var(--muted-foreground)" };
 const LEVEL_FILL: Record<FactorLevel, number> = { bajo: 1, moderado: 2, alto: 3, "sin-dato": 0 };
@@ -61,11 +63,11 @@ function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: str
 
 interface PanelProps {
   study: SiteStudy | null; loading: boolean; reading: TerrainReading | null; radius: number;
-  fault: { name: string; distanceKm: number } | null; nearbyCount: number | null; maxMagnitude: number | null; onDetails: () => void;
+  fault: { name: string; distanceKm: number } | null; nearbyCount: number | null; maxMagnitude: number | null; onDetails: () => void; verdict: Verdict;
 }
 
 /** Panel junto al mapa: medidor del nivel de estudio, factores en barras y cifras clave. */
-export function TerrainSitePanel({ study, loading, reading, radius, fault, nearbyCount, maxMagnitude, onDetails }: PanelProps) {
+export function TerrainSitePanel({ study, loading, reading, radius, fault, nearbyCount, maxMagnitude, onDetails, verdict }: PanelProps) {
   const max = study?.shaking?.max;
   return (
     <aside className="terrain-site-panel" aria-labelledby="terrain-answer-title" aria-busy={loading}>
@@ -75,6 +77,11 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
           {study ? <>Nivel de estudio: <span style={{ color: STUDY_LEVEL_COLOR[study.level] }}>{study.levelInfo.label.replace("Estudio ", "")}</span></> : "Preparando el pre-diagnóstico…"}
         </h2>
       </div>
+
+      <a href="#veredicto" className={cn("terrain-panel-verdict", `is-${VERDICT_INFO[verdict.id].tone}`)}>
+        <span>{verdict.complete ? CONSTRUCTION_USES[verdict.project].label : "¿Puedo construir aquí?"}</span>
+        <strong>{verdict.complete ? verdict.title : "Elige qué quieres construir"}</strong>
+      </a>
 
       <ul className="terrain-factors" aria-label="Factores del sitio">
         {(study?.factors ?? []).filter((f, i, all) => all.findIndex((x) => x.id === f.id) === i).map((factor) => {

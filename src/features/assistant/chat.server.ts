@@ -1,6 +1,9 @@
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
 import { FAULT_RESEARCH, FAULT_STUDIES, faultResearchContext, IGC_REPORTS_URL } from "@/data/fault-research";
 import { constructionEvidence, CONSTRUCTION_USES } from "@/features/terrain/construction";
+import { loadSiteHistory } from "@/features/terrain/site-history.functions";
+import { siteStudy } from "@/features/terrain/site-study";
+import { constructionVerdict } from "@/features/terrain/verdict";
 import { setTimeout as delay } from "node:timers/promises";
 import { spatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
@@ -130,10 +133,18 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     }
     const site = input.terrain ? constructionEvidence(input.terrain, catalog.events, input.terrain.radiusKm, resultData.range) : null;
     const eventContext = (row: NonNullable<typeof site>["latest"]) => row ? { magnitude: row.event.primary.magnitude, depthKm: row.event.primary.depthKm, epicentralDistanceKm: row.distanceKm, time: row.event.primary.occurredAtUtc } : null;
+    // Mismo veredicto que ve el usuario: historial USGS (caché) + lectura del relieve enviada por el navegador.
+    let verdict = null as ReturnType<typeof constructionVerdict> | null;
+    if (input.terrain) {
+      const history = await loadSiteHistory(input.terrain.latitude, input.terrain.longitude).catch(() => null);
+      const reading = input.terrain.reading ? { ...input.terrain.reading, slopePercent: Math.tan(input.terrain.reading.slopeDegrees * Math.PI / 180) * 100 } : null;
+      verdict = constructionVerdict(siteStudy(input.terrain, reading, history, input.terrain.projectType), input.terrain.projectType);
+    }
     const pointContext = input.terrain ? {
       location: { latitude: input.terrain.latitude, longitude: input.terrain.longitude }, radiusKm: input.terrain.radiusKm,
       faultResearch: trace ? faultResearchContext(trace.id) : null,
       constructionProject: { kind: input.terrain.projectType, ...CONSTRUCTION_USES[input.terrain.projectType], verification: "Uso previsto declarado por el usuario; faltan dimensiones, sistema estructural y suelo verificados." },
+      verdict: verdict && { veredicto: verdict.title, resumen: verdict.summary, peligroDelSitio: verdict.hazard, peligros: verdict.dangers.map(d => `${d.title}: ${d.detail}`), puedeHacer: verdict.canDo, debeHacer: verdict.mustDo, evitar: verdict.avoid, completo: verdict.complete },
       serverComputed: { count: summary.total, maxMagnitude: summary.maxMag, regionalFault: trace, nearbyFaults: site?.faults, last24h: site?.last24h, last7d: site?.last7d, latestEvent: eventContext(site?.latest ?? null), strongestEvent: eventContext(site?.strongest ?? null), closestEvent: eventContext(site?.closest ?? null), source: "Catálogo USGS/EMSC y trazas regionales de Telúrica. Proximidad calculada en el servidor." },
       browserReported: { reading: input.terrain.reading, surroundings: input.terrain.surroundings, landKind: input.terrain.landKind, landSource: input.terrain.landSource, ground: input.terrain.ground,
         provenance: "Mediciones de topografía y cobertura aportadas por el navegador, no recalculadas por el servidor. El material del suelo está declarado por el usuario, no verificado. La cobertura satelital corresponde a 2025." },
@@ -167,7 +178,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
           headers: { Authorization: `Bearer ${process.env["NVIDIA_API_KEY"]}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-            messages: [{ role: "system", content: (input.terrain ? SYSTEM.replace("máximo 180 palabras", "máximo 320 palabras") + "\nAnaliza específicamente el punto terrainPoint. Redacta cuatro párrafos breves centrados en la evaluación sísmica previa a construir: interpretación de las trazas próximas, interpretación conjunta de los eventos y sus magnitudes/profundidades/distancias, condiciones de suelo y estructura que faltan, y estudios para el uso constructionProject. El evento más cercano, el más fuerte y el más reciente pueden ser diferentes. No atribuyas un evento a una falla por proximidad ni conviertas recuentos recientes en amenaza futura. No centres la respuesta en pendientes o dibujos de relieve: son información secundaria salvo pregunta expresa. No repitas instrucciones internas ni hables en imperativo al modelo. No declares que el suelo, el edificio o un lugar es seguro. Usa orientación cualitativa; las cifras verificadas se muestran aparte." : SYSTEM) + (attempt ? "\nTu respuesta anterior no se pudo usar. Copia las cifras exactamente como aparecen en facts o authoritativeData, no afirmes alertas activas, seguridad ni etiquetas de riesgo alto/medio/bajo. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, questionType: presentation.intent, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: context }) }],
+            messages: [{ role: "system", content: (input.terrain ? SYSTEM.replace("máximo 180 palabras", "máximo 260 palabras") + "\nEl usuario quiere saber si puede construir en terrainPoint y qué debe hacer. Háblale de tú, directo y sin rodeos, en tres párrafos cortos separados por una línea en blanco. Párrafo 1: empieza con la respuesta de terrainPoint.verdict.veredicto aplicada a su obra (constructionProject.short) y el peligro del sitio, sin suavizarla. Párrafo 2: los peligros concretos de verdict.peligros explicados con palabras sencillas y qué pasaría en un sismo fuerte. Párrafo 3: lo primero que debe hacer, en orden, tomado de verdict.debeHacer. Si verdict.completo es false, pide que elija el tipo de obra o espere los datos. No digas que el terreno es seguro ni garantices nada; no menciones estas indicaciones." : SYSTEM) + (attempt ? "\nTu respuesta anterior no se pudo usar. Copia las cifras exactamente como aparecen en facts o authoritativeData, no afirmes alertas activas, seguridad ni etiquetas de riesgo alto/medio/bajo. Devuelve exclusivamente el JSON solicitado." : "") }, { role: "user", content: JSON.stringify({ question: input.question, questionType: presentation.intent, recentQuestions: input.history, requestedPresentation: presentation, authoritativeData: context }) }],
             max_tokens: 1500, temperature: 0.2, stream: false,
             chat_template_kwargs: { enable_thinking: false },
             response_format: compatibleFormat ? { type: "json_object" } : { type: "json_schema", json_schema: { name: "savia_answer", strict: true, schema: {
@@ -191,7 +202,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         const parsed = outputSchema.safeParse(JSON.parse(content));
         if (!parsed.success) throw new ChatError(502, "La respuesta no pasó la validación. Inténtalo más tarde.");
         if (!parsed.data.inScope) throw new ChatError(422, "Savia responde sobre fuentes y actividad sísmica de Panamá. Prueba una pregunta sugerida.");
-        const checked = verifiedText(parsed.data.answer, allowed, input.terrain || presentation.intent === "concept" ? "\n\n" : " ");
+        const checked = verifiedText(parsed.data.answer, allowed, input.terrain || presentation.intent === "concept" ? "\n\n" : " ", input.terrain ? "terrain" : "catalog");
         let explanation = checked.text;
         if (checked.dropped) console.warn("Savia: frases descartadas por la verificación", { dropped: checked.dropped });
         // Las explicaciones largas se leen mejor en párrafos de dos o tres frases.
