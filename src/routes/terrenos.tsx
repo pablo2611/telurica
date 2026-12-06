@@ -1,7 +1,6 @@
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TerrainConstruction } from "@/components/map/TerrainConstruction";
 import { TerrainFaultResearch } from "@/components/map/TerrainFaultResearch";
-import { TerrainCities, TerrainDistanceBands } from "@/components/map/TerrainDistanceContext";
+import { CityActivityChart, DistanceChart, MagnitudeDistanceChart, ShakingHistoryChart, SlopeHeatmap, StudiesGrid, TerrainSitePanel } from "@/components/map/TerrainVisuals";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
 import { TerrainSavia } from "@/components/map/TerrainSavia";
 import { terrainReportSnapshot, type MapCapture, type TerrainReportInput } from "@/features/terrain/report";
@@ -25,7 +24,7 @@ import { terrainConclusion, nearbySeismicity, nearestRegionalFault, pointProblem
 import { useHydrated } from "@/hooks/use-hydrated";
 import { getSiteHistory } from "@/features/terrain/site-history.functions";
 import { siteStudy } from "@/features/terrain/site-study";
-import { TerrainSiteStudy, TerrainStudyBanner } from "@/components/map/TerrainSiteStudy";
+import { TerrainSiteStudy } from "@/components/map/TerrainSiteStudy";
 
 const createTerrainPdf = createClientOnlyFn(async (report: Parameters<typeof import("@/features/terrain/pdf.client").terrainPdf>[0], image: MapCapture) => (await import("@/features/terrain/pdf.client")).terrainPdf(report, image));
 
@@ -63,7 +62,7 @@ function Terrenos() {
   const [coverContext, setCoverContext] = useState<LandContext>(UNKNOWN_LAND);
   const [slopeVisible, setSlopeVisible] = useState(false);
   const [buildings, setBuildings] = useState(true);
-  const [view, setView] = useState("map");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [project, setProject] = useState<ConstructionUse>("unspecified");
   const [period, setPeriod] = useState<PeriodId>("30d");
   const [radius, setRadius] = useState<5 | 25 | 50>(25);
@@ -112,15 +111,21 @@ function Terrenos() {
   }, [point]);
 
   useEffect(() => () => zoneRequest.current?.abort(), []);
-  async function analyzeZones() {
+  /** Mide las nueve celdas de pendiente. Con showOnMap también cambia el mapa a la capa de pendientes. */
+  async function analyzeZones(showOnMap = true) {
     if (!point) return;
     zoneRequest.current?.abort();
     const controller = new AbortController(); zoneRequest.current = controller;
-    setSeismicOverlay(false); setSlopeVisible(true); setView("map");
+    if (showOnMap) { setSeismicOverlay(false); setSlopeVisible(true); }
     setZonesState("Calculando pendientes del entorno…");
     try { const result = await readZones(point, controller.signal); if (result && !controller.signal.aborted) { setZones(result); setZonesState("Nueve áreas coloreadas a partir de mediciones regionales. Toca un cuadro para ver su condición."); } }
     catch { if (!controller.signal.aborted) setZonesState("No se completó el análisis de pendientes. No se muestran zonas parciales como resultado completo."); }
   }
+  // La cuadrícula de pendientes se mide sola cuando el relieve del punto está listo.
+  useEffect(() => {
+    if (elevationState === "ready" && zones.length === 0 && !zonesState) void analyzeZones(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elevationState, point]);
   function choose(next: TerrainPoint) {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
@@ -188,13 +193,15 @@ function Terrenos() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "telurica-ficha-terreno.json"; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const liveEvents = sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined;
+  function openDetails() {
+    setDetailsOpen(true);
+    window.setTimeout(() => document.getElementById("terrain-details")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
+
   return <main className="terrain-page">
     <header className="terrain-header"><div><h1>Explora el lugar antes de construir.</h1></div></header>
 
-    <TerrainStudyBanner study={study} loading={siteHistory.isLoading || elevationState === "loading"} onOpen={() => { setView("evaluation"); window.setTimeout(() => document.getElementById("site-study-title")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
-    <Tabs value={view} onValueChange={setView} className="terrain-views">
-      <TabsList className="terrain-tabs-list" aria-label="Vistas de terrenos"><TabsTrigger value="map">Mapa</TabsTrigger><TabsTrigger value="evaluation">Evaluación</TabsTrigger><TabsTrigger value="studies">Estudios</TabsTrigger></TabsList>
-      <TabsContent forceMount value="map" hidden={view !== "map"} className="terrain-view-panel" data-view="map">
     <div className="terrain-workspace">
       <section className="terrain-controls" aria-label="Elegir ubicación y contexto">
         <div className="terrain-location-row">
@@ -216,31 +223,42 @@ function Terrenos() {
         {error && <p role="alert" className="terrain-error">{error}</p>}
       </section>
 
+    </div>
+
+    <div className="terrain-dashboard">
       <section className="terrain-map-section" aria-label="Visor de relieve y edificios">
         <div className="terrain-layer-options" aria-label="Filtros del mapa">
           <div className="terrain-map-toolbar"><div role="group" aria-label="Fondo del mapa"><button type="button" aria-pressed={satellite} onClick={() => setSatellite(true)}>Satélite</button><button type="button" aria-pressed={!satellite} onClick={() => setSatellite(false)}>Calles</button></div><button type="button" aria-pressed={buildings} onClick={() => setBuildings(value => !value)}><Building2 aria-hidden="true" /> Casas y edificios</button></div>
           <div className="terrain-layer-tabs" role="group" aria-label="Capas sísmicas del mapa"><button type="button" aria-pressed={seismicOverlay && seismicMetric === "activity"} onClick={() => { setSeismicMetric("activity"); setSeismicOverlay(true); setSlopeVisible(false); }}>Sismos y fallas</button><button type="button" aria-pressed={seismicOverlay && seismicMetric === "faults"} onClick={() => { setSeismicMetric("faults"); setSeismicOverlay(true); setSlopeVisible(false); }}>Solo fallas</button><button type="button" aria-pressed={!seismicOverlay && !slopeVisible} onClick={() => { setSeismicOverlay(false); setSlopeVisible(false); }}>Mapa limpio</button></div>
         </div>
-        <div className="terrain-map-comparison"><div className="terrain-map-main"><TerrainExplorer radiusKm={radius} captureRef={captureRef} seismicOverlay={seismicOverlay} seismicMetric={seismicMetric} seismicEvents={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} slopeZones={slopeVisible ? zones : []} point={point} events={mapEvents} onPick={choose} satellite={satellite} buildings={buildings} onLandContext={next => setLandContext(previous => previous.label === next.label ? previous : next)} /></div><TerrainCities point={point} events={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} range={catalog.data?.range} onChoose={next => { choose(next); setBuildings(true); }} /></div>
-        {seismicOverlay && <TerrainDistanceBands point={point} events={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} range={catalog.data?.range} radius={radius} />}
+        <div className="terrain-map-main"><TerrainExplorer radiusKm={radius} captureRef={captureRef} seismicOverlay={seismicOverlay} seismicMetric={seismicMetric} seismicEvents={sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined} slopeZones={slopeVisible ? zones : []} point={point} events={mapEvents} onPick={choose} satellite={satellite} buildings={buildings} onLandContext={next => setLandContext(previous => previous.label === next.label ? previous : next)} /></div>
         <div className="terrain-visual-guide" aria-label="Guía visual del mapa"><span><i className="guide-point" aria-hidden="true" />Tu punto</span><span><i className="guide-ring" aria-hidden="true" />Anillos = distancia</span><span><i className="guide-fault" aria-hidden="true" />Falla regional</span><span><i className="guide-building" aria-hidden="true" />Casas y edificios</span><small>Los colores no califican la seguridad para construir.</small></div>
-        {point && <TerrainFaultResearch point={point} />}
         {point && (seismicOverlay || slopeVisible) && <details className="terrain-map-legend-details"><summary>Detalle de magnitudes y capas</summary><TerrainLegend metric={seismicOverlay ? seismicMetric : "slope"} radiusKm={radius} zones={slopeVisible ? zones : []} /></details>}
 
-        {point && <details className="terrain-export-disclosure"><summary>Informe y descarga del punto</summary><div className="terrain-export-actions"><button type="button" className="terrain-primary" disabled={!!exportStage} onClick={() => void exportPdf()}><Download aria-hidden="true" /> Descargar informe PDF</button><button type="button" disabled={!!exportStage} onClick={() => void exportPdf(true)}><Printer aria-hidden="true" /> Abrir PDF para imprimir</button><p role="status">{exportStage || "Incluye captura automática del mapa, datos del punto y el análisis disponible de Savia. El PDF conserva la fecha de los datos; no se actualiza después de descargarlo."}</p>{exportError && <p className="terrain-error" role="alert">{exportError}</p>}</div></details>}
 
       </section>
+      <TerrainSitePanel study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} />
     </div>
 
-      </TabsContent>
-      <TabsContent forceMount value="evaluation" hidden={view !== "evaluation"} className="terrain-view-panel" data-view="evaluation">
-    <TerrainSiteStudy study={study} loading={siteHistory.isLoading} error={siteHistory.isError ? (siteHistory.error instanceof Error ? siteHistory.error.message : "No se pudo consultar el historial de USGS") : null} />
-    {point && <TerrainConstruction point={point} data={catalog.data} failed={catalog.isError} fetching={catalog.isFetching} radius={radius} period={period} project={project} onRefresh={() => void catalog.refetch()} />}
-    {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={view === "evaluation"} />}
-      </TabsContent>
-      <TabsContent forceMount value="studies" hidden={view !== "studies"} className="terrain-view-panel" data-view="studies">
-        {point && <details className="terrain-secondary-details"><summary>Topografía complementaria · medir pendientes</summary><div className="terrain-zone-action"><button type="button" className="terrain-primary" disabled={zonesState.startsWith("Calculando")} onClick={() => void analyzeZones()}>Medir pendientes del entorno</button><p role="status">{zonesState || "Mide nueve puntos del entorno. Una pendiente suave puede estar junto a una marcada; eso no delimita áreas seguras."}</p></div></details>}
-    {point && <details className="terrain-secondary-details terrain-complementary"><summary>Información complementaria: cobertura y relieve</summary><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /></details>}
+    <div className="terrain-charts">
+      <ShakingHistoryChart study={study} loading={siteHistory.isLoading} />
+      <DistanceChart point={point} events={liveEvents} range={catalog.data?.range} radius={radius} />
+      <MagnitudeDistanceChart point={point} events={liveEvents} radius={radius} />
+      <CityActivityChart point={point} events={liveEvents} range={catalog.data?.range} onChoose={next => { choose(next); setBuildings(true); }} />
+      <SlopeHeatmap zones={zones} measuring={zonesState.startsWith("Calculando")} onMeasure={() => void analyzeZones()} />
+    </div>
+
+    <StudiesGrid studies={study?.studies ?? []} />
+
+    <details id="terrain-details" className="terrain-details" open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)}>
+      <summary>Análisis completo, Savia, informe PDF y fuentes</summary>
+      <div className="terrain-details-body">
+        {point && <details className="terrain-export-disclosure"><summary>Informe y descarga del punto</summary><div className="terrain-export-actions"><button type="button" className="terrain-primary" disabled={!!exportStage} onClick={() => void exportPdf()}><Download aria-hidden="true" /> Descargar informe PDF</button><button type="button" disabled={!!exportStage} onClick={() => void exportPdf(true)}><Printer aria-hidden="true" /> Abrir PDF para imprimir</button><p role="status">{exportStage || "Incluye captura automática del mapa, datos del punto y el análisis disponible de Savia. El PDF conserva la fecha de los datos; no se actualiza después de descargarlo."}</p>{exportError && <p className="terrain-error" role="alert">{exportError}</p>}</div></details>}
+        {point && <TerrainFaultResearch point={point} />}
+        <TerrainSiteStudy study={study} loading={siteHistory.isLoading} error={siteHistory.isError ? (siteHistory.error instanceof Error ? siteHistory.error.message : "No se pudo consultar el historial de USGS") : null} />
+        {point && <TerrainConstruction point={point} data={catalog.data} failed={catalog.isError} fetching={catalog.isFetching} radius={radius} period={period} project={project} onRefresh={() => void catalog.refetch()} />}
+        {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={detailsOpen} />}
+        {point && <details className="terrain-secondary-details terrain-complementary"><summary>Información complementaria: cobertura y relieve</summary><TerrainOverview point={point} reading={reading} land={landContext.kind !== "unknown" ? landContext : coverContext} data={catalog.data} fetching={catalog.isFetching} failed={catalog.isError} radius={radius} onRefresh={() => void catalog.refetch()} /><TerrainSlopeGrid zones={zones} /></details>}
 
     {point && <section className="terrain-report" aria-labelledby="terrain-report-title">
       <div className="terrain-report-header"><div><p className="terrain-kicker">02 · Ficha del entorno</p><h2 id="terrain-report-title">{province ?? "Ubicación seleccionada"}</h2><p className="terrain-coordinate-display">{point.latitude.toFixed(5)}° N · {Math.abs(point.longitude).toFixed(5)}° O</p></div><div className="terrain-report-actions"><button type="button" onClick={download}><Download aria-hidden="true" /> Datos JSON</button></div></div>
@@ -266,7 +284,7 @@ function Terrenos() {
       <details className="terrain-sources"><summary>Fuentes, precisión y consumo de recursos</summary><ul><li><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">AWS / Mapzen Terrain Tiles</a>: relieve global; resolución de origen variable. Lectura a zoom fijo 13, muestra de 300 m; no precisión topográfica certificada.</li><li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap / OpenStreetMap</a>: edificios y calles; cobertura incompleta y alturas aproximadas. No es fotogrametría ni catastro.</li><li><a href="https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer" target="_blank" rel="noopener noreferrer">Sentinel-2 10 m · Impact Observatory, Microsoft y Esri</a>: cobertura de 2025; nueve muestras en un entorno de 200 × 200 m. Respaldo cuando falta una etiqueta OSM; no identifica subsuelo ni materiales de edificios.</li><li>Esri: imágenes satelitales y etiquetas, con la atribución del visor. Las imágenes pueden tener distinta antigüedad según la zona.</li><li>USGS y EMSC: catálogo compartido de Telúrica. Los cálculos de proximidad se realizan en tu navegador.</li><li>Las trazas tectónicas están simplificadas a escala regional. GEM se consulta en su visor; no se inventan valores locales.</li><li>La ficha y el relieve no requieren llamadas a la IA ni bases de datos adicionales. La elevación descarga solo las teselas necesarias y conserva una caché local acotada.</li></ul></details>
       </details>
     </section>}
-      </TabsContent>
-    </Tabs>
+      </div>
+    </details>
   </main>;
 }

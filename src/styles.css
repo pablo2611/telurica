@@ -53,6 +53,7 @@
   --color-hairline: var(--hairline);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
+  --color-danger: var(--danger);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-mag-0: var(--mag-0);
@@ -85,46 +86,47 @@
   --type-caption: 0.9375rem;
   --type-control: 1rem;
   --type-body: 1.125rem;
-  /* Azul petróleo profundo, carbón frío, blanco cálido, turquesa controlado */
-  --background: oklch(0.165 0.024 222);
-  --foreground: #f8fafc;
-  --surface: oklch(0.2 0.024 224);
-  --surface-raised: oklch(0.245 0.026 226);
-  --card: oklch(0.2 0.024 224);
-  --card-foreground: #f8fafc;
-  --popover: oklch(0.235 0.026 226);
-  --popover-foreground: #f8fafc;
-  --primary: oklch(0.79 0.105 194);
-  --primary-foreground: oklch(0.17 0.03 222);
-  --secondary: oklch(0.27 0.024 226);
-  --secondary-foreground: oklch(0.93 0.014 85);
-  --muted: oklch(0.24 0.022 226);
-  --muted-foreground: #dce4e9;
-  --accent: oklch(0.3 0.04 205);
-  --accent-foreground: oklch(0.96 0.014 85);
-  --destructive: oklch(0.65 0.19 27);
-  --destructive-foreground: oklch(0.97 0.01 85);
-  --ok: oklch(0.77 0.11 158);
-  --warn: oklch(0.81 0.135 76);
-  --border: oklch(0.32 0.022 226);
-  --hairline: oklch(0.955 0.014 85 / 12%);
-  --input: oklch(0.34 0.022 226);
-  --ring: oklch(0.79 0.105 194);
+  /* Tema claro: fondo blanco, tinta pizarra y acentos vivos con contraste AA sobre blanco */
+  --background: oklch(0.985 0.004 220);
+  --foreground: oklch(0.24 0.03 235);
+  --surface: #ffffff;
+  --surface-raised: oklch(0.955 0.008 220);
+  --card: #ffffff;
+  --card-foreground: oklch(0.24 0.03 235);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.24 0.03 235);
+  --primary: oklch(0.56 0.12 200);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.95 0.01 220);
+  --secondary-foreground: oklch(0.28 0.03 235);
+  --muted: oklch(0.955 0.008 220);
+  --muted-foreground: oklch(0.47 0.022 235);
+  --accent: oklch(0.94 0.035 200);
+  --accent-foreground: oklch(0.3 0.06 210);
+  --destructive: oklch(0.57 0.21 27);
+  --destructive-foreground: #ffffff;
+  --ok: oklch(0.55 0.13 155);
+  --warn: oklch(0.62 0.15 60);
+  --danger: oklch(0.57 0.21 27);
+  --border: oklch(0.89 0.012 225);
+  --hairline: oklch(0.24 0.03 235 / 10%);
+  --input: oklch(0.86 0.014 225);
+  --ring: oklch(0.56 0.12 200);
   /* Papel editorial (Educación) */
-  --paper: oklch(0.955 0.014 85);
-  --ink: oklch(0.2 0.025 222);
-  /* Escala discreta de magnitud */
-  --mag-0: oklch(0.6 0.01 222);
-  --mag-1: oklch(0.72 0.075 210);
-  --mag-2: oklch(0.82 0.12 172);
-  --mag-3: oklch(0.86 0.15 96);
-  --mag-4: oklch(0.76 0.17 55);
-  --mag-5: oklch(0.64 0.215 26);
-  --chart-1: oklch(0.79 0.105 194);
-  --chart-2: oklch(0.81 0.135 76);
-  --chart-3: oklch(0.77 0.11 158);
-  --chart-4: oklch(0.7 0.12 250);
-  --chart-5: oklch(0.65 0.19 27);
+  --paper: oklch(0.975 0.008 85);
+  --ink: oklch(0.24 0.03 235);
+  /* Escala discreta de magnitud: legible sobre blanco y sobre satélite */
+  --mag-0: oklch(0.68 0.015 230);
+  --mag-1: oklch(0.66 0.11 225);
+  --mag-2: oklch(0.66 0.14 170);
+  --mag-3: oklch(0.76 0.16 95);
+  --mag-4: oklch(0.68 0.18 50);
+  --mag-5: oklch(0.58 0.22 26);
+  --chart-1: oklch(0.56 0.12 200);
+  --chart-2: oklch(0.72 0.16 70);
+  --chart-3: oklch(0.6 0.14 155);
+  --chart-4: oklch(0.58 0.15 255);
+  --chart-5: oklch(0.58 0.21 27);
   --sidebar: var(--surface);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -134,16 +136,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --aurora-a: oklch(0.55 0.09 200);
-  --aurora-b: oklch(0.42 0.07 230);
-  --aurora-c: oklch(0.62 0.1 175);
+  --aurora-a: oklch(0.9 0.06 200);
+  --aurora-b: oklch(0.93 0.04 230);
+  --aurora-c: oklch(0.92 0.06 175);
   --gradient-fade-bottom: linear-gradient(to bottom, transparent, var(--background));
-  --shadow-float: 0 18px 40px -18px oklch(0 0 0 / 70%);
+  --shadow-float: 0 18px 40px -20px oklch(0.3 0.04 235 / 28%);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { color-scheme: dark; scroll-padding-block-start: 6rem; }
+  html { color-scheme: light; scroll-padding-block-start: 6rem; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -439,7 +441,7 @@
 .terrain-canvas { position: absolute; inset: 0; }
 .terrain-map-caption { margin-top: 12px; font-size: var(--type-caption); line-height: 1.8; color: var(--muted-foreground); }
 .terrain-map-loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 30px; text-align: center; background: var(--surface); font-size: var(--type-body); line-height: 1.9; }
-.terrain-pin { width: 24px; height: 24px; border: 3px solid var(--foreground); border-radius: 50% 50% 50% 0; background: var(--primary); transform: rotate(-45deg); box-shadow: 0 3px 16px #0008; }
+.terrain-pin { width: 24px; height: 24px; border: 3px solid var(--foreground); border-radius: 50% 50% 50% 0; background: var(--primary); transform: rotate(-45deg); box-shadow: 0 3px 16px #0004; }
 .terrain-report { margin-top: 44px; scroll-margin-top: 80px; }
 .terrain-report-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
 .terrain-report-header h2 { font-family: var(--font-display); font-size: 2.25rem; margin-top: 10px; }
@@ -1168,3 +1170,67 @@
 .guide-disclaimer { margin-top: 64px !important; padding-top: 20px; border-top: 1px solid var(--hairline); font-size: 0.9375rem; color: var(--muted-foreground); }
 :where(.guide-chip, .guide-nav-link, .guide-phase-tab, .guide-kit-item, .guide-link, .guide-faq-trigger, .guide-now-coast, .guide-kit-reset):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .guide-faq-content { animation: none !important; } .guide-progress span { transition: none; } }
+
+/* ── Terrenos: panel visual, gráficas y estudios ───────────────────── */
+.terrain-page .terrain-workspace { margin-bottom: 16px; }
+.terrain-dashboard { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 1100px) { .terrain-dashboard { grid-template-columns: minmax(0, 1fr) 340px; } }
+.terrain-dashboard .terrain-map-main { min-width: 0; }
+
+.terrain-site-panel { display: flex; flex-direction: column; gap: 18px; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.terrain-gauge-wrap { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.terrain-gauge { width: 100%; max-width: 220px; height: auto; }
+.terrain-site-panel h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.terrain-factors { display: grid; gap: 10px; }
+.terrain-factors li { display: grid; grid-template-columns: 18px 1fr 64px 72px; align-items: center; gap: 10px; font-size: 0.9375rem; cursor: help; }
+.terrain-factor-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.terrain-factor-bar i { height: 8px; border-radius: 3px; background: var(--surface-raised); }
+.terrain-factor-level { font-size: 0.8125rem; font-weight: 600; text-align: right; }
+.terrain-factor-skeleton { height: 20px; border-radius: 6px; background: var(--surface-raised); animation: pulse 1.4s ease-in-out infinite; }
+.terrain-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.terrain-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; row-gap: 2px; align-items: center; padding: 12px; border-radius: 12px; background: var(--background); border: 1px solid var(--hairline); min-width: 0; }
+.terrain-stat svg { color: var(--primary); }
+.terrain-stat-label { font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terrain-stat strong { grid-column: 1 / -1; font-size: 1.6rem; line-height: 1.1; font-weight: 600; }
+.terrain-stat-hint { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terrain-panel-more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.terrain-panel-more:hover { filter: brightness(1.08); }
+.terrain-panel-note { margin-top: -6px; font-size: 0.75rem; color: var(--muted-foreground); text-align: center; }
+
+.terrain-charts { margin-top: 16px; display: grid; gap: 16px; }
+@media (min-width: 760px) { .terrain-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .terrain-charts { grid-template-columns: repeat(6, minmax(0, 1fr)); } .terrain-charts > :nth-child(1) { grid-column: span 4; } .terrain-charts > :nth-child(2) { grid-column: span 2; } .terrain-charts > :nth-child(n+3) { grid-column: span 2; } }
+@media (min-width: 760px) and (max-width: 1279px) { .terrain-charts > :nth-child(1) { grid-column: 1 / -1; } .terrain-charts > :nth-child(5) { grid-column: 1 / -1; } }
+.terrain-chart-card { min-width: 0; padding: 18px 18px 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.terrain-chart-card h3 { font-size: 1.0625rem; font-weight: 600; }
+.terrain-chart-card > p { margin-top: 4px; font-size: 0.8125rem; line-height: 1.45; color: var(--muted-foreground); }
+.terrain-chart-card > div[role=img], .terrain-chart-card > .terrain-slope-heat, .terrain-chart-card > .terrain-measure, .terrain-chart-empty { margin-top: 10px; }
+.terrain-chart-empty { display: grid; place-items: center; min-height: 200px; font-size: 0.9375rem; color: var(--muted-foreground); }
+.terrain-slope-heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; aspect-ratio: 1; max-height: 260px; margin-inline: auto; margin-bottom: 8px; }
+.terrain-slope-heat div { display: grid; place-content: center; text-align: center; border-radius: 8px; }
+.terrain-slope-heat div.is-center { outline: 2px solid var(--foreground); outline-offset: -2px; }
+.terrain-slope-heat strong { font-size: 1.125rem; }
+.terrain-slope-heat span { font-size: 0.6875rem; opacity: 0.8; }
+.terrain-measure { width: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border); border-radius: 14px; color: var(--muted-foreground); font-weight: 500; margin-bottom: 8px; }
+.terrain-measure:hover:not(:disabled) { color: var(--foreground); border-color: var(--primary); }
+
+.terrain-studies { margin-top: 28px; }
+.terrain-studies h2 { font-size: 1.375rem; font-weight: 600; margin-bottom: 12px; }
+.terrain-studies ul { display: grid; gap: 10px; }
+@media (min-width: 700px) { .terrain-studies ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .terrain-studies ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.terrain-studies li { --tone: var(--muted-foreground); border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface); }
+.terrain-studies li[data-priority=prioritario] { --tone: var(--warn); border-color: color-mix(in oklab, var(--warn) 45%, transparent); }
+.terrain-studies li[data-priority=requerido] { --tone: var(--primary); }
+.terrain-studies summary { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; }
+.terrain-studies summary::-webkit-details-marker { display: none; }
+.terrain-study-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--tone); background: color-mix(in oklab, var(--tone) 14%, transparent); }
+.terrain-study-title { font-weight: 600; line-height: 1.3; }
+.terrain-study-priority { font-size: 0.75rem; font-weight: 600; color: var(--tone); }
+.terrain-studies details p { padding: 0 14px 12px 66px; font-size: 0.9375rem; line-height: 1.55; }
+.terrain-study-why { color: var(--muted-foreground); font-size: 0.875rem !important; }
+
+.terrain-details { margin-top: 28px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.terrain-details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; font-weight: 600; cursor: pointer; }
+.terrain-details-body { display: grid; gap: 20px; padding: 0 20px 20px; }
+@media (max-width: 640px) { .terrain-details-body { padding: 0 12px 12px; } .terrain-factors li { grid-template-columns: 18px 1fr 56px 64px; } }

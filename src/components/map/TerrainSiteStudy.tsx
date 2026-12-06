@@ -4,47 +4,20 @@ import { fmtNum } from "@/features/seismic/format";
 import { cn } from "@/lib/utils";
 
 const LEVEL_STYLE: Record<FactorLevel, { label: string; chip: string; bar: string }> = {
-  alto: { label: "Alto", chip: "bg-[#f0614f]/15 text-[#ff8a7a] border-[#f0614f]/40", bar: "bg-[#f0614f]" },
+  alto: { label: "Alto", chip: "bg-danger/15 text-danger border-danger/40", bar: "bg-danger" },
   moderado: { label: "Moderado", chip: "bg-warn/15 text-warn border-warn/40", bar: "bg-warn" },
   bajo: { label: "Bajo", chip: "bg-ok/15 text-ok border-ok/40", bar: "bg-ok" },
   "sin-dato": { label: "Sin dato", chip: "bg-muted/40 text-muted-foreground border-border", bar: "bg-muted-foreground/40" },
 };
 const PRIORITY_STYLE = {
-  prioritario: "bg-[#f0614f]/15 text-[#ff8a7a] border-[#f0614f]/40",
+  prioritario: "bg-danger/15 text-danger border-danger/40",
   requerido: "bg-primary/15 text-primary border-primary/40",
   recomendado: "bg-muted/40 text-muted-foreground border-border",
 } as const;
-const LEVEL_TONE = { ampliado: "text-[#ff8a7a]", reforzado: "text-warn", estandar: "text-ok", incompleto: "text-muted-foreground" } as const;
+const LEVEL_TONE = { ampliado: "text-danger", reforzado: "text-warn", estandar: "text-ok", incompleto: "text-muted-foreground" } as const;
 
 const year = (iso: string) => new Date(iso).getUTCFullYear();
 
-/** Resumen compacto para la cabecera de Terrenos. */
-export function TerrainStudyBanner({ study, loading, onOpen }: { study: SiteStudy | null; loading: boolean; onOpen: () => void }) {
-  const max = study?.shaking?.max;
-  const fault = study?.factors.find((f) => f.id === "fault");
-  return (
-    <section className="terrain-construction-answer" aria-labelledby="terrain-answer-title" aria-busy={loading}>
-      <div className="min-w-0">
-        <span className="terrain-answer-status">Pre-diagnóstico del sitio</span>
-        <h2 id="terrain-answer-title">
-          {study ? <>Nivel de estudio: <strong className={LEVEL_TONE[study.level]}>{study.levelInfo.label}</strong></> : "Preparando el pre-diagnóstico…"}
-        </h2>
-        <p>{study ? study.levelInfo.summary : "Consultando el historial sísmico desde 1960 y la topografía del punto."}</p>
-        {study && (
-          <ul className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="Datos clave">
-            <li className="rounded-full border border-hairline bg-background/60 px-3 py-1">Sacudida máx. estimada: <strong>{max ? `${mmiLabel(max.mmi).roman} · ${mmiLabel(max.mmi).shaking}` : loading ? "consultando…" : "sin dato"}</strong></li>
-            <li className="rounded-full border border-hairline bg-background/60 px-3 py-1">Falla regional: <strong>{fault?.value.split(" · ")[0] ?? "sin dato"}</strong></li>
-            <li className="rounded-full border border-hairline bg-background/60 px-3 py-1">Estudios prioritarios: <strong>{study.studies.filter((s) => s.priority === "prioritario").length}</strong></li>
-          </ul>
-        )}
-        <p className="mt-3 text-xs text-muted-foreground">No es un permiso ni certifica que sea seguro construir: ordena qué estudiar primero y por qué.</p>
-      </div>
-      <button type="button" onClick={onOpen}>Ver estudio completo</button>
-    </section>
-  );
-}
-
-/** Estudio completo: factores, historial de sacudidas, estudios a pedir y preguntas para el ingeniero. */
 export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy | null; loading: boolean; error: string | null }) {
   if (!study) return null;
   const s = study.shaking;

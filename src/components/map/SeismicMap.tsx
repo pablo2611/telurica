@@ -75,9 +75,9 @@ export const BASE_STYLE = {
     demhs: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13 },
   },
   layers: [
-    { id: "bg", type: "background" as const, paint: { "background-color": "#0b1519" } },
+    { id: "bg", type: "background" as const, paint: { "background-color": "#eef3f6" } },
     { id: "sat", type: "raster" as const, source: "sat", paint: { "raster-contrast": 0.08, "raster-fade-duration": 200 } },
-    { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -1, "raster-brightness-max": 0.42, "raster-brightness-min": 0.02, "raster-contrast": 0.15 } },
+    { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -0.55, "raster-brightness-max": 1, "raster-brightness-min": 0.12, "raster-contrast": -0.05 } },
     // El satélite ya muestra el relieve: el sombreado solo se activa con el mapa oscuro (menos descargas iniciales).
     { id: "hill", type: "hillshade" as const, source: "demhs", layout: { visibility: "none" as const }, paint: { "hillshade-exaggeration": 0.5 } },
     ...LABEL_LAYERS,
@@ -450,7 +450,7 @@ export function MagLegend({ className }: { className?: string }) {
         <span key={b.l} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-full", b.c)} />{b.l}</span>
       ))}
       <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full border border-mag-2" />Marítimo</span>
-      <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-[#ff5a4f]" />Límite de placa</span>
+      <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-danger" />Límite de placa</span>
       <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded border-t-2 border-dashed border-[#ffb347]" />Falla</span>
     </div>
   );
