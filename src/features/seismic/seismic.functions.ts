@@ -45,12 +45,12 @@ function staticSources(): SourceStatus[] {
 }
 
 /** Reutiliza la última respuesta válida (≤ 20 min) de una agencia que ahora falló, y lo declara en su estado. */
-function withFallback(key: string, id: "usgs" | "emsc", r: AdapterResult<unknown[]>) {
+function withFallback<T>(key: string, id: "usgs" | "emsc", r: AdapterResult<T[]>): { r: AdapterResult<T[]>; staleMin: number | null } {
   const slot = lastGood.get(key) ?? {};
-  if (r.ok) { slot[id] = { at: Date.now(), r }; lastGood.set(key, slot); if (lastGood.size > 40) lastGood.delete(lastGood.keys().next().value as string); return { r, staleMin: null as number | null }; }
+  if (r.ok) { slot[id] = { at: Date.now(), r: r as AdapterResult<unknown[]> }; lastGood.set(key, slot); if (lastGood.size > 40) lastGood.delete(lastGood.keys().next().value as string); return { r, staleMin: null }; }
   const prev = slot[id];
-  if (prev && Date.now() - prev.at < STALE_MAX_MS) return { r: { ...prev.r, ok: true, error: r.error }, staleMin: Math.max(1, Math.round((Date.now() - prev.at) / 60_000)) };
-  return { r, staleMin: null as number | null };
+  if (prev && Date.now() - prev.at < STALE_MAX_MS) return { r: { ...(prev.r as AdapterResult<T[]>), ok: true, error: r.error }, staleMin: Math.max(1, Math.round((Date.now() - prev.at) / 60_000)) };
+  return { r, staleMin: null };
 }
 
 async function sync(startIso: string, endIso: string, cacheKey: string): Promise<SeismicPayload> {
