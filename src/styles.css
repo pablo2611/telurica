@@ -1300,7 +1300,7 @@
 .al-page :is(button, select, input, a):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* ── Reproductor del tutorial ─────────────────────────────────────── */
-.tp-stage { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; outline: none; }
+.tp-stage { container-type: inline-size; position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; outline: none; }
 .tp-stage:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
 .tp-stage.is-full { border-radius: 0; aspect-ratio: auto; width: 100vw; height: 100vh; }
 .tp-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
@@ -1314,6 +1314,7 @@
 .tp-big-text small { font-size: .875rem; opacity: .9; }
 .tp-cue { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 88%; padding: 6px 12px; border-radius: 8px; background: rgb(0 0 0 / 78%); color: #fff; font-size: clamp(.875rem, 1.8vw, 1.0625rem); line-height: 1.4; text-align: center; pointer-events: none; }
 .tp-stage.is-full .tp-cue { bottom: 96px; font-size: 1.5rem; }
+.tp-bar[hidden] { display: none; }
 .tp-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px; background: linear-gradient(to top, rgb(0 0 0 / 80%), transparent); color: #fff; transition: opacity .25s; }
 .tp-stage.is-idle .tp-bar { opacity: 0; }
 .tp-stage.is-idle .tp-cue { bottom: 18px; }
@@ -1327,11 +1328,12 @@
 .tp-controls button:hover { background: rgb(255 255 255 / 14%); }
 .tp-controls button svg { width: 20px; height: 20px; }
 .tp-controls button:focus-visible { outline: 2px solid var(--ring); }
-.tp-time { margin: 0 8px; font-size: .8125rem; font-family: var(--font-mono); }
+.tp-time { margin: 0 6px; white-space: nowrap; font-size: .8125rem; font-family: var(--font-mono); }
 .tp-chapter { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; opacity: .9; }
 .tp-volume { width: 80px; accent-color: var(--primary); }
 .tp-rate { font-size: .8125rem; font-weight: 700; }
-@media (max-width: 560px) { .tp-volume, .tp-chapter { display: none; } .tp-controls { justify-content: space-between; } }
+@container (max-width: 560px) { .tp-volume, .tp-chapter { display: none; } .tp-controls { justify-content: space-between; } .tp-cue { bottom: 58px; font-size: .8125rem; } }
+@container (max-width: 360px) { .tp-rate { display: none; } .tp-big-icon { width: 60px; height: 60px; } }
 .tp-chapters { margin-top: 12px; display: grid; gap: 6px; }
 @media (min-width: 640px) { .tp-chapters { grid-template-columns: 1fr 1fr; } }
 .tp-chapters button { position: relative; overflow: hidden; width: 100%; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; min-height: 42px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--hairline); text-align: left; }

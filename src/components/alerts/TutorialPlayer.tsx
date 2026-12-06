@@ -109,7 +109,7 @@ export function TutorialPlayer({ src = "/tutorial/alertas", title }: { src?: str
           </button>
         )}
 
-        <div className="tp-bar">
+        <div className="tp-bar" hidden={!started}>
           <div className="tp-progress">
             <div className="tp-progress-fill" style={{ width: `${progress}%` }} aria-hidden="true" />
             {chapters.slice(1).map((c) => duration > 0 && <span key={c.t} className="tp-mark" style={{ left: `${(c.t / duration) * 100}%` }} aria-hidden="true" />)}
