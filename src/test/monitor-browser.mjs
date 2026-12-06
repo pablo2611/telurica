@@ -37,7 +37,7 @@ try {for(const [width,height] of [[390,844],[1024,768],[1366,768],[1920,900]]){
   await page.getByRole('button',{name:'Zonas s\u00edsmicas',exact:true}).click();
   await page.getByLabel('Colorear por',{exact:true}).selectOption('magnitude');
   await page.getByRole('button',{name:'Zonas s\u00edsmicas',exact:true}).click();
-  await page.getByRole('radio',{name:'Oscuro',exact:true}).click();await page.getByRole('radio',{name:'Sat\u00e9lite',exact:true}).click();
+  await page.getByRole('radio',{name:'Claro',exact:true}).click();await page.getByRole('radio',{name:'Sat\u00e9lite',exact:true}).click();
   await page.locator('.monitor-tools-body').evaluate(el=>el.scrollTop=0);
   await page.locator('.monitor-tools').screenshot({path:`test-results/monitor/${width}-filters.png`});
   await page.locator('.monitor-timeline button[aria-label^="M "]').first().waitFor({timeout:45000});
