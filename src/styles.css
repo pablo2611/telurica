@@ -1112,7 +1112,7 @@
 .sv-top-actions { display: flex; gap: 6px; }
 .sv-top-actions > * { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 0.9375rem; color: var(--foreground); }
 .sv-top-actions > *:hover { background: var(--surface-raised); }
-@media (max-width: 520px) { .sv-top-actions span { display: none; } }
+@media (max-width: 520px) { .sv-top-actions span { display: none; } .sv-help { display: none; } }
 
 .sv-empty { flex: 1; width: 100%; max-width: var(--sv-col); margin: 0 auto; padding: clamp(40px, 10vh, 110px) 16px 24px; text-align: center; }
 .sv-orb { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 22px; border-radius: 20px; color: var(--primary-foreground); background: linear-gradient(135deg, var(--primary), var(--chart-3)); box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 12%, transparent), 0 20px 50px -18px var(--primary); }
@@ -1121,7 +1121,7 @@
 .sv-empty > p { max-width: 52ch; margin: 14px auto 0; color: var(--muted-foreground); line-height: 1.6; }
 .sv-suggestions { margin-top: 32px; display: grid; gap: 10px; text-align: left; }
 @media (min-width: 640px) { .sv-suggestions { grid-template-columns: 1fr 1fr; } }
-.sv-suggestions button { width: 100%; height: 100%; display: grid; grid-template-columns: 18px 1fr; column-gap: 10px; row-gap: 6px; align-items: start; padding: 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); line-height: 1.4; transition: border-color .15s, background-color .15s, transform .15s; }
+.sv-suggestions button { width: 100%; height: 100%; text-align: left; display: grid; grid-template-columns: 18px 1fr; column-gap: 10px; row-gap: 6px; align-items: start; padding: 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); line-height: 1.4; transition: border-color .15s, background-color .15s, transform .15s; }
 .sv-suggestions button svg { margin-top: 2px; color: var(--primary); }
 .sv-suggestions button small { grid-column: 2; font-size: 0.8125rem; color: var(--muted-foreground); }
 .sv-suggestions button:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-raised); transform: translateY(-1px); }
