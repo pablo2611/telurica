@@ -10,4 +10,3 @@ export { Magnet } from "./Magnet";
 export { StarBorder } from "./StarBorder";
 export { DecryptedText } from "./DecryptedText";
 export { SeismoWaves } from "./SeismoWaves";
-export { ClickSpark } from "./ClickSpark";
