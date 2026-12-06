@@ -1,0 +1,584 @@
+[
+  {
+    "route": "resumen",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [
+      "button 29x29 \"Enter fullscreen\"",
+      "button 29x29 \"Zoom in\"",
+      "button 29x29 \"Zoom out\"",
+      "button 29x29 \"Drag to rotate map, clic\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [
+      "details.terrain-export-disclosure 29→728",
+      "summary. 29→728",
+      "div.terrain-export-actions 29→728",
+      "button. 265→490",
+      "p. 29→728",
+      "section.terrain-fault-research 29→728",
+      "div.fault-research-heading 46→711",
+      "div. 80→578",
+      "p. 80→578",
+      "h3. 80→578"
+    ],
+    "smallTargets": [
+      "button 29x29 \"Acercar\"",
+      "button 29x29 \"Alejar\"",
+      "button 29x29 \"Pantalla completa\"",
+      "input 20x20 \"\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [
+      "button 137x24 \"Fecha y hora\"",
+      "button 38x24 \"Mag.Magnitud\"",
+      "button 48x24 \"Prof.Profundidad\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 375,
+    "documentWidth": 426,
+    "overflow": [
+      "div.al-hero-text 16→418",
+      "h1. 16→418",
+      "p. 16→418",
+      "section.al-master 16→418",
+      "div.al-master-head 37→397",
+      "button.peer.inline-flex 348→397",
+      "ul.al-live 37→397",
+      "li. 164→381",
+      "div.al-test 37→397",
+      "select. 37→397"
+    ],
+    "smallTargets": [
+      "button 49x27 \"Activar alertas\"",
+      "button 36x20 \"Sonido\"",
+      "input 13x13 \"\"",
+      "input 13x13 \"\"",
+      "input 13x13 \"\"",
+      "input 305x28 \"\"",
+      "button 36x20 \"Notificación del navegad\"",
+      "button 36x20 \"Vibración\"",
+      "input 376x28 \"\"",
+      "input 18x18 \"\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 375,
+    "documentWidth": 375,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 375,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  },
+  {
+    "route": "resumen",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [
+      "button 29x29 \"Enter fullscreen\"",
+      "button 29x29 \"Zoom in\"",
+      "button 29x29 \"Zoom out\"",
+      "button 29x29 \"Drag to rotate map, clic\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [
+      "button 29x29 \"Acercar\"",
+      "button 29x29 \"Alejar\"",
+      "button 29x29 \"Pantalla completa\"",
+      "input 20x20 \"\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [
+      "button 137x24 \"Fecha y hora\"",
+      "button 77x24 \"Mag.Magnitud\"",
+      "button 106x24 \"Prof.Profundidad\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [
+      "button 49x27 \"Activar alertas\"",
+      "button 36x20 \"Sonido\"",
+      "input 13x13 \"\"",
+      "input 13x13 \"\"",
+      "input 13x13 \"\"",
+      "input 698x28 \"\"",
+      "button 36x20 \"Notificación del navegad\"",
+      "button 36x20 \"Vibración\"",
+      "input 702x28 \"\"",
+      "input 18x18 \"\""
+    ],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 768,
+    "documentWidth": 768,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 768,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  },
+  {
+    "route": "resumen",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 1024,
+    "documentWidth": 1024,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 1024,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  },
+  {
+    "route": "resumen",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 1280,
+    "documentWidth": 1280,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 1280,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  },
+  {
+    "route": "resumen",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 1440,
+    "documentWidth": 1440,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 1440,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  },
+  {
+    "route": "resumen",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "monitor",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "tectonica",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "historial",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "analisis",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "alertas",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "savia",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "educacion",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "fuentes",
+    "width": 1920,
+    "documentWidth": 1920,
+    "overflow": [],
+    "smallTargets": [],
+    "errors": []
+  },
+  {
+    "route": "terrenos-estudio",
+    "width": 1920,
+    "failed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('tab', { name: 'Evaluación', exact: true })\n"
+  }
+]
