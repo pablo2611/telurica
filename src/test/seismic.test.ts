@@ -4,7 +4,8 @@ import { classifyPoint } from "@/features/seismic/geo";
 import { groupReports } from "@/features/seismic/dedupe";
 import { normalizeEmsc, normalizeUsgs } from "@/features/seismic/adapters";
 import { buildEvents } from "@/features/seismic/pipeline";
-import { planNotifications, DEFAULT_PREFS } from "@/features/seismic/alerts";
+import { planNotifications, previewRule, DEFAULT_PREFS } from "@/features/seismic/alerts";
+import { levelFor } from "@/features/seismic/alert-sound";
 import { fmtDate, fmtTime } from "@/features/seismic/format";
 import { summarize } from "@/features/seismic/stats";
 import { toCsv, toGeoJson } from "@/features/seismic/export";
@@ -103,6 +104,19 @@ describe("alertas", () => {
   });
   it("no notifica si las alertas están desactivadas", () => {
     expect(planNotifications(events, { ...prefs, enabled: false }, new Set(), new Set())).toHaveLength(0);
+  });
+  it("avisa una sola vez por sismo aunque cumpla varias reglas", () => {
+    const two = { ...prefs, rules: [...prefs.rules, { ...prefs.rules[0]!, id: "r-2", name: "Otra", minMagnitude: 3 }] };
+    const plan = planNotifications(events, two, new Set(), new Set());
+    expect(plan.map((p) => p.event.primary.externalId)).toEqual(["e1", "e2"]);
+    expect(plan[0]!.rule.id).toBe("r-default");
+  });
+  it("la vista previa cuenta los sismos que habría avisado cada regla", () => {
+    expect(previewRule(events, prefs.rules[0]!)).toBe(1);
+    expect(previewRule(events, { ...prefs.rules[0]!, minMagnitude: 3 })).toBe(2);
+  });
+  it("el sonido sube de nivel con la magnitud", () => {
+    expect([levelFor(null), levelFor(4.4), levelFor(4.5), levelFor(5.9), levelFor(6)]).toEqual(["leve", "leve", "moderado", "moderado", "fuerte"]);
   });
 });
 

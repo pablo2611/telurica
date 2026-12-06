@@ -1,4 +1,5 @@
 import type { GeoClass, SeismicEvent, SourceId } from "./types";
+import type { SoundStyle } from "./alert-sound";
 
 export interface AlertRule {
   id: string;
@@ -14,6 +15,10 @@ export interface AlertRule {
 export interface AlertPrefs {
   enabled: boolean;
   sound: boolean;
+  soundStyle: SoundStyle;
+  /** 0 a 1. */
+  volume: number;
+  vibrate: boolean;
   browser: boolean;
   rules: AlertRule[];
 }
@@ -34,7 +39,10 @@ export interface DeliveredAlert {
 
 export const DEFAULT_PREFS: AlertPrefs = {
   enabled: false,
-  sound: false,
+  sound: true,
+  soundStyle: "campana",
+  volume: 0.7,
+  vibrate: true,
   browser: false,
   rules: [
     { id: "r-default", name: "Sismos sentibles en Panamá", enabled: true, minMagnitude: 4, zones: ["panama", "maritima"], province: null, maxDepthKm: null, sources: ["usgs", "emsc"] },
@@ -61,11 +69,24 @@ export function planNotifications(events: SeismicEvent[], prefs: AlertPrefs, see
   if (!prefs.enabled) return out;
   for (const e of events) {
     if (seen.has(e.id)) continue;
-    for (const r of prefs.rules) {
-      const key = `${r.id}|${e.id}`;
-      if (delivered.has(key)) continue;
-      if (matchesRule(e, r)) out.push({ rule: r, event: e, key });
-    }
+    // Un solo aviso por sismo aunque cumpla varias reglas: la primera que coincida.
+    const r = prefs.rules.find((rule) => matchesRule(e, rule));
+    if (!r) continue;
+    const key = `${r.id}|${e.id}`;
+    if (!delivered.has(key) && !prefs.rules.some((rule) => delivered.has(`${rule.id}|${e.id}`))) out.push({ rule: r, event: e, key });
   }
   return out;
+}
+
+/** Presets para crear reglas con un toque. */
+export const RULE_PRESETS: { label: string; detail: string; rule: Omit<AlertRule, "id"> }[] = [
+  { label: "Solo sismos fuertes", detail: "Magnitud 5 o más, tierra y mar", rule: { name: "Sismos fuertes", enabled: true, minMagnitude: 5, zones: ["panama", "maritima"], province: null, maxDepthKm: null, sources: ["usgs", "emsc"] } },
+  { label: "Sentibles en tierra", detail: "Magnitud 4 o más con epicentro en tierra", rule: { name: "Sentibles en tierra", enabled: true, minMagnitude: 4, zones: ["panama"], province: null, maxDepthKm: null, sources: ["usgs", "emsc"] } },
+  { label: "Superficiales cercanos", detail: "Magnitud 3.5 o más, hasta 30 km de profundidad", rule: { name: "Superficiales", enabled: true, minMagnitude: 3.5, zones: ["panama", "maritima"], province: null, maxDepthKm: 30, sources: ["usgs", "emsc"] } },
+  { label: "Todo lo registrado", detail: "Magnitud 2.5 o más (muchos avisos)", rule: { name: "Todo", enabled: true, minMagnitude: 2.5, zones: ["panama", "maritima"], province: null, maxDepthKm: null, sources: ["usgs", "emsc"] } },
+];
+
+/** Cuántos sismos del catálogo habría avisado una regla (vista previa en vivo). */
+export function previewRule(events: SeismicEvent[], rule: AlertRule) {
+  return events.filter((e) => matchesRule(e, { ...rule, enabled: true })).length;
 }
