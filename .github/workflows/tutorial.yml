@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["feat/alertas-*"]
-    paths: ["src/test/alert-tutorial.mjs", "src/components/alerts/**", "src/routes/alertas.tsx"]
+    paths: ["src/test/alert-tutorial.mjs", "src/components/alerts/**", "src/routes/alertas.tsx", ".github/workflows/tutorial.yml"]
 concurrency:
   group: tutorial-${{ github.ref }}
   cancel-in-progress: true
