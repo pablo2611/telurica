@@ -44,8 +44,8 @@ function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChange: (r: 
       </label>
       <fieldset className="flex flex-col gap-1 meta"><legend className="mb-1">Zona</legend>
         <div className="flex gap-3 text-sm text-foreground">
-          <label className="flex items-center gap-1.5"><input type="checkbox" className="accent-primary" checked={rule.zones.includes("panama")} onChange={() => onChange({ ...rule, zones: toggle(rule.zones, "panama") })} />Tierra</label>
-          <label className="flex items-center gap-1.5"><input type="checkbox" className="accent-primary" checked={rule.zones.includes("maritima")} onChange={() => onChange({ ...rule, zones: toggle(rule.zones, "maritima") })} />Mar</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" className="size-5 accent-primary" checked={rule.zones.includes("panama")} onChange={() => onChange({ ...rule, zones: toggle(rule.zones, "panama") })} />Tierra</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" className="size-5 accent-primary" checked={rule.zones.includes("maritima")} onChange={() => onChange({ ...rule, zones: toggle(rule.zones, "maritima") })} />Mar</label>
         </div>
       </fieldset>
       <label className="flex flex-col gap-1 meta">Provincia
@@ -61,7 +61,7 @@ function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChange: (r: 
       <fieldset className="flex flex-col gap-1 meta"><legend className="mb-1">Fuente</legend>
         <div className="flex gap-3 text-sm text-foreground">
           {(["usgs", "emsc"] as const).map((s) => (
-            <label key={s} className="flex items-center gap-1.5"><input type="checkbox" className="accent-primary" checked={rule.sources.includes(s)} onChange={() => onChange({ ...rule, sources: toggle(rule.sources, s) })} />{s.toUpperCase()}</label>
+            <label key={s} className="flex items-center gap-1.5"><input type="checkbox" className="size-5 accent-primary" checked={rule.sources.includes(s)} onChange={() => onChange({ ...rule, sources: toggle(rule.sources, s) })} />{s.toUpperCase()}</label>
           ))}
         </div>
       </fieldset>
@@ -139,7 +139,7 @@ function Alertas() {
       </section>
 
       <Tabs defaultValue="reglas" className="mt-12">
-        <TabsList className="bg-surface">
+        <TabsList className="h-auto max-w-full flex-wrap justify-start bg-surface">
           <TabsTrigger value="reglas">Reglas ({prefs.rules.length})</TabsTrigger>
           <TabsTrigger value="historial">Notificaciones entregadas ({log.length})</TabsTrigger>
         </TabsList>

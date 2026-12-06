@@ -11,9 +11,11 @@ const separated=async page=>{
   assert.ok(Math.min(a.right,b.right)-Math.max(a.x,b.x)<1 || Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)<1,`Overlapping panels: ${a.name} and ${b.name}: ${JSON.stringify(rects)}`);
  }
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- if(page.viewportSize().width>=1200 && page.viewportSize().width<1440){
-  const dock=await page.getByRole('navigation',{name:'Principal (móvil)',exact:true}).boundingBox();
-  for(const r of rects.filter(r=>r.name==='monitor-canvas'||r.name==='monitor-timeline'))assert.ok(r.bottom<=dock.y+1,`${r.name} is behind the navigation dock`);
+ const dockNav=page.getByRole('navigation',{name:'Principal (móvil)',exact:true});
+ if(page.viewportSize().width>=1024){
+  // Desde 1024 px el menú superior sustituye a la barra inferior.
+  assert.equal(await dockNav.isVisible(),false,'La barra móvil no debe mostrarse en escritorio');
+  assert.equal(await page.getByRole('navigation',{name:'Principal',exact:true}).isVisible(),true,'El menú superior debe verse desde 1024 px');
  }
  return rects;
 };

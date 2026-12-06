@@ -1,0 +1,29 @@
+import { AlertTriangle, Loader2 } from "lucide-react";
+import type { SeismicPayload } from "@/features/seismic/types";
+import { missingSources, staleSources } from "@/features/seismic/completeness";
+import { cn } from "@/lib/utils";
+
+/**
+ * Aviso de completitud del catálogo: evita presentar como definitivas cifras parciales
+ * (p. ej. solo USGS cuando EMSC no respondió) y explica cuándo se usan datos de respaldo.
+ */
+export function DataCompleteness({ data, loading, className }: { data: SeismicPayload | undefined; loading?: boolean; className?: string }) {
+  if (loading && !data) {
+    return (
+      <p role="status" className={cn("flex items-center gap-2 rounded-lg border border-hairline bg-surface/80 px-3 py-2 text-sm text-muted-foreground", className)}>
+        <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" /> Consultando USGS y EMSC… las cifras aparecen cuando responden ambas agencias.
+      </p>
+    );
+  }
+  const missing = missingSources(data), stale = staleSources(data);
+  if (!missing.length && !stale.length) return null;
+  return (
+    <p role="status" className={cn("flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-foreground", className)}>
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" />
+      <span>
+        {missing.length > 0 && <><strong>Datos parciales:</strong> {missing.join(" y ")} no respondió a tiempo; las cifras pueden ser menores que las reales. Se reintenta en segundos. </>}
+        {stale.map((s) => <span key={s.name} className="block text-muted-foreground">{s.name}: {s.note}</span>)}
+      </span>
+    </p>
+  );
+}
