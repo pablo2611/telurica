@@ -61,9 +61,10 @@ function dangersOf(study: SiteStudy): Danger[] {
     const level = f.level;
     if (f.id === "shaking" && study.shaking?.max) {
       const m = study.shaking.max, l = mmiLabel(m.mmi);
-      out.push({ id: f.id, level, title: `Sacudidas ${l.shaking.toLowerCase()}s`, detail: `Aquí ya se sintió una intensidad ${l.roman} (${l.shaking.toLowerCase()}) con el sismo de magnitud ${m.event.magnitude.toFixed(1)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()}. Daño típico con esa intensidad: ${l.damage.toLowerCase()}.` });
+      out.push({ id: f.id, level, title: `Temblor ${l.shaking.toLowerCase()} ya registrado`, detail: `Aquí ya se sintió una intensidad ${l.roman} (${l.shaking.toLowerCase()}) con el sismo de magnitud ${m.event.magnitude.toFixed(1)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()}. Daño típico con esa intensidad: ${l.damage.toLowerCase()}.` });
     } else if (f.id === "frequency") {
-      out.push({ id: f.id, level, title: "Sismos que dañan, repetidos", detail: `Desde 1960 se registran ${f.value.toLowerCase()} sacudidas capaces de causar daño leve en este punto.` });
+      const n = study.shaking?.damaging ?? 0, every = study.shaking?.damagingEveryYears;
+      out.push({ id: f.id, level, title: "Sismos que dañan, repetidos", detail: `Desde 1960 este punto ha sentido ${n} ${n === 1 ? "sacudida capaz" : "sacudidas capaces"} de causar daño leve${every ? `, una cada ${Math.max(1, Math.round(every))} años de media` : ""}.` });
     } else if (f.id === "fault") {
       out.push({ id: f.id, level, title: level === "alto" ? "Falla muy cerca" : "Falla a distancia media", detail: level === "alto" ? `La falla ${f.value.split("·")[1]?.trim() ?? ""} pasa a ${f.value.split("·")[0]!.trim()}: si se rompe en superficie, ninguna estructura lo resiste. Hay que confirmar con un geólogo que no cruza la parcela.` : `Falla a ${f.value.split("·")[0]!.trim()}: aporta sacudida fuerte, no ruptura directa.` });
     } else if (f.id === "slope") {
