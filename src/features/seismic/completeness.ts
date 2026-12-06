@@ -13,11 +13,11 @@ export function missingSources(data: SeismicPayload | undefined): string[] {
 }
 
 /** Agencias que respondieron con datos de respaldo (respuesta anterior por demora). */
-export function staleSources(data: SeismicPayload | undefined): { name: string; note: string }[] {
+export function staleSources(data: SeismicPayload | undefined): { name: string; note: string; since: string | null }[] {
   if (!data) return [];
   return PRIMARY.flatMap((id) => {
     const s = data.sources.find((x) => x.id === id);
-    return s?.note ? [{ name: LABEL[id], note: s.note }] : [];
+    return s?.note ? [{ name: LABEL[id], note: s.note, since: s.staleSince ?? null }] : [];
   });
 }
 

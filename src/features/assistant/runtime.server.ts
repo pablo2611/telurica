@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { kv } from "@/lib/kv";
 
 export class ChatError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -13,16 +14,5 @@ export function privateHash(value: string) {
 }
 
 export async function redis<T>(command: (string | number)[]): Promise<T> {
-  const endpoint = process.env["UPSTASH_REDIS_REST_URL"] ?? process.env["KV_REST_API_URL"];
-  if (!endpoint || !endpoint.startsWith("https://")) throw new ChatError(503, "La caché está temporalmente desconectada.");
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env["UPSTASH_REDIS_REST_TOKEN"] ?? process.env["KV_REST_API_TOKEN"]}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command), signal: AbortSignal.timeout(2500),
-  });
-  if (!response.ok) throw new ChatError(503, "La caché está temporalmente desconectada.");
-  const body = await response.json() as { result: T; error?: string };
-  if (body.error) throw new ChatError(503, "La caché está temporalmente desconectada.");
-  return body.result;
+  try { return await kv<T>(command); } catch { throw new ChatError(503, "La caché está temporalmente desconectada."); }
 }
-

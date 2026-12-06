@@ -60,6 +60,8 @@ export interface SourceStatus {
   received: number | null;
   error: string | null;
   note?: string;
+  /** Hora de los datos de respaldo que se muestran cuando la fuente no responde. */
+  staleSince?: string;
 }
 
 export interface SyncLogEntry {
