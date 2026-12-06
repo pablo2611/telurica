@@ -107,7 +107,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
               void instance.getSource<GeoJSONSource>("terrain-events")?.getClusterExpansionZoom(Number(props["cluster_id"])).then(zoom => instance?.easeTo({ center, zoom })); return;
             }
             if (props?.["slope"] != null) { setSelectedInfo(""); setSelectedSlope({ slope: Number(props["slope"]), elevation: Number(props["elevation"]), longitude: Number(props["longitude"]), latitude: Number(props["latitude"]) }); instance.setFilter("slope-active-border", ["==", ["get", "cell"], Number(props["cell"])]); return; }
-            if (props?.["eventId"]) { setSelectedInfo(`Sismo M ${props["magnitude"] ?? "sin dato"} · ${props["place"]} · ${props["time"]} · ${props["distance"] == null ? "distancia sin dato" : `${Number(props["distance"]).toFixed(1)} km del punto`} · profundidad ${props["depth"] == null ? "no informada" : `${props["depth"]} km`}. Epicentro registrado, no intensidad de sacudida en tu terreno.`); return; }
+            if (props?.["eventId"]) { setSelectedInfo(`Sismo de magnitud ${props["magnitude"] ?? "sin dato"} · ${props["place"]} · ${props["time"]} · ${props["distance"] == null ? "distancia sin dato" : `${Number(props["distance"]).toFixed(1)} km del punto`} · profundidad ${props["depth"] == null ? "no informada" : `${props["depth"]} km`}. Epicentro registrado, no intensidad de sacudida en tu terreno.`); return; }
           }
           setSelectedInfo(""); setSelectedSlope(null);
           const next = { longitude: event.lngLat.lng, latitude: event.lngLat.lat, zoom: instance.getZoom() };

@@ -22,7 +22,7 @@ export function ImpactAndNews({ events, loading }: { events: SeismicEvent[]; loa
       <section className="glass rounded-xl border border-hairline p-5 sm:p-6">
         <h2 className="font-display text-2xl">Daños e impacto</h2>
         {strongest ? <>
-          <p className="mt-2 text-sm text-muted-foreground">Mayor magnitud en 30 días · M {fmtNum(strongest.primary.magnitude ?? 0, 1)} · {placeOf(strongest)} · {fmtDate(strongest.primary.occurredAtUtc)}</p>
+          <p className="mt-2 text-sm text-muted-foreground">Mayor magnitud en 30 días: {fmtNum(strongest.primary.magnitude ?? 0, 1)} · {placeOf(strongest)} · {fmtDate(strongest.primary.occurredAtUtc)}</p>
           <dl className="mt-4 divide-y divide-hairline">
             {values.map(([label, value]) => <div className="flex flex-wrap justify-between gap-x-4 py-2 text-sm" key={label}><dt>{label}</dt><dd className="text-muted-foreground">{value ?? "Sin datos"}</dd></div>)}
           </dl>

@@ -88,7 +88,7 @@ export function siteFactors(point: TerrainPoint, reading: TerrainReading | null,
       id: "shaking", label: "Sacudida más fuerte estimada (desde 1960)",
       level: m.mmi >= 7.5 ? "alto" : m.mmi >= 5.5 ? "moderado" : "bajo",
       value: `${l.roman} · ${l.shaking}`,
-      why: `Por el sismo M ${fmt1(m.event.magnitude)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()} a ${Math.round(m.distanceKm)} km. Daño potencial típico: ${l.damage.toLowerCase()}. Estimación con margen de ±${fmt1(m.sigma)} grados; un suelo blando puede sumar 1 grado.`,
+      why: `Por el sismo de magnitud ${fmt1(m.event.magnitude)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()} a ${Math.round(m.distanceKm)} km. Daño potencial típico: ${l.damage.toLowerCase()}. Estimación con margen de ±${fmt1(m.sigma)} grados; un suelo blando puede sumar 1 grado.`,
       source: "USGS ComCat + modelo de intensidad Allen, Wald y Worden (2012)",
     });
     factors.push({
@@ -96,7 +96,7 @@ export function siteFactors(point: TerrainPoint, reading: TerrainReading | null,
       level: shaking.damaging >= 3 ? "alto" : shaking.damaging >= 1 ? "moderado" : "bajo",
       value: shaking.damaging ? `${shaking.damaging} en ${Math.round(shaking.years)} años` : `Ninguna en ${Math.round(shaking.years)} años`,
       why: shaking.damagingEveryYears ? `En promedio, una cada ~${Math.max(1, Math.round(shaking.damagingEveryYears))} años en el registro instrumental. Es una frecuencia observada, no un pronóstico.` : "El registro desde 1960 no muestra sacudidas estimadas ≥ VI aquí; eso no descarta sismos mayores en el futuro.",
-      source: "USGS ComCat desde 1960, M ≥ 4.5 a ≤ 150 km",
+      source: "USGS ComCat desde 1960, sismos de magnitud 4.5 o más a 150 km o menos",
     });
   } else {
     factors.push({ id: "shaking", label: "Sacudida histórica estimada", level: "sin-dato", value: "Sin dato", why: "El historial de USGS no está disponible ahora. No se interpreta como ausencia de sismos.", source: "USGS ComCat" });

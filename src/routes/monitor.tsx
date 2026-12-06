@@ -58,13 +58,13 @@ function Timeline({ events, start, end, selectedId, onSelect }: { events: Seismi
           const m = e.primary.magnitude ?? 0;
           const y = 100 - Math.min(1, Math.max(0, (m - 1) / 6)) * 100;
           return (
-            <button key={e.id} type="button" onClick={() => onSelect(e.id)} aria-label={`M ${m.toFixed(1)} ${placeOf(e)} ${fmtDate(e.primary.occurredAtUtc)} ${fmtTime(e.primary.occurredAtUtc)}`}
+            <button key={e.id} type="button" onClick={() => onSelect(e.id)} aria-label={`Magnitud ${m.toFixed(1)} ${placeOf(e)} ${fmtDate(e.primary.occurredAtUtc)} ${fmtTime(e.primary.occurredAtUtc)}`}
               className={cn("absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:scale-150", magBg(e.primary.magnitude), selectedId === e.id && "scale-[2] ring-2 ring-foreground", e.classification === "maritima" && "opacity-70")}
               style={{ left: `${x}%`, top: `${y}%` }} />
           );
         })}
-        <span className="absolute -left-1 top-0 -translate-x-full pr-1 meta">M7</span>
-        <span className="absolute -left-1 bottom-0 -translate-x-full pr-1 meta">M1</span>
+        <span className="absolute -left-1 top-0 -translate-x-full pr-1 meta" title="Magnitud 7">7</span>
+        <span className="absolute -left-1 bottom-0 -translate-x-full pr-1 meta" title="Magnitud 1">1</span>
       </div>
       <div className="monitor-timeline-dates">
         {Array.from({ length: ticks }, (_, i) => <span key={i}>{fmtDate(new Date(start + (span * i) / (ticks - 1)).toISOString()).slice(0, 5)}</span>)}

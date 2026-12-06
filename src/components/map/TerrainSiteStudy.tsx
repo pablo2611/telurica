@@ -53,17 +53,17 @@ export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy |
       {/* Historial */}
       <div>
         <h3 className="mb-1 flex items-center gap-2 text-lg font-semibold"><History className="size-5 text-primary" aria-hidden="true" /> Cómo se ha sacudido este lugar desde 1960</h3>
-        <p className="mb-4 text-sm text-muted-foreground">Sismos M ≥ 4.5 a ≤ 150 km (catálogo USGS). La intensidad es una estimación por distancia y magnitud, no una medición en el predio.</p>
+        <p className="mb-4 text-sm text-muted-foreground">Sismos de magnitud 4.5 o más a 150 km o menos (catálogo USGS). La intensidad es una estimación por distancia y magnitud, no una medición en el predio.</p>
         {loading && !s && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando el historial de USGS…</p>}
         {error && !s && <p role="status" className="flex items-start gap-2 text-sm"><AlertTriangle className="mt-0.5 size-4 text-warn" aria-hidden="true" /> {error}. Sin este historial, el nivel de estudio queda incompleto; no significa que no haya sismos.</p>}
         {s && (
           <>
             <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {([
-                ["Sismos M ≥ 6 a ≤ 100 km", fmtNum(s.counts.m6in100)],
-                ["Sismos M ≥ 5 a ≤ 50 km", fmtNum(s.counts.m5in50)],
+                ["Sismos de magnitud 6 o más a 100 km o menos", fmtNum(s.counts.m6in100)],
+                ["Sismos de magnitud 5 o más a 50 km o menos", fmtNum(s.counts.m5in50)],
                 ["Sacudidas estimadas ≥ VI", fmtNum(s.damaging)],
-                ["Mayor magnitud a ≤ 150 km", s.strongest ? `M ${s.strongest.event.magnitude.toFixed(1)} · ${year(s.strongest.event.occurredAtUtc)}` : "—"],
+                ["Mayor magnitud a ≤ 150 km", s.strongest ? `Magnitud ${s.strongest.event.magnitude.toFixed(1)} · ${year(s.strongest.event.occurredAtUtc)}` : "—"],
               ] as [string, string][]).map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-hairline bg-surface/70 p-3">
                   <dt className="text-xs text-muted-foreground">{k}</dt>
@@ -82,7 +82,7 @@ export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy |
                       return (
                         <tr key={r.event.id}>
                           <th scope="row">{year(r.event.occurredAtUtc)}</th>
-                          <td>M {r.event.magnitude.toFixed(1)}</td>
+                          <td>{r.event.magnitude.toFixed(1)}</td>
                           <td>{Math.round(r.distanceKm)} km</td>
                           <td>{r.event.depthKm == null ? "s/d" : `${Math.round(r.event.depthKm)} km`}</td>
                           <td><strong>{l.roman}</strong> · {l.shaking}</td>
@@ -93,7 +93,7 @@ export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy |
                   </tbody>
                 </table>
               </div>
-            ) : <p className="mt-4 text-sm text-muted-foreground">Sin sismos M ≥ 4.5 a ≤ 150 km en el catálogo desde 1960. Esto no descarta amenaza: el registro instrumental es corto frente a los ciclos sísmicos.</p>}
+            ) : <p className="mt-4 text-sm text-muted-foreground">Sin sismos de magnitud 4.5 o más a 150 km o menos en el catálogo desde 1960. Esto no descarta amenaza: el registro instrumental es corto frente a los ciclos sísmicos.</p>}
             {study.history?.truncated && <p className="mt-2 meta">El catálogo devolvió el máximo de registros; se priorizaron los de mayor magnitud.</p>}
           </>
         )}
@@ -127,7 +127,7 @@ export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy |
         <summary>Cómo se calculó y sus límites</summary>
         <div className="space-y-2 pt-2 text-sm leading-relaxed text-muted-foreground">
           <p><strong className="text-foreground">Intensidad estimada:</strong> ecuación de predicción de intensidad de Allen, Wald y Worden (2012) para regiones corticales activas, con distancia hipocentral. No incluye el efecto del suelo del predio, que puede sumar alrededor de 1 grado en suelos blandos. Margen típico: ±1 grado.</p>
-          <p><strong className="text-foreground">Historial:</strong> catálogo USGS ComCat desde 1960, M ≥ 4.5, a ≤ 150 km. Los catálogos antiguos tienen ubicaciones menos precisas y pueden faltar sismos moderados.</p>
+          <p><strong className="text-foreground">Historial:</strong> catálogo USGS ComCat desde 1960, sismos de magnitud 4.5 o más a 150 km o menos. Los catálogos antiguos tienen ubicaciones menos precisas y pueden faltar sismos moderados.</p>
           <p><strong className="text-foreground">Niveles:</strong> «alto» en sacudida ≥ VIII, tres o más sacudidas ≥ VI, falla regional a menos de 5 km, pendiente ≥ 15° o zona costera baja y plana. Son criterios para ordenar estudios, no umbrales normativos.</p>
           <p><strong className="text-foreground">Lo que no sustituye:</strong> los parámetros sísmicos del REP-2021 para el distrito, el estudio geotécnico, la microzonificación ni el diseño estructural firmado.</p>
           <p><a className="text-primary underline underline-offset-2" href="https://link.springer.com/article/10.1007/s10950-012-9278-7" target="_blank" rel="noopener noreferrer">Allen, Wald y Worden (2012), Journal of Seismology</a> · <a className="text-primary underline underline-offset-2" href="https://earthquake.usgs.gov/data/comcat/" target="_blank" rel="noopener noreferrer">USGS ComCat</a></p>

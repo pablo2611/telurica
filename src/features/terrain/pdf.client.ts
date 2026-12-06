@@ -64,7 +64,7 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     const sh = report.study.shaking;
     if (sh) {
       paragraph(`Historial desde 1960 (USGS, M >= 4.5 a <= 150 km): ${sh.counts.m6in100} sismos M >= 6 a <= 100 km; ${sh.counts.m5in50} sismos M >= 5 a <= 50 km; ${sh.damaging} sacudidas estimadas >= VI.`, 11.5, true);
-      for (const r of sh.rows.slice(0, 6)) { const l = mmiLabel(r.mmi); paragraph(`${new Date(r.event.occurredAtUtc).getUTCFullYear()} | M ${r.event.magnitude.toFixed(1)} | ${Math.round(r.distanceKm)} km | profundidad ${r.event.depthKm == null ? "s/d" : `${Math.round(r.event.depthKm)} km`} | intensidad estimada ${l.roman} (${l.shaking})`, 10.5); }
+      for (const r of sh.rows.slice(0, 6)) { const l = mmiLabel(r.mmi); paragraph(`${new Date(r.event.occurredAtUtc).getUTCFullYear()} | magnitud ${r.event.magnitude.toFixed(1)} | ${Math.round(r.distanceKm)} km | profundidad ${r.event.depthKm == null ? "s/d" : `${Math.round(r.event.depthKm)} km`} | intensidad estimada ${l.roman} (${l.shaking})`, 10.5); }
       paragraph("Intensidad estimada con Allen, Wald y Worden (2012), distancia hipocentral, sin efecto del suelo del predio (margen aproximado de un grado).", 10, false, muted);
     }
     section("Estudios que debe pedir");
@@ -82,7 +82,7 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     paragraph(`Dentro del radio: ${report.construction.last24h} registros en las últimas 24 horas del catálogo y ${report.construction.last7d} en los últimos siete días. No son probabilidades futuras.`);
     for (const trace of report.construction.faults.slice(1)) paragraph(`Otra traza regional próxima: ${trace.name}, a aproximadamente ${trace.distanceKm < 1 ? "menos de 1 km" : `${Math.round(trace.distanceKm)} km`}.`, 10.5);
     const strongest = report.construction.strongest;
-    if (strongest) paragraph(`Evento de mayor magnitud: M ${fmtMag(strongest.event.primary.magnitude)}, ${fmtDateTime(strongest.event.primary.occurredAtUtc)}, a ${strongest.distanceKm.toFixed(1)} km del punto y ${strongest.event.primary.depthKm ?? "profundidad no informada"}${strongest.event.primary.depthKm == null ? "" : " km de profundidad"}. Magnitud y distancia al epicentro no equivalen a intensidad en el predio.`);
+    if (strongest) paragraph(`Evento de mayor magnitud: ${fmtMag(strongest.event.primary.magnitude)}, ${fmtDateTime(strongest.event.primary.occurredAtUtc)}, a ${strongest.distanceKm.toFixed(1)} km del punto y ${strongest.event.primary.depthKm ?? "profundidad no informada"}${strongest.event.primary.depthKm == null ? "" : " km de profundidad"}. Magnitud y distancia al epicentro no equivalen a intensidad en el predio.`);
   }
   paragraph(`Material del suelo declarado: ${({ unknown: "sin estudio", rock: "roca aparente", soft: "sedimentos blandos", fill: "relleno artificial" })[report.analysis?.terrainContext?.ground ?? "unknown"]}. Declaración sin verificar; no es una lectura del subsuelo.`, 11);
   section("2. Interpretación de Savia");
@@ -102,7 +102,7 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
   section("4. Registros cercanos del período");
   if (!report.observations) paragraph("Sin catálogo disponible.");
   else if (!report.observations.count) paragraph("Sin registros en el radio y período elegidos. Esto no descarta amenaza sísmica.");
-  else for (const row of report.observations.latest) paragraph(`${fmtDateTime(row.event.primary.occurredAtUtc)} | M ${fmtMag(row.event.primary.magnitude)} | ${placeOf(row.event)} | ${row.distanceKm.toFixed(1)} km | profundidad ${row.event.primary.depthKm ?? "no informada"} km.`, 10.5);
+  else for (const row of report.observations.latest) paragraph(`${fmtDateTime(row.event.primary.occurredAtUtc)} | magnitud ${fmtMag(row.event.primary.magnitude)} | ${placeOf(row.event)} | ${row.distanceKm.toFixed(1)} km | profundidad ${row.event.primary.depthKm ?? "no informada"} km.`, 10.5);
   if (report.zones.length) { section("5. Muestras topográficas"); for (const zone of report.zones) paragraph(`${zone.latitude.toFixed(5)}, ${zone.longitude.toFixed(5)} | pendiente ${zone.slope.toFixed(1)} grados | elevación ${Math.round(zone.elevation)} m.`, 10.5); }
   section("Fuentes y alcance");
   for (const source of report.catalog?.sources ?? []) paragraph(`${source.name} | ${source.state} | ${source.url}`, 10, false, ink, 1);

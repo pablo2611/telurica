@@ -97,7 +97,7 @@ export function SaviaResult({ reply, question }: { reply: AssistantReply; questi
     <div className="sv-data">
       <ul className="sv-chips" aria-label="Cifras del período">
         <li><strong className="num">{reply.total}</strong> sismos</li>
-        <li>Máx. <strong className="num">{reply.maxMagnitude == null ? "—" : `M${reply.maxMagnitude.toFixed(1)}`}</strong></li>
+        <li>Magnitud máxima <strong className="num">{reply.maxMagnitude == null ? "—" : reply.maxMagnitude.toFixed(1)}</strong></li>
         {reply.periodLabel && <li>{reply.periodLabel.replace(" · hora de Panamá", "")}</li>}
         {presentation.regions.length > 0 && <li>{presentation.regions.join(", ")}</li>}
       </ul>

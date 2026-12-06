@@ -5,7 +5,7 @@ import type { SeismicEvent } from "@/features/seismic/types";
 /** Descripción verificable de un evento, en hora de Panamá. */
 export function eventFact(e: SeismicEvent) {
   const p = e.primary;
-  const mag = p.magnitude == null ? "magnitud no informada" : `M${p.magnitude.toFixed(1)}`;
+  const mag = p.magnitude == null ? "magnitud no informada" : `magnitud ${p.magnitude.toFixed(1)}`;
   const depth = p.depthKm == null ? "profundidad no determinada" : `${Math.round(p.depthKm)} km de profundidad`;
   return `${mag} el ${fmtDate(p.occurredAtUtc)} a las ${fmtTime(p.occurredAtUtc)} · ${placeOf(e)} · ${depth}`;
 }
@@ -53,6 +53,14 @@ const UNSAFE = [
  * Conserva cada frase segura cuyas cifras estén en el contexto; descarta las demás.
  * Así una sola frase dudosa no anula toda la respuesta.
  */
+/** La interfaz nunca abrevia la magnitud: «M5.0» o «Mw 5,0» → «magnitud 5.0». */
+export function spellMagnitude(text: string) {
+  return text
+    .replace(/\b(?:M[wlbd]?|Mw|ML|mb)\s?(≥|>=)\s?(\d+(?:[.,]\d)?)/g, "magnitud $2 o más")
+    .replace(/\b(?:M[wlbd]?|Mw|ML|mb)\s?(\d(?:[.,]\d)?)\b/g, "magnitud $1")
+    .replace(/(^|[.!?]\s+)magnitud/g, (_, start: string) => `${start}Magnitud`);
+}
+
 export function verifiedText(answer: string, allowed: Set<string>, paragraphSep = " ") {
   const segmenter = new Intl.Segmenter("es", { granularity: "sentence" });
   const dropped: string[] = [];
@@ -66,5 +74,5 @@ export function verifiedText(answer: string, allowed: Set<string>, paragraphSep 
         if (!ok) dropped.push(sentence);
         return ok;
       }).join(" ")).filter(Boolean);
-  return { text: paragraphs.join(paragraphSep), dropped: dropped.length };
+  return { text: spellMagnitude(paragraphs.join(paragraphSep)), dropped: dropped.length };
 }

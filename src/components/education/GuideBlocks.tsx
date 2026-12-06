@@ -63,8 +63,8 @@ export function MagnitudeScale() {
         {rows.map((m, i) => {
           const width = Math.max(1.2, (32 ** i / 32 ** 4) * 100);
           return (
-            <div key={m} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3">
-              <span className="num font-mono text-sm">M{m}</span>
+            <div key={m} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3">
+              <span className="num whitespace-nowrap font-mono text-sm">Magnitud {m}</span>
               <div className="h-3 overflow-hidden rounded-full bg-surface-raised">
                 <motion.div className="h-full rounded-full" style={{ background: `var(--mag-${i + 1})` }}
                   initial={{ width: 0 }} whileInView={{ width: `${width}%` }} viewport={{ once: true, amount: 0.3 }}
@@ -75,7 +75,7 @@ export function MagnitudeScale() {
           );
         })}
       </div>
-      <figcaption>Energía relativa liberada. Un M7 libera alrededor de un millón de veces más energía que un M3.</figcaption>
+      <figcaption>Energía relativa liberada. Un sismo de magnitud 7 libera alrededor de un millón de veces más energía que uno de magnitud 3.</figcaption>
     </figure>
   );
 }

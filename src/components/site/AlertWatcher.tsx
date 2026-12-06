@@ -70,7 +70,7 @@ export function RealtimeBridge() {
       const p = prefsRef.current;
       const min = Math.min(...p.rules.filter((r) => r.enabled).map((r) => r.minMagnitude), 99);
       if (p.enabled && (e.magnitude ?? 0) >= min - 0.5) {
-        toast(`Detección en vivo · M ${fmtMag(e.magnitude)}`, {
+        toast(`Detección en vivo · magnitud ${fmtMag(e.magnitude)}`, {
           description: `${e.place ?? "Cerca de Panamá"} · ${fmtTime(e.occurredAtUtc)} · dato preliminar de ${e.sources.map((x) => x.toUpperCase()).join(" + ")}, confirmando…`,
         });
       }
@@ -100,7 +100,7 @@ export function AlertWatcher() {
       const channels = ["plataforma"];
       if (prefsRef.current.browser && "Notification" in window && Notification.permission === "granted") channels.push("navegador");
       if (prefsRef.current.sound) channels.push("sonido");
-      const title = `M ${fmtMag(event.primary.magnitude)} · ${placeOf(event)}`;
+      const title = `Sismo de magnitud ${fmtMag(event.primary.magnitude)} · ${placeOf(event)}`;
       // Registrar antes de entregar para evitar duplicados.
       appendLog({
         key, ruleId: rule.id, ruleName: rule.name, eventId: event.id, magnitude: event.primary.magnitude,
