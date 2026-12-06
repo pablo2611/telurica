@@ -21,12 +21,13 @@ let prefsSnap: AlertPrefs | null = null;
 let logSnap: DeliveredAlert[] | null = null;
 
 export function getPrefs(): AlertPrefs {
-  if (!prefsSnap) prefsSnap = read(PREFS_KEY, DEFAULT_PREFS);
+  // Las preferencias guardadas por versiones anteriores no tienen los campos nuevos.
+  if (!prefsSnap) prefsSnap = { ...DEFAULT_PREFS, ...read<Partial<AlertPrefs>>(PREFS_KEY, {}) };
   return prefsSnap;
 }
 export function setPrefs(next: AlertPrefs) {
   prefsSnap = next;
-  window.localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* almacenamiento lleno o bloqueado: se aplica en esta sesión */ }
   emit();
 }
 export function getLog(): DeliveredAlert[] {

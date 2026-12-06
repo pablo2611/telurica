@@ -1,0 +1,42 @@
+[
+  {
+    "t": 0,
+    "label": "Introducción"
+  },
+  {
+    "t": 5.6,
+    "label": "Abrir Alertas"
+  },
+  {
+    "t": 12.2,
+    "label": "Activar alertas"
+  },
+  {
+    "t": 16.8,
+    "label": "Elegir el sonido"
+  },
+  {
+    "t": 25.6,
+    "label": "Niveles de sonido"
+  },
+  {
+    "t": 30.5,
+    "label": "Notificación del sistema"
+  },
+  {
+    "t": 35.2,
+    "label": "Crear una regla"
+  },
+  {
+    "t": 39.9,
+    "label": "Ajustar la magnitud"
+  },
+  {
+    "t": 47.8,
+    "label": "Probar la alerta"
+  },
+  {
+    "t": 54.2,
+    "label": "Listo"
+  }
+]
