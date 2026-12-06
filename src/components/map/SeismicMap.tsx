@@ -236,7 +236,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
               const time = document.createElement("small");
               time.textContent = p.when;
               const summary = document.createElement("div");
-              summary.textContent = `M ${p.magText} · ${p.place}`;
+              summary.textContent = `Magnitud ${p.magText} · ${p.place}`;
               const depth = document.createElement("small");
               depth.textContent = `Profundidad: ${p.depth}`;
               content.append(time, summary, depth);

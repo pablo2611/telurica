@@ -97,7 +97,7 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
       <div className="terrain-stats">
         <Stat icon={Activity} label="Sacudida máx." value={max ? mmiLabel(max.mmi).roman : loading ? "…" : "—"} hint={max ? mmiLabel(max.mmi).shaking : "desde 1960"} />
         <Stat icon={GitFork} label="Falla regional" value={fault ? (fault.distanceKm < 1 ? "<1 km" : `${Math.round(fault.distanceKm)} km`) : "—"} hint={fault?.name} />
-        <Stat icon={Radar} label={`Sismos ≤ ${radius} km`} value={nearbyCount == null ? "…" : String(nearbyCount)} hint={maxMagnitude == null ? "en el período" : `máx. M ${fmtMag(maxMagnitude)}`} />
+        <Stat icon={Radar} label={`Sismos ≤ ${radius} km`} value={nearbyCount == null ? "…" : String(nearbyCount)} hint={maxMagnitude == null ? "en el período" : `magnitud máx. ${fmtMag(maxMagnitude)}`} />
         <Stat icon={Mountain} label="Pendiente" value={reading ? `${Math.round(reading.slopeDegrees)}°` : "…"} hint={reading ? `${Math.round(reading.elevation)} m de altura` : undefined} />
       </div>
 
@@ -129,7 +129,7 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
       textStyle: b.textStyle, grid: { left: 44, right: 12, top: 18, bottom: 30 },
       tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => {
         const d = (p as { data: [number, number, number, number, string] }).data;
-        return `${d[0]} · M ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${d[4]}` : ""}`;
+        return `${d[0]} · magnitud ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${d[4]}` : ""}`;
       } },
       xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear(), interval: 10, axisLabel: { ...b.axis.axisLabel, hideOverlap: true, formatter: (v: number) => (v % 20 === 0 || typeof window === "undefined" || window.innerWidth >= 640 ? String(v) : "") } },
       yAxis: { ...b.axis, type: "value", min: 1, max: 9, interval: 1, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][v] ?? "" } },
@@ -143,7 +143,7 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
     } as EChartsOption;
   }, [rows]);
   return (
-    <ChartCard id="chart-shaking" title="Sacudidas sentidas aquí desde 1960" caption={loading ? "Consultando el historial de USGS…" : `${rows.length} sismos M4.5+ a menos de 150 km. Tamaño = magnitud; altura = sacudida estimada en el punto.`}>
+    <ChartCard id="chart-shaking" title="Sacudidas sentidas aquí desde 1960" caption={loading ? "Consultando el historial de USGS…" : `${rows.length} sismos de magnitud 4.5 o más a menos de 150 km. Tamaño = magnitud; altura = sacudida estimada en el punto.`}>
       <EChart option={option} className="h-64" ariaLabel="Historial de sacudidas estimadas en el punto desde 1960" />
     </ChartCard>
   );
@@ -181,9 +181,9 @@ export function MagnitudeDistanceChart({ point, events, radius }: { point: Terra
     const b = baseChart();
     return {
       textStyle: b.textStyle, grid: { left: 40, right: 12, top: 18, bottom: 34 },
-      tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => { const d = (p as { data: number[] }).data; return `M ${d[1]!.toFixed(1)} a ${d[0]} km<br/>Profundidad ${Math.round(d[2]!)} km`; } },
+      tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => { const d = (p as { data: number[] }).data; return `Magnitud ${d[1]!.toFixed(1)} a ${d[0]} km<br/>Profundidad ${Math.round(d[2]!)} km`; } },
       xAxis: { ...b.axis, type: "value", name: "km", nameLocation: "end", min: 0, max: Math.max(radius, 50) },
-      yAxis: { ...b.axis, type: "value", name: "M", min: (v: { min: number }) => Math.max(0, Math.floor(v.min)), splitNumber: 4 },
+      yAxis: { ...b.axis, type: "value", name: "Magnitud", min: (v: { min: number }) => Math.max(0, Math.floor(v.min)), splitNumber: 4 },
       visualMap: { show: false, dimension: 1, min: 2, max: 6, inRange: { color: MMI_COLORS.map((c) => cssColor(c)) } },
       series: [{ type: "scatter", data: rows, symbolSize: (d: number[]) => 5 + d[1]! * 2.2, itemStyle: { opacity: 0.85 },
         markArea: { silent: true, itemStyle: { color: cssColor("--primary", 0.06) }, data: [[{ xAxis: 0 }, { xAxis: radius }]] } }],

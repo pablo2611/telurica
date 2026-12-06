@@ -29,3 +29,14 @@ describe("qué muestra Savia según la pregunta", () => {
     expect(intentFor("¿Qué pasó con los sismos de hoy?")).toBe("data");
   });
 });
+
+import { spellMagnitude } from "@/features/assistant/facts";
+describe("la magnitud se escribe completa", () => {
+  it.each([
+    ["El sismo fue M5.0 en Los Santos.", "El sismo fue magnitud 5.0 en Los Santos."],
+    ["Registró Mw 6,2 frente a Chiriquí.", "Registró magnitud 6,2 frente a Chiriquí."],
+    ["Sismos M ≥ 4.5 cerca.", "Sismos magnitud 4.5 o más cerca."],
+    ["M4.3 al sur de Coiba.", "Magnitud 4.3 al sur de Coiba."],
+    ["Mide 5 km y es MMI VI.", "Mide 5 km y es MMI VI."],
+  ])("«%s»", (input, expected) => expect(spellMagnitude(input)).toBe(expected));
+});

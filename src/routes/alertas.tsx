@@ -90,9 +90,9 @@ function Alertas() {
   };
 
   const testAlert = () => {
-    toast("Prueba · M 4.5 · Chiriquí", { description: "Así se verá una alerta real. Notificación de la plataforma, no es un aviso oficial." });
+    toast("Prueba · magnitud 4.5 · Chiriquí", { description: "Así se verá una alerta real. Notificación de la plataforma, no es un aviso oficial." });
     if (prefs.sound) playChime();
-    if (prefs.browser && perm === "granted") new Notification("Prueba · M 4.5 · Chiriquí", { body: "Telúrica — alerta de prueba", tag: "psw-test" });
+    if (prefs.browser && perm === "granted") new Notification("Prueba · magnitud 4.5 · Chiriquí", { body: "Telúrica — alerta de prueba", tag: "psw-test" });
     if ("vibrate" in navigator) navigator.vibrate?.(200);
   };
 
