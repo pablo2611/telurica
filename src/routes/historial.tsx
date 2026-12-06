@@ -35,6 +35,7 @@ const field = "min-h-11 py-2 rounded-sm border border-input bg-surface px-2.5 te
 function Historial() {
   const [from, setFrom] = useState(daysAgo(90));
   const [to, setTo] = useState(today());
+  const [moreFilters, setMoreFilters] = useState(false);
   const [minMag, setMinMag] = useState("");
   const [maxDepth, setMaxDepth] = useState("");
   const [source, setSource] = useState<"all" | "usgs" | "emsc">("all");
@@ -90,10 +91,14 @@ function Historial() {
       </header>
 
       {/* Franja de consulta */}
-      <section aria-label="Filtros" className="sticky top-14 z-20 mt-10 border-y border-hairline bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end gap-x-4 gap-y-3 px-4 py-3 lg:px-8">
+      <section aria-label="Filtros" className="z-20 mt-10 border-y border-hairline bg-background/95 backdrop-blur-md lg:sticky lg:top-16">
+        <div className="mx-auto grid max-w-[1600px] grid-cols-2 items-end gap-x-3 gap-y-3 px-4 py-3 sm:flex sm:flex-wrap sm:gap-x-4 lg:px-8">
           <label className="flex flex-col gap-1 meta">Desde<input type="date" className={field} value={from} max={to} min={daysAgo(400)} onChange={(e) => { setFrom(e.target.value); reset(); }} /></label>
           <label className="flex flex-col gap-1 meta">Hasta<input type="date" className={field} value={to} min={from} max={today()} onChange={(e) => { setTo(e.target.value); reset(); }} /></label>
+          <button type="button" className="col-span-2 flex min-h-11 items-center justify-between rounded-md border border-border px-3 text-sm sm:hidden" aria-expanded={moreFilters} aria-controls="historial-more-filters" onClick={() => setMoreFilters((v) => !v)}>
+            <span>{moreFilters ? "Menos filtros" : "Más filtros"}</span><span className="meta">magnitud, profundidad, fuente, zona</span>
+          </button>
+          <div id="historial-more-filters" className={cn("col-span-2 grid-cols-2 gap-x-3 gap-y-3 sm:contents", moreFilters ? "grid" : "hidden")}>
           <label className="flex flex-col gap-1 meta">Mag. mín.<input inputMode="decimal" placeholder="—" className={cn(field, "w-20")} value={minMag} onChange={(e) => { setMinMag(e.target.value); reset(); }} /></label>
           <label className="flex flex-col gap-1 meta">Prof. máx. (km)<input inputMode="decimal" placeholder="—" className={cn(field, "w-24")} value={maxDepth} onChange={(e) => { setMaxDepth(e.target.value); reset(); }} /></label>
           <label className="flex flex-col gap-1 meta">Fuente
@@ -116,7 +121,8 @@ function Historial() {
               <option value="all">Cualquiera</option><option value="reviewed">Revisado</option><option value="automatic">Automático</option>
             </select>
           </label>
-          <div className="ml-auto flex gap-2">
+          </div>
+          <div className="col-span-2 flex gap-2 sm:ml-auto">
             <Button variant="outline" size="sm" disabled={!rows.length} onClick={() => exportEvents(rows, "csv", `sismos-panama-${from}-${to}`)}><Download /> CSV</Button>
             <Button variant="outline" size="sm" disabled={!rows.length} onClick={() => exportEvents(rows, "geojson", `sismos-panama-${from}-${to}`)}><Download /> GeoJSON</Button>
           </div>

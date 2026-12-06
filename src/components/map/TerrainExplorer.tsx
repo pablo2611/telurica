@@ -4,7 +4,7 @@ import { landContextFromTags, type LandContext } from "@/features/terrain/visual
 import { type SeismicSurfaceMetric } from "@/features/terrain/seismic-context";
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import type { GeoJSONSource, Map as MLMap, Marker } from "maplibre-gl";
-import { BASE_STYLE, PANAMA_BOUNDS } from "./SeismicMap";
+import { BASE_STYLE, LABEL_LAYER_IDS, PANAMA_BOUNDS } from "./SeismicMap";
 import { faultsGeoJSON } from "@/data/tectonics";
 import { nearestRegionalFault, slopeZoneGeoJSON, type SlopeZone, type TerrainPoint } from "@/features/terrain/assessment";
 import type { SeismicEvent } from "@/features/seismic/types";
@@ -59,8 +59,8 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
         ml.setWorkerUrl(worker.default);
         // Limit native satellite requests to a consistently available resolution;
         // closer views overzoom those images instead of requesting missing imagery.
-        const style = { ...BASE_STYLE, glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf", layers: BASE_STYLE.layers.filter(layer => layer.id !== "hill"), sources: { ...BASE_STYLE.sources,
-          sat: { ...BASE_STYLE.sources.sat, maxzoom: 16 }, labels: { ...BASE_STYLE.sources.labels, maxzoom: 16 } } };
+        const style = { ...BASE_STYLE, layers: BASE_STYLE.layers.filter(layer => layer.id !== "hill"), sources: { ...BASE_STYLE.sources,
+          sat: { ...BASE_STYLE.sources.sat, maxzoom: 16 } } };
         instance = new ml.Map({ container: host.current, style: style as never, bounds: PANAMA_BOUNDS,
           fitBoundsOptions: { padding: 24 }, maxBounds: [[-84.2, 5.8], [-76.2, 11]], maxZoom: 20, maxPitch: 0, pitch: 0, bearing: 0, dragRotate: false, pitchWithRotate: false, touchZoomRotate: true, touchPitch: false, scrollZoom: true,
           attributionControl: { compact: true }, cooperativeGestures: false, fadeDuration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
@@ -164,7 +164,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
     const instance = map.current;
     if (!ready || !instance) return;
     instance.setLayoutProperty("sat", "visibility", satellite ? "visible" : "none");
-    instance.setLayoutProperty("labels", "visibility", satellite ? "visible" : "none");
+    for (const id of LABEL_LAYER_IDS) instance.setLayoutProperty(id, "visibility", satellite ? "visible" : "none");
     instance.setLayoutProperty("dark", "visibility", satellite ? "none" : "visible");
     if (!instance.getLayer("terrain-building-fill")) instance.addLayer({ id: "terrain-building-fill", type: "fill", source: "city", "source-layer": "building", minzoom: 14.5, paint: { "fill-color": cssColor("--primary"), "fill-opacity": .24 } });
     if (!instance.getLayer("terrain-buildings")) instance.addLayer({ id: "terrain-buildings", type: "line", source: "city", "source-layer": "building", minzoom: 14.5, paint: { "line-color": cssColor("--primary"), "line-width": 1.3, "line-opacity": .9 } });

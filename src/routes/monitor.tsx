@@ -6,6 +6,7 @@ import { SeismicMap, MagLegend, type MapLayers, type MapView } from "@/component
 import { EventDetail, MagValue, PeriodSwitch, magBg } from "@/components/seismic/bits";
 import { LiveBadge } from "@/components/seismic/live";
 import { useSeismicPeriod } from "@/features/seismic/queries";
+import { DataCompleteness } from "@/components/seismic/DataCompleteness";
 import { PERIODS, periodById, type PeriodId } from "@/features/seismic/periods";
 import { fmtDate, fmtNum, fmtRelative, fmtTime, placeOf } from "@/features/seismic/format";
 import { Slider } from "@/components/ui/slider";
@@ -139,6 +140,7 @@ function Monitor() {
               {isLoading ? "Consultando fuentes…" : isError ? "Error al consultar las fuentes" : data ? `${fmtNum(visible.length)} eventos · ${periodById(period).long}` : ""}
               {isFetching && !isLoading && " · actualizando"}
             </p>
+            <DataCompleteness data={data} loading={isLoading} className="mt-2 text-xs" />
           </div>
           <button type="button" onClick={() => setToolsOpen((v) => !v)} className="rounded-sm p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-expanded={toolsOpen} aria-label="Mostrar u ocultar herramientas">
             <Layers className="size-4" />

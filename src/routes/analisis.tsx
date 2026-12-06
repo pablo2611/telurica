@@ -9,6 +9,7 @@ import { EChart } from "@/components/charts/EChart";
 import { baseChart } from "@/components/charts/theme";
 import { PeriodSwitch } from "@/components/seismic/bits";
 import { useSeismicPeriod, useSeismicRange } from "@/features/seismic/queries";
+import { DataCompleteness } from "@/components/seismic/DataCompleteness";
 import { periodById, periodStart, type PeriodId } from "@/features/seismic/periods";
 import { byProvince, countByDay, histogram, summarize } from "@/features/seismic/stats";
 import { fmtNum } from "@/features/seismic/format";
@@ -115,6 +116,7 @@ function Analisis() {
           </div>
         </div>
       </header>
+      <div className="mx-auto max-w-[1600px] px-4 pt-4 lg:px-8"><DataCompleteness data={data} loading={isLoading} /></div>
 
       {/* Cifras calculadas */}
       <section className="mx-auto max-w-[1600px] px-4 lg:px-8">

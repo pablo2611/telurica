@@ -88,3 +88,35 @@ export function nearestProvince(lon: number, lat: number): string | null {
 }
 
 export const PROVINCE_NAMES = geo.provinces.map((p) => p.name).sort((a, b) => a.localeCompare(b, "es"));
+
+/** Segmentos del límite nacional que son costa (no frontera terrestre con Costa Rica o Colombia). Se calcula una vez. */
+let coastSegments: [number[], number[]][] | null = null;
+function coast(): [number[], number[]][] {
+  if (coastSegments) return coastSegments;
+  // Rejilla de vértices de los países vecinos (celdas de 0,05°) para descartar la frontera terrestre.
+  const cell = (lon: number, lat: number) => `${Math.floor(lon * 20)}:${Math.floor(lat * 20)}`;
+  const near = new Set<string>();
+  for (const n of geo.neighbors) for (const poly of n.coordinates) for (const ring of poly) for (const [x = 0, y = 0] of ring) near.add(cell(x, y));
+  const isBorder = (lon: number, lat: number) => {
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (near.has(cell(lon + dx * 0.05, lat + dy * 0.05))) return true;
+    return false;
+  };
+  coastSegments = [];
+  for (const poly of geo.adm0.coordinates) for (const ring of poly) for (let i = 1; i < ring.length; i++) {
+    const a = ring[i - 1]!, b = ring[i]!;
+    if (!isBorder((a[0]! + b[0]!) / 2, (a[1]! + b[1]!) / 2)) coastSegments.push([a, b]);
+  }
+  return coastSegments;
+}
+
+/** Distancia aproximada (km) a la línea de costa de Panamá (excluye fronteras terrestres). Escala regional. */
+export function coastDistanceKm(lon: number, lat: number): number {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), ky = 110.57;
+  let best = Infinity;
+  for (const [a, b] of coast()) {
+    const ax = (a[0]! - lon) * kx, ay = (a[1]! - lat) * ky, dx = (b[0]! - a[0]!) * kx, dy = (b[1]! - a[1]!) * ky;
+    const len2 = dx * dx + dy * dy, t = len2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}

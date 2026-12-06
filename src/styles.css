@@ -234,7 +234,7 @@
 }
 @utility pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 @utility glass {
-  background: color-mix(in oklab, var(--background) 72%, transparent);
+  background: color-mix(in oklab, var(--background) 86%, transparent);
   backdrop-filter: blur(14px) saturate(1.3);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
@@ -938,7 +938,7 @@
 .terrain-construction-answer { display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid var(--border); border-inline-start: 4px solid var(--warn); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; background: var(--surface); }
 .terrain-answer-status { font-size: 13px; color: var(--warn); font-weight: 650; }
 .terrain-construction-answer h2 { font-size: 21px; margin: 5px 0; line-height: 1.4; }
-.terrain-construction-answer h2 strong { color: var(--warn); }
+.terrain-construction-answer h2 strong:not([class]) { color: var(--warn); }
 .terrain-construction-answer p { font-size: 15px; line-height: 1.6; max-width: 780px; }
 .terrain-construction-answer > button { min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; white-space: nowrap; font-size: 15px; }
 .terrain-controls .terrain-context { margin-top: 12px; padding-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -982,6 +982,7 @@
 @media print { .terrain-tabs-list, .terrain-construction-answer, .terrain-view-panel[data-view=map], .terrain-view-panel[data-view=evaluation] { display: none !important; } .terrain-view-panel[data-view=studies][hidden] { display: block !important; } }
 .terrain-compact-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 20px max(20px, calc((100vw - 1424px) / 2)) 100px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
 .terrain-compact-footer > div { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (min-width:1024px) { .terrain-compact-footer { padding-bottom: 24px; } }
 .terrain-compact-footer a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 /* Tailwind's base-layer [hidden] rule is important; print must override it in that layer. */
 @layer base { @media print { .terrain-view-panel[data-view=studies][hidden] { display: block !important; } } }
@@ -1021,7 +1022,8 @@
  .monitor-timeline { flex: none; }
 }
 @media (max-width:600px) { .monitor-timeline-dates > span:nth-child(2), .monitor-timeline-dates > span:nth-child(3), .monitor-timeline-dates > span:nth-child(5) { display: none; } .monitor-timeline-title { display: block; } .monitor-timeline-title > span { display: block; } }
-@media (min-width:1200px) and (max-width:1439px) { .monitor-workspace { block-size: calc(100dvh - 4rem - 5.5rem - env(safe-area-inset-bottom)); min-block-size: 0; } }
+/* La barra inferior móvil solo existe por debajo de 1024 px (lg). */
+@media (min-width:1024px) and (max-width:1199px) { .monitor-workspace, .monitor-workspace[data-tools-open=false] { padding-block-end: 0; } }
 .monitor-latest { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding: 4px 20px; font-size: 15px; }
 .monitor-latest > span { flex: none; white-space: nowrap; }
 .monitor-latest > button { flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; text-align: start; }
@@ -1048,3 +1050,10 @@
 .fault-source-grid article { padding: 1.25rem; border: 1px solid var(--hairline); border-radius: 1rem; }
 .fault-source-grid h3 { font-size: 1.2rem; margin-block: .75rem; }
 .fault-source-grid p { font-size: 1rem; line-height: 1.65; }
+
+/* Controles táctiles del mapa: 40 px en pantallas táctiles (antes 29 px). */
+@media (pointer: coarse) {
+  .maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
+}
+/* "Mi ubicación" no se parte en dos líneas */
+.terrain-location { white-space: nowrap; }

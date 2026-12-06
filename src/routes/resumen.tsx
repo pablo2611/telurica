@@ -8,6 +8,7 @@ import { MagValue, StateDot, ZoneTag } from "@/components/seismic/bits";
 import { LiveBadge, LiveFeed, useTick } from "@/components/seismic/live";
 import { BlurText, CountUp, DecryptedText, GradientText, SeismoWaves, ShinyText, SpotlightCard, StarBorder } from "@/components/reactbits";
 import { useSeismicPeriod } from "@/features/seismic/queries";
+import { DataCompleteness } from "@/components/seismic/DataCompleteness";
 import { useRealtime } from "@/features/seismic/realtime";
 import { summarize } from "@/features/seismic/stats";
 import { SOURCE_LABEL, fmtDate, fmtDepth, fmtNum, fmtRelative, fmtTime, placeOf } from "@/features/seismic/format";
@@ -87,6 +88,7 @@ function Resumen() {
             <div className="mt-8 min-h-[3rem]">
               {isLoading && <ShinyText className="meta">Consultando USGS y EMSC…</ShinyText>}
               {isError && <p className="text-sm text-destructive">No se pudieron consultar las fuentes: {(error as Error).message}</p>}
+              <DataCompleteness data={data} className="mt-3" />
               {data && (
                 <div className="flex flex-wrap gap-x-5 gap-y-2 meta">
                   {data.sources

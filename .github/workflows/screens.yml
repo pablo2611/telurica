@@ -1,0 +1,46 @@
+name: Capturas responsive
+on:
+  workflow_dispatch:
+  pull_request:
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Instalar navegador
+        run: |
+          npm install --prefix /tmp/screens playwright@1.56.1
+          /tmp/screens/node_modules/.bin/playwright install --with-deps chromium
+      - name: Capturar todas las rutas en 5 anchos
+        env:
+          SCREENS_BROWSER_MODULE: /tmp/screens/node_modules/playwright/index.mjs
+        run: |
+          npm run start > /tmp/screens.log 2>&1 &
+          trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+          node src/test/screens-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: test-results/screens/
+      - name: Publicar capturas en la rama ci-screens (solo ejecución manual)
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd test-results/screens
+          git init -q && git checkout -q -b ci-screens
+          git add . && git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Capturas del run ${{ github.run_id }} (${{ github.sha }})"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" ci-screens
