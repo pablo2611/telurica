@@ -6,7 +6,7 @@ concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   screens:
     runs-on: ubuntu-24.04
@@ -35,3 +35,12 @@ jobs:
         with:
           name: screens
           path: test-results/screens/
+      - name: Publicar capturas en la rama ci-screens (solo ejecución manual)
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd test-results/screens
+          git init -q && git checkout -q -b ci-screens
+          git add . && git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Capturas del run ${{ github.run_id }} (${{ github.sha }})"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" ci-screens
