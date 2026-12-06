@@ -1,5 +1,5 @@
 [
-  { "id": "intro", "chapter": "Introducción", "caption": "Cómo configurar las alertas de Telúrica", "say": "Hola. En un minuto te enseño a configurar las alertas de sismos de Telúrica, paso a paso." },
+  { "id": "intro", "chapter": "Introducción", "caption": "Cómo configurar las alertas de Telúrica", "say": "Hola. En minuto y medio te enseño a configurar las alertas de sismos de Telúrica, paso a paso." },
   { "id": "open", "chapter": "Abrir Alertas", "caption": "1. Abre «Alertas» en el menú", "say": "Primero, abre la sección Alertas en el menú de arriba." },
   { "id": "master", "chapter": "Activar alertas", "caption": "2. Activa el interruptor principal", "say": "Activa el interruptor principal. Desde ahora te avisaremos mientras la web esté abierta, aunque estés en otra pestaña." },
   { "id": "style", "chapter": "Elegir el sonido", "caption": "3. Elige cómo quieres que suene", "say": "Elige cómo quieres que suene. Hay tres estilos: campana, pulso y sirena. Al elegir uno, escuchas una muestra." },

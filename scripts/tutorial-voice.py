@@ -48,7 +48,7 @@ def mix(folder: str, public: str) -> None:
         start = step["t"]; end = start + narration[step["id"]]["ms"] / 1000
         vtt += [str(i), f"{stamp(start)} --> {stamp(end)}", step["say"], ""]
     (dest / "alertas.vtt").write_text("\n".join(vtt), encoding="utf-8")
-    chapters = [{"t": s["t"], "label": s["label"]} for s in timeline]
+    chapters = [{"t": 0 if i == 0 else s["t"], "label": s["label"]} for i, s in enumerate(timeline)]
     (dest / "alertas.json").write_text(json.dumps(chapters, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Montaje listo: {len(timeline)} pasos, {duration_ms(dest / 'alertas.mp4') / 1000:.1f} s")
 

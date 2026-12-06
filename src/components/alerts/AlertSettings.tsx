@@ -191,7 +191,7 @@ export function Rules({ prefs, update, events }: { prefs: AlertPrefs; update: Up
 export function Tutorial() {
   return (
     <section className="al-tutorial" aria-labelledby="al-tutorial-title">
-      <h2 id="al-tutorial-title">Cómo configurarlas en un minuto</h2>
+      <h2 id="al-tutorial-title">Cómo configurarlas, paso a paso</h2>
       <TutorialPlayer title="Ver el tutorial" />
     </section>
   );
