@@ -45,12 +45,31 @@ export const PANAMA_BOUNDS: [[number, number], [number, number]] = [[-83.2, 6.9]
 const esri = (s: string) => [`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`];
 const DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
 /** Estilo base: imágenes satelitales Esri + etiquetas, mapa oscuro OpenStreetMap y relieve AWS Terrain Tiles (terrarium). */
+const NAME_ES = ["coalesce", ["get", "name:es"], ["get", "name"]];
+const LABEL_HALO = { "text-color": "#f3efe6", "text-halo-color": "rgba(6,14,17,0.92)", "text-halo-width": 1.6, "text-halo-blur": 0.4 };
+/** Capas de etiquetas (agua, países y poblaciones). Se muestran u ocultan juntas con el mapa base. */
+export const LABEL_LAYERS = [
+  { id: "labels-water", type: "symbol" as const, source: "omt", "source-layer": "water_name", minzoom: 4,
+    layout: { "text-field": NAME_ES, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, 11, 9, 14], "text-letter-spacing": 0.08, "text-max-width": 8 },
+    paint: { ...LABEL_HALO, "text-color": "#a9dfe6" } },
+  { id: "labels-country", type: "symbol" as const, source: "omt", "source-layer": "place", filter: ["==", ["get", "class"], "country"], maxzoom: 9,
+    layout: { "text-field": NAME_ES, "text-font": ["Noto Sans Regular"], "text-size": 13, "text-transform": "uppercase", "text-letter-spacing": 0.15 },
+    paint: { ...LABEL_HALO, "text-color": "rgba(243,239,230,0.8)" } },
+  { id: "labels-place", type: "symbol" as const, source: "omt", "source-layer": "place", minzoom: 5,
+    filter: ["match", ["get", "class"], ["city", "town"], true, ["village"], [">=", ["zoom"], 10], ["suburb", "neighbourhood", "hamlet"], [">=", ["zoom"], 12], false],
+    layout: { "text-field": NAME_ES, "text-font": ["Noto Sans Regular"], "text-size": ["match", ["get", "class"], "city", 14, "town", 12.5, 11.5], "text-max-width": 8, "text-padding": 4, "symbol-sort-key": ["match", ["get", "class"], "city", 0, "town", 1, 2] },
+    paint: LABEL_HALO },
+];
+export const LABEL_LAYER_IDS = LABEL_LAYERS.map((l) => l.id);
+
 export const BASE_STYLE = {
   version: 8 as const,
+  // Fuentes de OpenFreeMap (incluyen Noto Sans Regular, usada por todas las etiquetas).
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
     sat: { type: "raster" as const, tiles: esri("World_Imagery"), tileSize: 256, maxzoom: 19, attribution: "Imágenes © Esri, Maxar, Earthstar Geographics" },
-    // Etiquetas de OpenStreetMap vía CARTO: nombres locales en español ("Ciudad de Panamá", "Golfo de Panamá").
-    labels: { type: "raster" as const, tiles: ["a", "b", "c", "d"].map((x) => `https://${x}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: "Etiquetas © OpenStreetMap · © CARTO" },
+    // Etiquetas vectoriales de OpenStreetMap (OpenFreeMap, sin clave): nombres en español cuando existen.
+    omt: { type: "vector" as const, url: "https://tiles.openfreemap.org/planet", attribution: "© OpenStreetMap · OpenMapTiles · OpenFreeMap" },
     dark: { type: "raster" as const, tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" },
     dem: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13, attribution: "Relieve: AWS Terrain Tiles" },
     demhs: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13 },
@@ -61,7 +80,7 @@ export const BASE_STYLE = {
     { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -1, "raster-brightness-max": 0.42, "raster-brightness-min": 0.02, "raster-contrast": 0.15 } },
     // El satélite ya muestra el relieve: el sombreado solo se activa con el mapa oscuro (menos descargas iniciales).
     { id: "hill", type: "hillshade" as const, source: "demhs", layout: { visibility: "none" as const }, paint: { "hillshade-exaggeration": 0.5 } },
-    { id: "labels", type: "raster" as const, source: "labels", paint: { "raster-opacity": 0.9 } },
+    ...LABEL_LAYERS,
   ],
 };
 const TERRAIN = { source: "dem", exaggeration: 1.6 };
@@ -321,7 +340,7 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
     const vis = (on: boolean) => (on ? "visible" : "none");
     const sat = v.basemap === "satellite";
     map.setLayoutProperty("sat", "visibility", vis(sat));
-    map.setLayoutProperty("labels", "visibility", vis(sat));
+    for (const id of LABEL_LAYER_IDS) map.setLayoutProperty(id, "visibility", vis(sat));
     map.setLayoutProperty("dark", "visibility", vis(!sat));
     map.setLayoutProperty("hill", "visibility", vis(!sat));
     for (const l of ["f-glow", "f-lim", "f-cor", "f-focus"]) map.setLayoutProperty(l, "visibility", vis(v.faults));

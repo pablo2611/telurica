@@ -28,7 +28,7 @@ Referencias: [USGS, factores de sacudida y distinción amenaza/riesgo](https://w
 | Servicio | URL | Uso |
 |---|---|---|
 | Esri World Imagery | `server.arcgisonline.com/.../World_Imagery/MapServer/tile/{z}/{y}/{x}` | Vista satelital |
-| Esri Reference | `.../Reference/World_Boundaries_and_Places/...` | Etiquetas sobre satélite |
+| OpenFreeMap (vectorial) | `tiles.openfreemap.org/planet` + fuentes `tiles.openfreemap.org/fonts` | Etiquetas en español (name:es) sobre el satélite, sin clave |
 | OpenStreetMap | `tile.openstreetmap.org/{z}/{x}/{y}.png` | Mapa oscuro con tratamiento raster en el navegador |
 | AWS Terrain Tiles | `s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | Relieve 3D (terrarium) |
 
