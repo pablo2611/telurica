@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { TutorialPlayer } from "./TutorialPlayer";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, BellOff, BellRing, Globe, Mountain, Play, Plus, Smartphone, Trash2, Volume2, VolumeX, Waves } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -186,39 +187,12 @@ export function Rules({ prefs, update, events }: { prefs: AlertPrefs; update: Up
   );
 }
 
-export interface Chapter { t: number; label: string }
-
-/** Vídeo tutorial grabado con la web real; los capítulos saltan a cada paso. */
+/** Vídeo tutorial narrado, grabado con la web real. */
 export function Tutorial() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [chapters, setChapters] = useState<Chapter[]>([]);
-  const [now, setNow] = useState(0);
-  const [missing, setMissing] = useState(false);
-  useEffect(() => {
-    fetch("/tutorial/alertas.json").then((r) => (r.ok ? r.json() : [])).then((c: Chapter[]) => setChapters(Array.isArray(c) ? c : [])).catch(() => undefined);
-  }, []);
-  const active = chapters.reduce((acc, c, i) => (now >= c.t ? i : acc), 0);
   return (
     <section className="al-tutorial" aria-labelledby="al-tutorial-title">
-      <h2 id="al-tutorial-title">Cómo configurarlas en un minuto</h2>
-      {missing ? <p className="al-empty">El vídeo no está disponible ahora mismo. Sigue los pasos de esta página: activa las alertas, elige el sonido y crea una regla.</p> : (
-        <video ref={video} controls preload="metadata" playsInline poster="/tutorial/alertas.jpg" onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}>
-          <source src="/tutorial/alertas.mp4" type="video/mp4" />
-          {/* Si la última fuente falla, ninguna se pudo cargar. */}
-          <source src="/tutorial/alertas.webm" type="video/webm" onError={() => setMissing(true)} />
-        </video>
-      )}
-      {chapters.length > 0 && !missing && (
-        <ol className="al-chapters">
-          {chapters.map((c, i) => (
-            <li key={c.t}>
-              <button type="button" aria-current={i === active ? "step" : undefined} onClick={() => { if (video.current) { video.current.currentTime = c.t; void video.current.play(); } }}>
-                <span className="num">{Math.floor(c.t / 60)}:{String(Math.floor(c.t % 60)).padStart(2, "0")}</span>{c.label}
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
+      <h2 id="al-tutorial-title">Cómo configurarlas, paso a paso</h2>
+      <TutorialPlayer title="Ver el tutorial" />
     </section>
   );
 }
