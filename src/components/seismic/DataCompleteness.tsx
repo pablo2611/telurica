@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Clock, Loader2 } from "lucide-react";
 import type { SeismicPayload } from "@/features/seismic/types";
 import { missingSources, staleSources } from "@/features/seismic/completeness";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,13 @@ export function DataCompleteness({ data, loading, className }: { data: SeismicPa
   }
   const missing = missingSources(data), stale = staleSources(data);
   if (!missing.length && !stale.length) return null;
+  // Una agencia lenta con datos recientes de respaldo no es una falla: aviso discreto.
+  if (!missing.length) return (
+    <p role="status" className={cn("flex items-start gap-2 text-xs text-muted-foreground", className)}>
+      <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+      <span>{stale.map((s) => `${s.name} tarda en responder; se usan sus datos de ${s.note.match(/hace \d+ min/)?.[0] ?? "hace unos minutos"}`).join(" · ")}. Se actualiza solo.</span>
+    </p>
+  );
   return (
     <p role="status" className={cn("flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-foreground", className)}>
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" />

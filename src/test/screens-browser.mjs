@@ -8,7 +8,7 @@ await mkdir(out, { recursive: true });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(origin + "/resumen")).ok) break; } catch { /* arrancando */ } await new Promise((r) => setTimeout(r, 500)); }
 
 const routes = ["resumen", "monitor", "terrenos", "tectonica", "historial", "analisis", "alertas", "savia", "educacion", "fuentes"];
-const widths = [[375, 812], [768, 1024], [1024, 768], [1280, 800], [1440, 900]];
+const widths = [[375, 812], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1000]];
 const audit = () => {
   const W = innerWidth, over = [], small = [];
   const clipped = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll|hidden|clip)/.test(s.overflowX)) return true; } return false; };

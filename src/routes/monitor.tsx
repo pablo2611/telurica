@@ -148,7 +148,7 @@ function Monitor() {
         </div>
         {toolsOpen && (
           <div className="monitor-tools-body space-y-5">
-            <PeriodSwitch className="flex flex-wrap" value={period} onChange={setPeriod} options={["24h", "7d", "30d", "90d", "365d"]} />
+            <PeriodSwitch compact className="grid w-full" value={period} onChange={setPeriod} options={["24h", "7d", "30d", "90d", "365d"]} />
             <div>
               <div className="flex justify-between text-sm"><label htmlFor="minmag">Magnitud mínima</label><span className="num font-mono">{minMag === 0 ? "Todas" : `≥ ${minMag.toFixed(1)}`}</span></div>
               <Slider id="minmag" className="mt-3" min={0} max={6} step={0.5} value={[minMag]} onValueChange={(v) => setMinMag(v[0] ?? 0)} aria-label="Magnitud mínima" />
