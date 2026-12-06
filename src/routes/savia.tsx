@@ -117,7 +117,7 @@ function Savia() {
   return (
     <main className="savia-page savia-studio">
       <header className="savia-topline">
-        <span><span className="savia-signal" aria-hidden="true" /> Savia · Telúrica</span>
+        <span className="whitespace-nowrap"><span className="savia-signal" aria-hidden="true" /> Savia · Telúrica</span>
         <div className="savia-top-actions">
           <button type="button" className="savia-clear" disabled={!hydrated || (!engaged && !question)} onClick={() => stop(true)}><Trash2 className="size-4" aria-hidden="true" /> Limpiar chat</button>
         <Link to="/fuentes"><ShieldCheck className="size-4" aria-hidden="true" /> Fuentes de los datos</Link></div>

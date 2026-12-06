@@ -96,7 +96,7 @@ function Historial() {
           <label className="flex flex-col gap-1 meta">Desde<input type="date" className={field} value={from} max={to} min={daysAgo(400)} onChange={(e) => { setFrom(e.target.value); reset(); }} /></label>
           <label className="flex flex-col gap-1 meta">Hasta<input type="date" className={field} value={to} min={from} max={today()} onChange={(e) => { setTo(e.target.value); reset(); }} /></label>
           <button type="button" className="col-span-2 flex min-h-11 items-center justify-between rounded-md border border-border px-3 text-sm sm:hidden" aria-expanded={moreFilters} aria-controls="historial-more-filters" onClick={() => setMoreFilters((v) => !v)}>
-            <span>{moreFilters ? "Menos filtros" : "Más filtros"}</span><span className="meta">magnitud, profundidad, fuente, zona</span>
+            <span className="shrink-0 whitespace-nowrap font-medium">{moreFilters ? "Menos filtros" : "Más filtros"}</span><span className="meta min-w-0 truncate pl-3 text-right">magnitud, profundidad, fuente…</span>
           </button>
           <div id="historial-more-filters" className={cn("col-span-2 grid-cols-2 gap-x-3 gap-y-3 sm:contents", moreFilters ? "grid" : "hidden")}>
           <label className="flex flex-col gap-1 meta">Mag. mín.<input inputMode="decimal" placeholder="—" className={cn(field, "w-20")} value={minMag} onChange={(e) => { setMinMag(e.target.value); reset(); }} /></label>
@@ -139,11 +139,11 @@ function Historial() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="border-b border-foreground/30 meta">
+            <thead className="whitespace-nowrap border-b border-foreground/30 meta">
               <tr>
                 <th className="py-2 pr-4 font-normal"><button type="button" onClick={() => toggleSort("time")} className="hover:text-foreground">Fecha y hora <SortIcon k="time" /></button></th>
-                <th className="pr-4 font-normal"><button type="button" onClick={() => toggleSort("mag")} className="hover:text-foreground">Magnitud <SortIcon k="mag" /></button></th>
-                <th className="pr-4 font-normal"><button type="button" onClick={() => toggleSort("depth")} className="hover:text-foreground">Profundidad <SortIcon k="depth" /></button></th>
+                <th className="pr-4 font-normal"><button type="button" onClick={() => toggleSort("mag")} className="hover:text-foreground"><span className="sm:hidden">Mag.</span><span className="hidden sm:inline">Magnitud</span> <SortIcon k="mag" /></button></th>
+                <th className="pr-4 font-normal"><button type="button" onClick={() => toggleSort("depth")} className="hover:text-foreground"><span className="sm:hidden">Prof.</span><span className="hidden sm:inline">Profundidad</span> <SortIcon k="depth" /></button></th>
                 <th className="pr-4 font-normal">Ubicación</th>
                 <th className="pr-4 font-normal">Tipo</th>
                 <th className="pr-4 font-normal">Fuentes</th>
