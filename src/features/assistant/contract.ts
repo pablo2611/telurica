@@ -45,7 +45,7 @@ export interface AssistantReply {
   activity?: SpatialActivity;
   sources: { name: string; url: string; state: string }[];
   mapTruncated: boolean;
-  terrainContext?: { latitude: number; longitude: number; radiusKm: number; count: number; maxMagnitude: number | null; faultName: string | null; faultDistanceKm: number | null; ground?: "unknown" | "rock" | "soft" | "fill"; projectType?: "unspecified" | "home" | "building" | "business" };
+  terrainContext?: { latitude: number; longitude: number; radiusKm: number; count: number; maxMagnitude: number | null; faultName: string | null; faultDistanceKm: number | null; ground?: "unknown" | "rock" | "soft" | "fill"; projectType?: import("@/features/terrain/construction").ConstructionUse };
 }
 
 export const SUGGESTIONS = [
