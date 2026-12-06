@@ -75,9 +75,9 @@ export const BASE_STYLE = {
     demhs: { type: "raster-dem" as const, tiles: DEM_TILES, tileSize: 256, encoding: "terrarium" as const, maxzoom: 13 },
   },
   layers: [
-    { id: "bg", type: "background" as const, paint: { "background-color": "#eef3f6" } },
+    { id: "bg", type: "background" as const, paint: { "background-color": "#0b1519" } },
     { id: "sat", type: "raster" as const, source: "sat", paint: { "raster-contrast": 0.08, "raster-fade-duration": 200 } },
-    { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -0.55, "raster-brightness-max": 1, "raster-brightness-min": 0.12, "raster-contrast": -0.05 } },
+    { id: "dark", type: "raster" as const, source: "dark", layout: { visibility: "none" as const }, paint: { "raster-fade-duration": 200, "raster-saturation": -1, "raster-brightness-max": 0.42, "raster-brightness-min": 0.02, "raster-contrast": 0.15 } },
     // El satélite ya muestra el relieve: el sombreado solo se activa con el mapa oscuro (menos descargas iniciales).
     { id: "hill", type: "hillshade" as const, source: "demhs", layout: { visibility: "none" as const }, paint: { "hillshade-exaggeration": 0.5 } },
     ...LABEL_LAYERS,
@@ -445,7 +445,7 @@ export function MagLegend({ className }: { className?: string }) {
   ];
   return (
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 meta", className)}>
-      <span className="text-foreground/80">Magnitud</span>
+      <span className="text-foreground">Magnitud</span>
       {bands.map((b) => (
         <span key={b.l} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-full", b.c)} />{b.l}</span>
       ))}

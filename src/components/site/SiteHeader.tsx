@@ -39,7 +39,7 @@ export function Logo() {
   );
 }
 
-const navLink = "group relative block whitespace-nowrap rounded-full px-3 py-1.5 text-[0.95rem] text-foreground/85 transition-colors hover:text-foreground data-[status=active]:text-primary-foreground";
+const navLink = "group relative block whitespace-nowrap rounded-full px-3 py-1.5 text-[0.95rem] text-foreground transition-colors hover:text-foreground data-[status=active]:text-primary-foreground";
 
 /** Menú "Más" del escritorio: secciones secundarias en un desplegable accesible. */
 function DesktopMore() {
@@ -47,7 +47,7 @@ function DesktopMore() {
   const active = DESKTOP_MORE.some((n) => path.startsWith(n.to));
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 text-[0.95rem] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary text-primary-foreground" : "text-foreground/85")}>
+      <DropdownMenuTrigger className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 text-[0.95rem] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary text-primary-foreground" : "text-foreground")}>
         Más <ChevronDown className="size-4" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64 border-hairline bg-background/95 p-1.5 backdrop-blur">

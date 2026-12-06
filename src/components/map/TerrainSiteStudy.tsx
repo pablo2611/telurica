@@ -111,7 +111,7 @@ export function TerrainSiteStudy({ study, loading, error }: { study: SiteStudy |
                 <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold capitalize", PRIORITY_STYLE[item.priority])}>{item.priority}</span>
               </div>
               <p className="mt-2 text-sm leading-relaxed">{item.detail}</p>
-              <p className="mt-1 text-sm text-muted-foreground"><strong className="font-medium text-foreground/80">Por qué aquí:</strong> {item.why}</p>
+              <p className="mt-1 text-sm text-muted-foreground"><strong className="font-medium text-foreground">Por qué aquí:</strong> {item.why}</p>
             </li>
           ))}
         </ol>
