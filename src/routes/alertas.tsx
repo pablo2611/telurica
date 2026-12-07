@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { History, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
-import { Channels, MasterSwitch, Rules, Tutorial } from "@/components/alerts/AlertSettings";
+import { Channels, MasterSwitch, Rules } from "@/components/alerts/AlertSettings";
 import { MagValue } from "@/components/seismic/bits";
 import { playAlertSound, type AlertLevel } from "@/features/seismic/alert-sound";
 import { clearLog, setPrefs, useAlertLog, usePrefs } from "@/features/seismic/alert-store";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/alertas")({
   head: () => ({
     meta: [
       { title: "Alertas de sismos · Telúrica" },
-      { name: "description", content: "Recibe avisos con sonido y notificación cuando USGS o EMSC publiquen un sismo en Panamá que cumpla tus reglas. Incluye vídeo tutorial." },
+      { name: "description", content: "Recibe avisos con sonido y notificación cuando USGS o EMSC publiquen un sismo en Panamá que cumpla tus reglas." },
       { property: "og:title", content: "Alertas de sismos en Panamá" },
       { property: "og:description", content: "Avisos configurables por magnitud, zona, provincia y profundidad." },
       { property: "og:type", content: "website" },
@@ -62,9 +62,11 @@ function Alertas() {
         <div className="al-hero-text">
           <h1>Alertas de sismos</h1>
           <p>Te avisamos con sonido y notificación en cuanto USGS o EMSC publican un sismo que cumple tus reglas. Todo se guarda en este navegador, sin cuentas.</p>
-          <MasterSwitch prefs={prefs} update={update} onTest={onTest} />
+          <ol className="al-steps" aria-label="Cómo empezar">
+            <li>Activa las alertas</li><li>Elige el sonido</li><li>Añade una regla</li><li>Pulsa «Probar alerta»</li>
+          </ol>
         </div>
-        <Tutorial />
+        <MasterSwitch prefs={prefs} update={update} onTest={onTest} />
       </header>
 
       <aside className="al-official">
