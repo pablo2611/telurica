@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, MoreHorizontal } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DESKTOP_MORE, DESKTOP_NAV, NAV, PRIMARY_NAV, SECONDARY_NAV } from "./nav-items";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useSeismicPeriod } from "@/features/seismic/queries";
@@ -39,15 +40,17 @@ export function Logo() {
   );
 }
 
-const navLink = "group relative block whitespace-nowrap rounded-full px-3 py-1.5 text-[0.95rem] text-foreground transition-colors hover:text-foreground data-[status=active]:text-primary-foreground";
+const navLink = "relative z-10 block whitespace-nowrap rounded-full px-3 py-1.5 text-[0.95rem] text-foreground transition-colors duration-300 hover:bg-foreground/8 data-[nav-active=true]:text-primary-foreground data-[nav-active=true]:hover:bg-transparent";
+
+const isActivePath = (path: string, to: string) => path === to || path.startsWith(`${to}/`);
 
 /** Menú "Más" del escritorio: secciones secundarias en un desplegable accesible. */
 function DesktopMore() {
   const path = useRouterState({ select: (st) => st.location.pathname });
-  const active = DESKTOP_MORE.some((n) => path.startsWith(n.to));
+  const active = DESKTOP_MORE.some((n) => isActivePath(path, n.to));
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 text-[0.95rem] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary text-primary-foreground" : "text-foreground")}>
+      <DropdownMenuTrigger data-nav-active={active} className={cn(navLink, "flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-primary")}>
         Más <ChevronDown className="size-4" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64 border-hairline bg-background/95 p-1.5 backdrop-blur">
@@ -64,25 +67,51 @@ function DesktopMore() {
   );
 }
 
+/**
+ * Indicador del menú: un único elemento que nunca se desmonta, mide el enlace activo
+ * y se desliza hasta él. Evita los saltos de una pastilla que se crea y destruye en cada
+ * enlace (layoutId) cuando la página cambia de altura o de desplazamiento al navegar.
+ */
+function useNavIndicator(path: string) {
+  const list = useRef<HTMLUListElement>(null);
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const measure = () => {
+      const active = el.querySelector<HTMLElement>('[data-nav-active="true"]');
+      setBox(active ? { x: active.offsetLeft, w: active.offsetWidth } : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    void document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [path]);
+  return { list, box };
+}
+
 export function SiteHeader() {
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  const { list, box } = useNavIndicator(path);
+  const reduced = useReducedMotion();
+  // La primera colocación es instantánea (sin deslizarse desde la izquierda al cargar).
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => { if (box && !placed) { const id = requestAnimationFrame(() => setPlaced(true)); return () => cancelAnimationFrame(id); } }, [box, placed]);
+  const instant = !placed || !!reduced;
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-background/88">
       <div className="mx-auto flex min-h-16 max-w-[1800px] items-center gap-3 px-4 py-2 lg:gap-5 lg:px-8">
         <Logo />
         <nav aria-label="Principal" className="hidden min-w-0 lg:block">
-          <ul className="flex items-center gap-0.5 rounded-full border border-hairline bg-surface/60 p-1">
+          <ul ref={list} className="relative flex items-center gap-0.5 rounded-full border border-hairline bg-surface/60 p-1">
+            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-primary"
+              initial={false}
+              animate={box ? { x: box.x, width: box.w, opacity: 1 } : { opacity: 0 }}
+              transition={instant ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36, mass: 0.8, opacity: { duration: 0.15 } }} />
             {DESKTOP_NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} className={navLink}>
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} />
-                      )}
-                      <span className="relative">{n.label}</span>
-                    </>
-                  )}
-                </Link>
+                <Link to={n.to} className={navLink} data-nav-active={isActivePath(path, n.to)}>{n.label}</Link>
               </li>
             ))}
             <li><DesktopMore /></li>
