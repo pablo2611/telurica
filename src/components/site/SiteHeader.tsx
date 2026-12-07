@@ -97,7 +97,11 @@ export function SiteHeader() {
   const reduced = useReducedMotion();
   // La primera colocación es instantánea (sin deslizarse desde la izquierda al cargar).
   const [placed, setPlaced] = useState(false);
-  useEffect(() => { if (box && !placed) { const id = requestAnimationFrame(() => setPlaced(true)); return () => cancelAnimationFrame(id); } }, [box, placed]);
+  useEffect(() => {
+    if (!box || placed) return undefined;
+    const id = requestAnimationFrame(() => setPlaced(true));
+    return () => cancelAnimationFrame(id);
+  }, [box, placed]);
   const instant = !placed || !!reduced;
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-background/88">
