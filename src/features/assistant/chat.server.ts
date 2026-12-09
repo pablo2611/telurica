@@ -1,4 +1,5 @@
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
+import { assistantHelp } from "./help";
 import { FAULT_RESEARCH, FAULT_STUDIES, faultResearchContext, IGC_REPORTS_URL } from "@/data/fault-research";
 import { constructionEvidence, CONSTRUCTION_USES } from "@/features/terrain/construction";
 import { loadSiteHistory } from "@/features/terrain/site-history.functions";
@@ -259,6 +260,11 @@ export async function handleAssistant(request: Request) {
     if (!origin || !ORIGINS.has(origin) || new URL(request.url).origin !== origin ||
       request.headers.get("sec-fetch-site") === "cross-site") throw new ChatError(403, "Abre Savia desde Telúrica.");
     const input = await readBody(request);
+    const help = !input.terrain && assistantHelp(input.question);
+    if (help) {
+      const now = new Date().toISOString();
+      return json({ answer: help, mode: "catalog", generatedAt: now, range: { start: now, end: now }, total: 0, maxMagnitude: null, provinces: [], days: [], events: [], sources: [], mapTruncated: false, presentation: { intent: "concept", views: [], tableKind: "events", chartKind: "daily", regions: [] } } satisfies AssistantReply);
+    }
     if (!input.terrain && !isSeismicQuestion([...input.history, input.question].join(" "))) throw new ChatError(422, "Puedo ayudarte con sismos, fuentes y estadísticas de Panamá. Prueba una pregunta sobre esos temas.");
     if (!isConfigured()) throw new ChatError(503, "El servicio de IA está temporalmente desconectado.");
     if (!request.headers.get("accept")?.includes("text/event-stream")) return json(await answer(input, request.signal, () => {}));

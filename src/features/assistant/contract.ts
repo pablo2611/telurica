@@ -1,4 +1,5 @@
 import { pointProblem } from "@/features/terrain/assessment";
+import { assistantHelp } from "./help";
 import { CONSTRUCTION_USE_IDS } from "@/features/terrain/construction";
 import type { SpatialActivity } from "@/features/seismic/spatial-activity";
 import { z } from "zod";
@@ -56,6 +57,7 @@ export const SUGGESTIONS = [
 ] as const;
 
 export function isSeismicQuestion(question: string) {
+  if (assistantHelp(question)) return true;
   return /constru|terreno|ladera|pendiente|licuefac|geot[eé]c|inundaci|tabla|mapa|gr[aá]fic|compara|resume|estad[ií]stic|datos|distribuc|fuente|bolet[ií]n|profundidad|intensidad|sism|terremot|tembl|epicentr|magnitud|tect[oó]nic|falla|tsunami|panam[aá]|chiriqu[ií]|veraguas|azuero|los santos|cocl[eé]|dari[eé]n|usgs|emsc|noaa|sinaproc|geociencia|cat[aá]logo|provinci|riesgo.*terreno/i.test(question);
 }
 

@@ -7,6 +7,7 @@ import { SUGGESTIONS, isSeismicQuestion, type AssistantReply, type ChatPhase, ty
 import { readAssistant } from "@/features/assistant/stream";
 import { requestedPeriod } from "@/features/assistant/presentation";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { assistantHelp } from "@/features/assistant/help";
 import { useQuery } from "@tanstack/react-query";
 import { getDailySuggestions } from "@/features/assistant/suggestions.functions";
 
@@ -72,7 +73,7 @@ function Savia() {
     if (active.current) return;
     const submitted = question.trim();
     const history = turns.slice(-4).map(turn => turn.question.slice(0, 3000));
-    if (!isSeismicQuestion([...history, submitted].join(" "))) {
+    if (!assistantHelp(submitted) && !isSeismicQuestion([...history, submitted].join(" "))) {
       setError("Pregúntame por los sismos, las fuentes o los datos de Panamá.");
       input.current?.focus();
       return;
