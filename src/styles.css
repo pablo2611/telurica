@@ -1375,3 +1375,11 @@
 .savia-map-legend i { inline-size: 12px; block-size: 12px; border-radius: 3px; }
 .savia-clean-map .maplibregl-ctrl-compass { display: none; }
 .savia-clean-map [role=status] { font-size: .875rem; white-space: nowrap; max-inline-size: calc(100% - 24px); }
+/* Scroll only the links: Vaul's bottom filler must not become scrollable space. */
+.mobile-sections-drawer { max-block-size: 85svh; overflow: hidden; margin-block-start: 0; }
+.mobile-sections-drawer::after { display: none; }
+.mobile-sections-drawer > div:first-child { flex-shrink: 0; }
+.mobile-sections-list { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mobile-sections-list > li { min-inline-size: 0; }
+.mobile-sections-list a > svg { flex-shrink: 0; }
+.mobile-sections-list a > span { min-inline-size: 0; overflow-wrap: anywhere; }

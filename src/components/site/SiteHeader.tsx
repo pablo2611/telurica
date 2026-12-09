@@ -156,11 +156,12 @@ export function MobileDock() {
               <MoreHorizontal className="size-5" aria-hidden="true" />
               Más
             </DrawerTrigger>
-            <DrawerContent className="pb-safe max-h-[90dvh] overflow-y-auto">
-              <DrawerHeader>
+            <DrawerContent className="mobile-sections-drawer pb-safe">
+              <DrawerHeader className="flex shrink-0 items-center justify-between text-left">
                 <DrawerTitle className="font-display text-xl">Más secciones</DrawerTitle>
+                <DrawerClose className="min-h-11 rounded-lg border border-hairline px-3 text-base">Cerrar</DrawerClose>
               </DrawerHeader>
-              <ul className="grid gap-2 px-4 pb-6">
+              <ul className="mobile-sections-list grid gap-2 px-4 pb-6">
                 {SECONDARY_NAV.map((n) => (
                   <li key={n.to}>
                     <DrawerClose asChild>
