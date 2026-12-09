@@ -174,7 +174,7 @@ function Savia() {
                   <div className="sv-prose">{turn.reply.answer.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
                   <SaviaResult reply={turn.reply} question={turn.question} />
                   <div className="sv-meta">
-                    <span>{turn.reply.mode === "catalog" ? "Solo datos del catálogo" : "Respuesta con IA"} · {turn.seconds} s</span>
+                    <span>{assistantHelp(turn.question) ? "Ayuda de Savia" : turn.reply.mode === "catalog" ? "Solo datos del catálogo" : "Respuesta con IA"} · {turn.seconds} s</span>
                     <CopyButton text={turn.reply.answer} />
                   </div>
                 </div>
