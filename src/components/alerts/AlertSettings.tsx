@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, BellOff, BellRing, Globe, Mountain, Play, Plus, Smartphone, Trash2, Volume2, VolumeX, Waves } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { LEVELS, SOUND_STYLES, audioReady, playAlertSound, type AlertLevel } from "@/features/seismic/alert-sound";
+import { LEVELS, SOUND_STYLES, playAlertSound, type AlertLevel } from "@/features/seismic/alert-sound";
 import { RULE_PRESETS, previewRule, type AlertPrefs, type AlertRule } from "@/features/seismic/alerts";
 import { PROVINCE_NAMES } from "@/features/seismic/geo";
 import { useRealtime } from "@/features/seismic/realtime";
@@ -49,7 +49,7 @@ export function MasterSwitch({ prefs, update, onTest }: { prefs: AlertPrefs; upd
 /** Canales: sonido (estilo, volumen y prueba por nivel), navegador y vibración. */
 export function Channels({ prefs, update, perm, onBrowser }: { prefs: AlertPrefs; update: Update; perm: NotificationPermission | "unsupported"; onBrowser: (on: boolean) => void }) {
   const [blocked, setBlocked] = useState(false);
-  const preview = (level: AlertLevel, style = prefs.soundStyle) => setBlocked(!playAlertSound(level, style, prefs.volume) && !audioReady());
+  const preview = async (level: AlertLevel, style = prefs.soundStyle) => setBlocked(!await playAlertSound(level, style, prefs.volume));
   return (
     <div className="al-channels">
       <article className="al-card">
@@ -81,7 +81,8 @@ export function Channels({ prefs, update, perm, onBrowser }: { prefs: AlertPrefs
           ))}
         </div>
         <p className="al-note">El sonido sube de intensidad con la magnitud: leve, moderado o fuerte.</p>
-        {blocked && <p className="al-warn" role="status">Toca cualquier parte de la página una vez para permitir el sonido en este navegador.</p>}
+        {blocked && <p className="al-warn" role="status">No se pudo reproducir. Sube el volumen multimedia y vuelve a tocar un botón de prueba. Revisa también el modo silencio y la salida Bluetooth.</p>}
+        <p className="al-note">En el teléfono, prueba el sonido con esta página visible. El navegador o el sistema pueden suspenderlo al bloquear la pantalla o cambiar de aplicación.</p>
       </article>
 
       <article className="al-card">
