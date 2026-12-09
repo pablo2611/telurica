@@ -142,23 +142,25 @@ function Savia() {
 
       {!engaged && (
         <section className="sv-empty" aria-labelledby="savia-title">
-          <div className="sv-orb" aria-hidden="true"><Sparkles /></div>
-          <h1 id="savia-title">¿Qué quieres saber de los sismos de Panamá?</h1>
-          <p>Respondo con datos de USGS y EMSC. Si la pregunta lo pide, te muestro un mapa, una gráfica o una tabla.</p>
-          <p className="savia-footnote">{suggestions.data ? `Sugerencias del ${suggestions.data.day} · hora de Panamá. Se renuevan cada día; los datos de cada respuesta se consultan al enviar.` : suggestions.isError ? "Preguntas generales · las sugerencias del día no están disponibles." : "Preguntas generales · preparando las sugerencias del día."}</p>
+          <h1 id="savia-title">¿Qué quieres consultar?</h1>
+          <p>Sismos de Panamá, explicados con datos y mapas.</p>
           <ul className="sv-suggestions">
-            {(suggestions.data?.items ?? SUGGESTIONS.map(item => ({ ...item, source: "Pregunta general" }))).map(({ text, hint, source }, index) => {
+            {(suggestions.data?.items ?? SUGGESTIONS.map(item => ({ ...item, source: "Pregunta general" }))).map(({ text, hint }, index) => {
               const Icon = icons[index] ?? Sparkles;
               return (
                 <li key={text}>
                   <button type="button" disabled={pending || !hydrated} onClick={() => ask(text)}>
-                    <Icon className="size-4" aria-hidden="true" /><span>{text}</span><small>{hint} · {source}</small>
+                    <Icon className="size-4" aria-hidden="true" /><span>{text}</span><small>{hint}</small>
                   </button>
                 </li>
               );
             })}
           </ul>
-          {suggestions.data?.news && <p className="savia-footnote">Noticia para contrastar: <a href={suggestions.data.news.link} target="_blank" rel="noopener noreferrer">{suggestions.data.news.title}</a>. El titular orienta la sugerencia; Savia no analiza automáticamente el artículo ni confirma sus afirmaciones.</p>}
+          <details className="sv-suggestion-context"><summary>Sobre las sugerencias de hoy</summary>
+            <p>{suggestions.data ? `${suggestions.data.day} · hora de Panamá. Cambian cada día; los datos se consultan al enviar.` : suggestions.isError ? "No pudimos cargar las sugerencias del día. Mostramos preguntas generales." : "Preparando las sugerencias del día. Mientras tanto, puedes usar las preguntas generales."}</p>
+            {suggestions.data && <ul>{suggestions.data.items.map(item => <li key={item.text}><strong>{item.hint}:</strong> {item.source}</li>)}</ul>}
+            {suggestions.data?.news && <p>Noticia para contrastar: <a href={suggestions.data.news.link} target="_blank" rel="noopener noreferrer">{suggestions.data.news.title}</a>. El titular orienta la sugerencia; Savia no analiza automáticamente el artículo ni confirma sus afirmaciones.</p>}
+          </details>
         </section>
       )}
 

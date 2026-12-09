@@ -1383,3 +1383,14 @@
 .mobile-sections-list > li { min-inline-size: 0; }
 .mobile-sections-list a > svg { flex-shrink: 0; }
 .mobile-sections-list a > span { min-inline-size: 0; overflow-wrap: anywhere; }
+/* One persistent header; provenance is available on demand. */
+.sv-top { position: relative; top: auto; }
+.sv-empty { padding-block: clamp(24px, 4vh, 48px) 20px; }
+.sv-empty h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; }
+.sv-empty .sv-suggestions { margin-top: 24px; }
+.sv-suggestions button { min-height: 96px; padding: 16px; }
+.sv-suggestion-context { width: 100%; margin-top: 16px; text-align: left; font-size: .9375rem; line-height: 1.65; }
+.sv-suggestion-context summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--muted-foreground); }
+.sv-suggestion-context p, .sv-suggestion-context ul { margin-block: 10px; max-inline-size: 70ch; }
+.sv-suggestion-context a { color: var(--primary); text-decoration: underline; }
+.sv-suggestion-context summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
