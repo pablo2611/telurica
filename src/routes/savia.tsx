@@ -7,6 +7,8 @@ import { SUGGESTIONS, isSeismicQuestion, type AssistantReply, type ChatPhase, ty
 import { readAssistant } from "@/features/assistant/stream";
 import { requestedPeriod } from "@/features/assistant/presentation";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useQuery } from "@tanstack/react-query";
+import { getDailySuggestions } from "@/features/assistant/suggestions.functions";
 
 export const Route = createFileRoute("/savia")({
   validateSearch: (search: Record<string, unknown>): { question?: string } => typeof search["question"] === "string" ? { question: search["question"].slice(0, 12000) } : {},
@@ -39,6 +41,7 @@ function Savia() {
   const pendingAnchor = useRef<HTMLDivElement>(null);
   const pending = !!pendingQuestion;
   const engaged = pending || turns.length > 0;
+  const suggestions = useQuery({ queryKey: ["savia-daily-suggestions"], queryFn: () => getDailySuggestions(), enabled: hydrated && !engaged, staleTime: 15 * 60000, refetchInterval: 15 * 60000, retry: false });
   useEffect(() => {
     if (pendingQuestion) pendingAnchor.current?.scrollIntoView({ behavior: "instant", block: "center" });
   }, [pendingQuestion]);
@@ -141,18 +144,20 @@ function Savia() {
           <div className="sv-orb" aria-hidden="true"><Sparkles /></div>
           <h1 id="savia-title">¿Qué quieres saber de los sismos de Panamá?</h1>
           <p>Respondo con datos de USGS y EMSC. Si la pregunta lo pide, te muestro un mapa, una gráfica o una tabla.</p>
+          <p className="savia-footnote">{suggestions.data ? `Sugerencias del ${suggestions.data.day} · hora de Panamá. Se renuevan cada día; los datos de cada respuesta se consultan al enviar.` : suggestions.isError ? "Preguntas generales · las sugerencias del día no están disponibles." : "Preguntas generales · preparando las sugerencias del día."}</p>
           <ul className="sv-suggestions">
-            {SUGGESTIONS.map(({ text, hint }, index) => {
+            {(suggestions.data?.items ?? SUGGESTIONS.map(item => ({ ...item, source: "Pregunta general" }))).map(({ text, hint, source }, index) => {
               const Icon = icons[index] ?? Sparkles;
               return (
                 <li key={text}>
                   <button type="button" disabled={pending || !hydrated} onClick={() => ask(text)}>
-                    <Icon className="size-4" aria-hidden="true" /><span>{text}</span><small>{hint}</small>
+                    <Icon className="size-4" aria-hidden="true" /><span>{text}</span><small>{hint} · {source}</small>
                   </button>
                 </li>
               );
             })}
           </ul>
+          {suggestions.data?.news && <p className="savia-footnote">Noticia para contrastar: <a href={suggestions.data.news.link} target="_blank" rel="noopener noreferrer">{suggestions.data.news.title}</a>. El titular orienta la sugerencia; Savia no analiza automáticamente el artículo ni confirma sus afirmaciones.</p>}
         </section>
       )}
 
