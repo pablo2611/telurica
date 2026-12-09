@@ -25,14 +25,13 @@ export function ProjectPicker({ value, onChange }: { value: ConstructionUse; onC
 }
 
 /** Respuesta directa a «¿puedo construir aquí?»: veredicto, peligros y qué hacer. */
-export function TerrainVerdict({ verdict, project, onProject, children }: { verdict: Verdict; project: ConstructionUse; onProject: (p: ConstructionUse) => void; children?: React.ReactNode }) {
+export function TerrainVerdict({ verdict, project, onProject, onReview, children }: { verdict: Verdict; project: ConstructionUse; onProject: (p: ConstructionUse) => void; onReview?: () => void; children?: React.ReactNode }) {
   const Icon = VERDICT_ICON[verdict.id];
   const tone = VERDICT_INFO[verdict.id].tone;
   return (
     <section className="tv" aria-labelledby="tv-title" id="veredicto">
       <h2 id="tv-title">¿Puedo construir aquí?</h2>
-      <p className="tv-ask">Elige qué quieres construir:</p>
-      <ProjectPicker value={project} onChange={onProject} />
+      {onReview ? <p className="tv-ask">Proyecto: {CONSTRUCTION_USES[project].label}. <button type="button" onClick={onReview} className="savia-text-button">Cambiar proyecto</button></p> : <><p className="tv-ask">Elige qué quieres construir:</p><ProjectPicker value={project} onChange={onProject} /></>}
 
       <div className={cn("tv-verdict", `is-${tone}`)} role="status" aria-live="polite">
         <Icon className="tv-verdict-icon" aria-hidden="true" />

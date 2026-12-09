@@ -1,4 +1,5 @@
 import { TerrainConstruction } from "@/components/map/TerrainConstruction";
+import { TerrainProjectDialog } from "@/components/map/TerrainProjectDialog";
 import { TerrainFaultResearch } from "@/components/map/TerrainFaultResearch";
 import { CityActivityChart, DistanceChart, MagnitudeDistanceChart, ShakingHistoryChart, SlopeHeatmap, StudiesGrid, TerrainSitePanel } from "@/components/map/TerrainVisuals";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
@@ -66,6 +67,8 @@ function Terrenos() {
   const [buildings, setBuildings] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [project, setProject] = useState<ConstructionUse>("unspecified");
+  const [pendingPoint, setPendingPoint] = useState<TerrainPoint | null>(null);
+  const [scanRevision, setScanRevision] = useState(0);
   const [period, setPeriod] = useState<PeriodId>("30d");
   const [radius, setRadius] = useState<5 | 25 | 50>(25);
   const captureRef = useRef<(() => Promise<MapCapture>) | null>(null);
@@ -134,6 +137,10 @@ function Terrenos() {
   function choose(next: TerrainPoint) {
     const problem = pointProblem(next);
     if (problem) { setError(problem); return; }
+    setPendingPoint(next);
+  }
+  function confirmPoint(next: TerrainPoint, use: ConstructionUse) {
+    setPendingPoint(null); setProject(use); setScanRevision(value => value + 1);
     zoneRequest.current?.abort(); setZones([]); setZonesState("");
     setAnalysis(null); setLandContext(UNKNOWN_LAND); setCoverContext(UNKNOWN_LAND); setSlopeVisible(false);
     setError(""); setReading(null); setElevationState("loading"); setPoint(next); setLatitude(next.latitude.toFixed(6)); setLongitude(next.longitude.toFixed(6));
@@ -205,6 +212,7 @@ function Terrenos() {
   }
 
   return <main className="terrain-page">
+    {pendingPoint && <TerrainProjectDialog point={pendingPoint} project={project} onCancel={() => setPendingPoint(null)} onConfirm={use => confirmPoint(pendingPoint, use)} />}
     <header className="terrain-header"><div><h1>Explora el lugar antes de construir.</h1></div></header>
 
     <div className="terrain-workspace">
@@ -242,10 +250,10 @@ function Terrenos() {
 
 
       </section>
-      <TerrainSitePanel scanKey={`${locationKey}:${project}:${period}:${radius}`} scanStages={{ relief: elevationState === "ready" || elevationState === "error", history: !siteHistory.isPending, catalog: !catalog.isPending, failed: elevationState === "error" || siteHistory.isError || catalog.isError }} study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
+      <TerrainSitePanel scanKey={`${locationKey}:${project}:${period}:${radius}:${scanRevision}`} scanStages={{ relief: elevationState === "ready" || elevationState === "error", history: !siteHistory.isPending, catalog: !catalog.isPending, failed: elevationState === "error" || siteHistory.isError || catalog.isError }} study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
     </div>
 
-    <TerrainVerdict verdict={verdict} project={project} onProject={setProject}>
+    <TerrainVerdict verdict={verdict} project={project} onProject={setProject} onReview={() => { if (point) setPendingPoint(point); }}>
       {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={verdict.complete} />}
     </TerrainVerdict>
 

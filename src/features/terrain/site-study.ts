@@ -147,7 +147,7 @@ export function studyLevel(factors: SiteFactor[]): StudyLevel {
   if (factors.some((f) => f.level === "alto")) return "ampliado";
   if (factors.every((f) => f.level === "sin-dato")) return "incompleto";
   if (factors.filter((f) => f.level === "moderado").length >= 2) return "reforzado";
-  if (factors.some((f) => f.level === "sin-dato")) return "incompleto";
+  if (factors.some((f) => f.level === "sin-dato" && f.id !== "soft-soil")) return "incompleto";
   return "estandar";
 }
 
