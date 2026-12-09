@@ -24,7 +24,7 @@ const FACTOR_META: Record<string, { label: string; icon: LucideIcon }> = {
   frequency: { label: "Frecuencia", icon: Radar },
   fault: { label: "Falla", icon: GitFork },
   slope: { label: "Pendiente", icon: Mountain },
-  "soft-soil": { label: "Suelo blando", icon: Droplets },
+  "soft-soil": { label: "Suelo sin verificar", icon: Droplets },
 };
 const STUDY_LEVEL_STEP = { estandar: 1, reforzado: 2, ampliado: 3, incompleto: 0 } as const;
 const STUDY_LEVEL_COLOR = { estandar: "var(--ok)", reforzado: "var(--warn)", ampliado: "var(--danger, #f0614f)", incompleto: "var(--muted-foreground)" } as const;
@@ -80,7 +80,7 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
 
       <a href="#veredicto" className={cn("terrain-panel-verdict", `is-${VERDICT_INFO[verdict.id].tone}`)}>
         <span>{verdict.complete ? CONSTRUCTION_USES[verdict.project].label : "¿Puedo construir aquí?"}</span>
-        <strong>{verdict.complete ? verdict.title : "Elige qué quieres construir"}</strong>
+        <strong>{loading ? "Actualizando este punto…" : verdict.title}</strong>
       </a>
 
       <ul className="terrain-factors" aria-label="Factores del sitio">

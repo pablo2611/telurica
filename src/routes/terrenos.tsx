@@ -78,7 +78,9 @@ function Terrenos() {
   const [zones, setZones] = useState<SlopeZone[]>([]);
   const [zonesState, setZonesState] = useState("");
   const zoneRequest = useRef<AbortController | null>(null);
-  const [reading, setReading] = useState<TerrainReading | null>(null);
+  const [pointReading, setReading] = useState<(TerrainReading & { locationKey: string }) | null>(null);
+  const locationKey = point ? `${point.latitude}:${point.longitude}` : "";
+  const reading = pointReading?.locationKey === locationKey ? pointReading : null;
   const [elevationState, setElevationState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [elevationError, setElevationError] = useState("");
   const catalog = useQuery({ ...seismicQuery(periodStart(period)), enabled: !!point, refetchInterval: 60_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true, staleTime: 30_000, placeholderData: () => undefined, retry: false });
@@ -107,7 +109,7 @@ function Terrenos() {
     const timer = window.setTimeout(() => {
       void Promise.resolve(readCover(point, controller.signal)).then(value => { if (value && !controller.signal.aborted) setCoverContext(value); }).catch(() => { /* Unknown remains explicit if coverage is unavailable. */ });
       void Promise.resolve(readElevation(point, controller.signal))
-        .then(value => { if (value && !controller.signal.aborted) { setReading(value); setElevationState("ready"); } })
+        .then(value => { if (value && !controller.signal.aborted) { setReading({ ...value, locationKey: `${point.latitude}:${point.longitude}` }); setElevationState("ready"); } })
         .catch(reason => { if (!controller.signal.aborted) { setElevationState("error"); setElevationError(reason instanceof Error ? reason.message : "La elevación no está disponible."); } });
     }, 450);
     return () => { controller.abort(); window.clearTimeout(timer); };

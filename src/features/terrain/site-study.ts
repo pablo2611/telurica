@@ -121,14 +121,12 @@ export function siteFactors(point: TerrainPoint, reading: TerrainReading | null,
       source: "AWS Terrain Tiles, ventana de 300 m",
     });
     const coastKm = coastDistanceKm(point.longitude, point.latitude);
-    const low = reading.elevation <= 15 && s < 3;
-    const veryLow = reading.elevation <= 8 && coastKm <= 3;
     factors.push({
-      id: "soft-soil", label: "Indicador de suelos blandos o licuables",
-      level: veryLow && s < 3 ? "alto" : low ? "moderado" : "bajo",
+      id: "soft-soil", label: "Suelo y licuefacción no verificados",
+      level: "sin-dato",
       value: `${Math.round(reading.elevation)} m de altitud · ${coastKm < 1 ? "< 1" : Math.round(coastKm)} km de la costa`,
-      why: veryLow && s < 3 ? "Zona baja, plana y costera: son frecuentes rellenos, manglares o arenas saturadas que amplifican la sacudida y pueden licuarse." : low ? "Zona baja y plana: posibles sedimentos blandos y nivel freático alto." : "La altitud y la pendiente no sugieren llanuras costeras bajas; el suelo real solo lo dice un sondeo.",
-      source: "Indicador topográfico (no es un mapa de suelos)",
+      why: "La elevación, la cercanía a la costa y la pendiente no identifican el suelo ni su potencial de licuefacción. Faltan sondeos, composición y nivel freático. Unos metros de diferencia en el relieve regional no justifican cambiar la aptitud de construcción.",
+      source: "Sin estudio geotécnico del predio; el relieve solo aporta contexto",
     });
   } else {
     factors.push({ id: "slope", label: "Pendiente y suelos", level: "sin-dato", value: "Sin dato", why: "La elevación del punto aún no está disponible.", source: "AWS Terrain Tiles" });

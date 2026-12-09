@@ -52,9 +52,9 @@ export function TerrainVerdict({ verdict, project, onProject, children }: { verd
       {verdict.complete && (
         <div className="tv-grid">
           <article className="tv-col is-danger">
-            <h3><AlertTriangle className="size-5" aria-hidden="true" />Peligros que corres</h3>
+            <h3><AlertTriangle className="size-5" aria-hidden="true" />Condiciones que requieren revisión</h3>
             {verdict.dangers.length ? <ul>{verdict.dangers.map((d) => <li key={d.id} data-level={d.level}><strong>{d.title}</strong><span>{d.detail}</span></li>)}</ul>
-              : <p className="tv-none">Los datos públicos no muestran peligros destacados. Aun así, Panamá es zona sísmica: construye siempre con diseño sismorresistente.</p>}
+              : <p className="tv-none">No hay condiciones destacadas en esta selección de datos regionales. Esto no descarta peligro ni confirma aptitud para construir.</p>}
           </article>
           <article className="tv-col is-ok">
             <h3><Hammer className="size-5" aria-hidden="true" />Qué puedes hacer</h3>
