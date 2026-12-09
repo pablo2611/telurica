@@ -12,7 +12,7 @@ import type { AssistantReply, ViewKind } from "@/features/assistant/contract";
 
 export const saviaDate = (value: string) => new Intl.DateTimeFormat("es", {
   timeZone: "America/Panama", day: "2-digit", month: "short", year: "numeric",
-  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  hour: "numeric", minute: "2-digit", hour12: true,
 }).format(new Date(value));
 
 function ResultTable({ reply, question }: { reply: AssistantReply; question: string }) {

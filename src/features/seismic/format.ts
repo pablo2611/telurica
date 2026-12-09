@@ -16,11 +16,12 @@ export function fmtDate(iso: string | null | undefined): string {
   const p = parts(iso);
   return `${p.day}/${p.month}/${p.year}`;
 }
-/** HH:MM (24 h) en hora de Panamá. */
+/** Hora de 12 horas en Panamá; las claves internas conservan el formato de 24 h. */
 export function fmtTime(iso: string | null | undefined, seconds = false): string {
   if (!iso) return "—";
   const p = parts(iso);
-  return seconds ? `${p.hour}:${p.minute}:${p.second}` : `${p.hour}:${p.minute}`;
+  const hour = Number(p.hour);
+  return `${hour % 12 || 12}:${p.minute}${seconds ? `:${p.second}` : ""} ${hour < 12 ? "a. m." : "p. m."}`;
 }
 export const fmtDateTime = (iso: string | null | undefined) => (iso ? `${fmtDate(iso)} ${fmtTime(iso)}` : "—");
 /** Clave de día AAAA-MM-DD en hora de Panamá, para agregaciones. */

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DESKTOP_MORE, DESKTOP_NAV, NAV, PRIMARY_NAV, SECONDARY_NAV } from "./nav-items";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useSeismicPeriod } from "@/features/seismic/queries";
-import { fmtTime } from "@/features/seismic/format";
+import { fmtTime, fmtDateTime } from "@/features/seismic/format";
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { LiveBadge } from "@/components/seismic/live";
 import { Magnet } from "@/components/reactbits";
@@ -22,7 +22,7 @@ function SyncStatus() {
       ? "Consultando fuentes…"
       : `${failing ? `${2 - failing}/2 fuentes` : "Fuentes al día"} · ${fmtTime(data.generatedAt)}`;
   return (
-    <Link to="/fuentes" className="group hidden items-center gap-2 meta hover:text-foreground 2xl:flex" title="Ver estado de las fuentes">
+    <Link to="/fuentes" className="group hidden items-center gap-2 meta hover:text-foreground 2xl:flex" title={data ? `Actualización: ${fmtDateTime(data.generatedAt)} · hora de Panamá. Ver estado de las fuentes.` : "Ver estado de las fuentes"}>
       <span className="relative flex size-2">
         {isFetching && <span className={cn("absolute inline-flex size-full rounded-full animate-blip", tone)} />}
         <span className={cn("relative inline-flex size-2 rounded-full", tone)} />
