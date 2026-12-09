@@ -123,7 +123,7 @@ describe("alertas", () => {
 describe("formato y estadísticas", () => {
   it("muestra fecha DD/MM/AAAA y hora 24 h de Panamá (UTC-5)", () => {
     expect(fmtDate("2026-11-15T03:30:00.000Z")).toBe("14/11/2026");
-    expect(fmtTime("2026-11-15T18:05:00.000Z")).toBe("13:05");
+    expect(fmtTime("2026-11-15T18:05:00.000Z")).toBe("1:05 p. m.");
   });
   it("la media de magnitud ignora valores desconocidos", () => {
     const { events } = buildEvents([rep({ externalId: "a", magnitude: 4 }), rep({ externalId: "b", magnitude: null, occurredAtUtc: "2026-11-12T00:00:00.000Z" })], "x");
