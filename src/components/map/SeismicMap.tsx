@@ -27,7 +27,7 @@ export interface MapView {
 interface Props {
   events: SeismicEvent[];
   activity?: SpatialActivity | undefined;
-  legendPlacement?: "bottom" | "monitor";
+  legendPlacement?: "bottom" | "monitor" | "none";
   focusedFault?: Fault;
   focusedPlate?: Plate;
   epicenter?: [number, number];
@@ -427,13 +427,13 @@ export function SeismicMap({ events, activity, legendPlacement = "bottom", focus
   return (
     <div className={cn("relative overflow-hidden bg-surface", className)}>
       <div ref={ref} className="h-full w-full" role="region" aria-label="Mapa de sismos de Panamá" />
-      {v.heat && ready && <div className={cn("activity-map-key", legendPlacement === "monitor" && "activity-map-key-monitor")} aria-label="Leyenda de actividad por zona">
+      {v.heat && ready && legendPlacement !== "none" && <div className={cn("activity-map-key", legendPlacement === "monitor" && "activity-map-key-monitor")} aria-label="Leyenda de actividad por zona">
         <strong>{v.activityMetric === "magnitude" ? "Magnitud máxima por zona" : "Sismos por zona"}</strong>
         <div>{(v.activityMetric === "magnitude" ? ["< 3", "3–3.9", "4–4.9", "5–5.9", "≥ 6"] : ["1", "2–4", "5–9", "10–19", "≥ 20"]).map((label, i) => <span key={label}><i className={`bg-mag-${i + 1}`} />{label}</span>)}</div>
         <p>Hexágonos ~{CELL_AREA_KM2} km² · sin color = sin registros en esta selección</p>
       </div>}
       {!ready && !failed && <div className="absolute inset-0 grid place-items-center meta" role="status">Cargando mapa…</div>}
-      {ready && !settled && !failed && <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-hairline bg-background/90 px-3 py-1 meta shadow-float" role="status">Cargando imágenes satelitales…</div>}
+      {ready && !settled && !failed && <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-hairline bg-background/90 px-3 py-1 meta shadow-float" role="status">Cargando mapa…</div>}
       {failed && <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">El mapa no se pudo cargar: {failed}</div>}
     </div>
   );

@@ -1369,3 +1369,9 @@
   .savia-map .activity-intro .savia-result-actions { display: flex; flex-wrap: wrap; }
   .savia-map .savia-result-actions button { flex: 1 1 120px; white-space: normal; }
 }
+.savia-map-legend { margin-block: 12px; font-size: 1rem; line-height: 1.6; }
+.savia-map-legend > div { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 8px; }
+.savia-map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.savia-map-legend i { inline-size: 12px; block-size: 12px; border-radius: 3px; }
+.savia-clean-map .maplibregl-ctrl-compass { display: none; }
+.savia-clean-map [role=status] { font-size: .875rem; white-space: nowrap; max-inline-size: calc(100% - 24px); }

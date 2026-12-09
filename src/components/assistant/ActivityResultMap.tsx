@@ -23,14 +23,16 @@ export function ActivityResultMap({ reply, bounds }: { reply: AssistantReply; bo
           <button type="button" aria-pressed={metric === "magnitude"} onClick={() => setMetric("magnitude")}>Magnitud máxima</button>
         </div>
       </div>
-      <SeismicMap events={reply.events} activity={activity} eventBounds={focusedBounds} interactive
-        view={{ basemap: "dark", terrain: false, faults: true, heat: true, activityMetric: metric }}
-        className="h-[420px] rounded-xl sm:h-[480px]" padding={{ top: 28, bottom: 70, left: 28, right: 28 }}
+      <SeismicMap events={reply.events} activity={activity} eventBounds={focusedBounds} interactive legendPlacement="none"
+        layers={{ panama: true, maritima: true, provinces: false }}
+        view={{ basemap: "dark", terrain: false, faults: false, heat: true, activityMetric: metric }}
+        className="savia-clean-map h-[420px] rounded-xl sm:h-[480px]" padding={{ top: 24, bottom: 28, left: 20, right: 45 }}
         onSelect={id => {
           const event = reply.events.find(item => item.id === id);
           if (event) void navigate({ to: "/monitor", search: { event: event.id, period: reply.period ?? "30d", lat: event.primary.latitude, lon: event.primary.longitude } });
         }} />
-      <p className="savia-footnote">Toca un hexágono para consultar sus estadísticas. Los puntos individuales abren la ficha del sismo.</p>
+      <div className="savia-map-legend" aria-label="Leyenda de actividad por zona"><strong>{metric === "count" ? "Sismos por zona" : "Magnitud máxima por zona"}</strong><div>{(metric === "count" ? ["1", "2–4", "5–9", "10–19", "≥ 20"] : ["< 3", "3–3.9", "4–4.9", "5–5.9", "≥ 6"]).map((label, i) => <span key={label}><i className={`bg-mag-${i + 1}`} aria-hidden="true" />{label}</span>)}</div><p>Sin color: sin registros en esta selección. No indica seguridad.</p></div>
+      <p className="savia-footnote">Selecciona una zona de la tabla para acercar el mapa. Los puntos individuales abren la ficha del sismo.</p>
       {zone && <p role="status" className="activity-selected-note">Zona seleccionada: {zone.place} · {zone.count} registros · magnitud máxima {zone.maxMagnitude?.toFixed(1) ?? "sin datos"} · {zone.land} terrestres y {zone.sea} marítimos. Profundidad media: {zone.meanDepth?.toFixed(1) ?? "sin datos"}{zone.meanDepth != null ? " km" : ""}.</p>}
       {cells.length ? <div className="savia-table-scroll" role="region" aria-label="Zonas de actividad sísmica" tabIndex={0}>
         <table className="savia-table">
