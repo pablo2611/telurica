@@ -1400,3 +1400,6 @@
 .terrain-scan progress { display: block; inline-size: 100%; block-size: 14px; accent-color: var(--primary); margin-block: 12px; }
 .terrain-scan p { font-size: 1rem; line-height: 1.5; }
 .terrain-scan small { display: block; font-size: .9rem; line-height: 1.5; margin-top: 8px; color: var(--muted-foreground); }
+/* Temporary loading screen; the original gauge remains the result view. */
+.terrain-site-panel { position: relative; }
+.terrain-scan-overlay { position: absolute; inset: 0; z-index: 5; padding: 24px; border-radius: inherit; background: var(--surface); display: grid; align-content: start; gap: 8px; }

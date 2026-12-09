@@ -27,7 +27,29 @@ const FACTOR_META: Record<string, { label: string; icon: LucideIcon }> = {
   slope: { label: "Pendiente", icon: Mountain },
   "soft-soil": { label: "Suelo sin verificar", icon: Droplets },
 };
+const STUDY_LEVEL_STEP = { estandar: 1, reforzado: 2, ampliado: 3, incompleto: 0 } as const;
 const STUDY_LEVEL_COLOR = { estandar: "var(--ok)", reforzado: "var(--warn)", ampliado: "var(--danger, #f0614f)", incompleto: "var(--muted-foreground)" } as const;
+
+/** Medidor semicircular de tres tramos con aguja: estándar, reforzado, ampliado. */
+function LevelGauge({ study }: { study: SiteStudy | null }) {
+  const step = study ? STUDY_LEVEL_STEP[study.level] : 0;
+  const angle = step === 0 ? -90 : -60 + (step - 1) * 60; // centro de cada tramo
+  const arc = (from: number, to: number) => {
+    const p = (deg: number) => { const r = (deg - 90) * Math.PI / 180; return `${100 + 80 * Math.cos(r)} ${100 + 80 * Math.sin(r)}`; };
+    return `M ${p(from)} A 80 80 0 0 1 ${p(to)}`;
+  };
+  return (
+    <svg viewBox="0 0 200 116" className="terrain-gauge" role="img" aria-label={study ? `Nivel de estudio: ${study.levelInfo.label}` : "Calculando el nivel de estudio"}>
+      {[[-90, -31, "var(--ok)"], [-29, 29, "var(--warn)"], [31, 90, "var(--danger, #f0614f)"]].map(([a, b, color], i) => (
+        <path key={i} d={arc(a as number, b as number)} fill="none" stroke={color as string} strokeWidth="14" strokeLinecap="round" opacity={step === i + 1 ? 1 : 0.25} />
+      ))}
+      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: "100px 100px", transition: "transform .6s cubic-bezier(.22,1,.36,1)" }}>
+        <line x1="100" y1="100" x2="100" y2="38" stroke="var(--foreground)" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <circle cx="100" cy="100" r="7" fill="var(--foreground)" />
+    </svg>
+  );
+}
 
 function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string | undefined }) {
   return (
@@ -51,8 +73,9 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
   const max = study?.shaking?.max;
   return (
     <aside className="terrain-site-panel" aria-labelledby="terrain-answer-title" aria-busy={loading}>
+      <TerrainScanProgress key={scanKey} {...scanStages} />
       <div className="terrain-gauge-wrap">
-        <TerrainScanProgress key={scanKey} {...scanStages} />
+        <LevelGauge study={study} />
         <h2 id="terrain-answer-title">
           {study ? <>Nivel de estudio: <span style={{ color: STUDY_LEVEL_COLOR[study.level] }}>{study.levelInfo.label.replace("Estudio ", "")}</span></> : "Preparando el pre-diagnóstico…"}
         </h2>
