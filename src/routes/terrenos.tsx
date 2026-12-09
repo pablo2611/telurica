@@ -242,7 +242,7 @@ function Terrenos() {
 
 
       </section>
-      <TerrainSitePanel study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
+      <TerrainSitePanel scanKey={`${locationKey}:${project}:${period}:${radius}`} scanStages={{ relief: elevationState === "ready" || elevationState === "error", history: !siteHistory.isPending, catalog: !catalog.isPending, failed: elevationState === "error" || siteHistory.isError || catalog.isError }} study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
     </div>
 
     <TerrainVerdict verdict={verdict} project={project} onProject={setProject}>

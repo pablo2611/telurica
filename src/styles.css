@@ -1394,3 +1394,9 @@
 .sv-suggestion-context p, .sv-suggestion-context ul { margin-block: 10px; max-inline-size: 70ch; }
 .sv-suggestion-context a { color: var(--primary); text-decoration: underline; }
 .sv-suggestion-context summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.terrain-scan { width: 100%; text-align: left; }
+.terrain-scan-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.terrain-scan-heading strong { font-size: 2rem; color: var(--primary); }
+.terrain-scan progress { display: block; inline-size: 100%; block-size: 14px; accent-color: var(--primary); margin-block: 12px; }
+.terrain-scan p { font-size: 1rem; line-height: 1.5; }
+.terrain-scan small { display: block; font-size: .9rem; line-height: 1.5; margin-top: 8px; color: var(--muted-foreground); }
