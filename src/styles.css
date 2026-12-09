@@ -1355,3 +1355,17 @@
 .tv-none { color: var(--muted-foreground); line-height: 1.55; }
 .tv .terrain-savia-panel { margin-top: 18px; }
 .tv-foot { margin-top: 16px; font-size: .8125rem; color: var(--muted-foreground); line-height: 1.5; }
+
+/* Keep map canvases and wide data tables inside the chat's grid track. */
+.sv-thread, .sv-turn, .sv-reply, .sv-data, .sv-visual, .savia-map,
+.savia-map > *, .sv-data > *, .activity-intro > * { min-inline-size: 0; max-inline-size: 100%; }
+.sv-data, .sv-turn { grid-template-columns: minmax(0, 1fr); }
+.sv-visual, .savia-map { inline-size: 100%; }
+.sv-reply, .savia-map p, .activity-hazard-note a { overflow-wrap: anywhere; }
+.savia-map .savia-table-scroll { inline-size: 100%; min-inline-size: 0; overflow-x: auto; }
+.savia-map .maplibregl-map { inline-size: 100%; min-inline-size: 0; }
+@media (max-width: 480px) {
+  .sv-visual { padding: 10px; }
+  .savia-map .activity-intro .savia-result-actions { display: flex; flex-wrap: wrap; }
+  .savia-map .savia-result-actions button { flex: 1 1 120px; white-space: normal; }
+}
