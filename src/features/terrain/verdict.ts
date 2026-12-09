@@ -79,7 +79,7 @@ function dangersOf(study: SiteStudy): Danger[] {
 export function constructionVerdict(study: SiteStudy | null, project: ConstructionUse): Verdict {
   const use = CONSTRUCTION_USES[project];
   const empty = { dangers: [], canDo: [], mustDo: [], avoid: [] };
-  if (project === "unspecified") return { id: "pendiente", title: VERDICT_INFO.pendiente.title, summary: "Dinos si es una casa, un edificio, un local o una escuela: el mismo terreno exige cosas distintas según la obra.", hazard: study ? siteHazard(study) : null, project, complete: false, ...empty };
+  if (project === "unspecified") return { id: "pendiente", title: VERDICT_INFO.pendiente.title, summary: "Dinos si es una casa, un edificio, un local o una escuela: el mismo terreno exige cosas distintas según la obra.", hazard: study && !study.factors.some(f => f.level === "sin-dato") ? siteHazard(study) : null, project, complete: false, ...empty };
   if (study?.factors.some(f => f.id === "soft-soil" && f.level === "sin-dato")) return {
     id: "pendiente", title: "Aptitud para construir: sin determinar", hazard: null, project,
     summary: "No hay datos geotécnicos verificados de esta parcela. El relieve, las fallas regionales y los sismos ayudan a preparar los estudios; no permiten aprobar ni descartar una construcción. Un punto cercano tampoco certifica este terreno.",
