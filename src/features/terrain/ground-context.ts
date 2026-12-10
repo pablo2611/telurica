@@ -7,7 +7,7 @@ export interface GroundContext {
 }
 export function parseRegionalMaterials(value: unknown): RegionalMaterial[] {
   if (!value || typeof value !== "object" || !("features" in value) || !Array.isArray(value.features) || "error" in value) throw new Error("Respuesta cartográfica no válida");
-  const text = (value: unknown) => typeof value === "string" && value.trim() ? value.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 400) : null;
+  const text = (value: unknown) => typeof value === "string" && value.trim() ? value.replace(/\p{Cc}/gu, " ").trim().slice(0, 400) : null;
   const units = value.features.slice(0, 8).flatMap((feature: unknown) => {
     if (!feature || typeof feature !== "object" || !("attributes" in feature) || !feature.attributes || typeof feature.attributes !== "object") return [];
     const a = feature.attributes as Record<string, unknown>;

@@ -5,7 +5,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetModules()
 describe("official regional ground evidence", () => {
   it("keeps missing fields unknown and rejects service errors or malformed features", () => {
     expect(parseRegionalMaterials({ features: [] })).toEqual([]);
-    expect(parseRegionalMaterials({ features: [{ attributes: { OBJECTID: 1, formacion: "Unidad" } }] })[0].materials).toBeNull();
+    expect(parseRegionalMaterials({ features: [{ attributes: { OBJECTID: 1, formacion: "Unidad" } }] })[0]!.materials).toBeNull();
     expect(() => parseRegionalMaterials({ error: { message: "failed" }, features: [] })).toThrow();
     expect(() => parseRegionalMaterials({ features: [{ attributes: { OBJECTID: "invalid" } }] })).toThrow();
   });
@@ -20,7 +20,7 @@ describe("official regional ground evidence", () => {
     expect(a.nearbyUnits).toHaveLength(2); expect(a.geotechnicalVerified).toBe(false);
     await loadGroundContext({ latitude: 8.636697, longitude: -79.716532 });
     expect(fetch).toHaveBeenCalledTimes(4);
-    expect(fetch.mock.calls[2][0].searchParams.get("geometry")).toBe("-79.716532,8.636697");
+    expect(fetch.mock.calls[2]![0].searchParams.get("geometry")).toBe("-79.716532,8.636697");
   });
   it("distinguishes no coverage, failed lookup and partial neighborhood without borrowing old data", async () => {
     const fetch = vi.fn(async (url: URL) => url.searchParams.has("distance") ? Response.json({ error: { message: "unavailable" } }) : Response.json({ features: [] }));
