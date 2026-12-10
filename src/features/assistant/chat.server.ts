@@ -1,5 +1,7 @@
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
 import { assistantHelp } from "./help";
+import { loadGroundContext } from "@/features/terrain/ground-context.functions";
+import { GROUND_SOURCE } from "@/features/terrain/ground-context";
 import { FAULT_RESEARCH, FAULT_STUDIES, faultResearchContext, IGC_REPORTS_URL } from "@/data/fault-research";
 import { constructionEvidence, CONSTRUCTION_USES } from "@/features/terrain/construction";
 import { loadSiteHistory } from "@/features/terrain/site-history.functions";
@@ -95,14 +97,15 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v18:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v19:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
     const queryRange = requestedRange(input);
-    const [original, tsunami] = await Promise.all([
+    const [original, tsunami, regionalGround] = await Promise.all([
       getSeismicData({ data: { start: queryRange.start, end: queryRange.end } }),
       getTsunamiBulletins(),
+      input.terrain ? loadGroundContext(input.terrain).catch(() => null) : Promise.resolve(null),
     ]);
     const presentation = presentationFor(input.question, input.history.at(-1));
     const selectedEvents = input.terrain ? nearbySeismicity(input.terrain, original.events, input.terrain.radiusKm).nearby.map(row => row.event) : filterRegion(original.events, presentation.regions);
@@ -142,6 +145,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
       verdict = constructionVerdict(siteStudy(input.terrain, reading, history, input.terrain.projectType), input.terrain.projectType);
     }
     const pointContext = input.terrain ? {
+      regionalGround: regionalGround ? { ...regionalGround, interpretation: "Datos consultados por el servidor en MiAmbiente. Formación y materiales de un mapa regional 1:250.000, no un perfil geotécnico, Vs30 medido, capacidad portante ni nivel freático de la parcela. La productividad hidrogeológica no mide liquefacción. Describe estos materiales si están disponibles y recomienda qué verificar; no apruebes una construcción ni asignes riesgo por su nombre. Varias unidades próximas indican ambigüedad cartográfica, no fronteras de seguridad." } : null,
       location: { latitude: input.terrain.latitude, longitude: input.terrain.longitude }, radiusKm: input.terrain.radiusKm,
       faultResearch: trace ? faultResearchContext(trace.id) : null,
       constructionProject: { kind: input.terrain.projectType, ...CONSTRUCTION_USES[input.terrain.projectType], verification: "Uso previsto declarado por el usuario; faltan dimensiones, sistema estructural y suelo verificados." },
@@ -151,6 +155,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
         provenance: "Mediciones de topografía y cobertura aportadas por el navegador, no recalculadas por el servidor. El material del suelo está declarado por el usuario, no verificado. La cobertura satelital corresponde a 2025." },
       limitations: "Las trazas son regionales; no definen retiros ni franjas seguras. Las muestras de pendiente son mediciones, no parcelas ni zonas de riesgo. El límite entre colores no es un límite físico de seguridad. Sin sondeos, modelo de sacudida, microzonificación ni inventario estructural no hay dictamen de aptitud ni daño esperado.",
     } : null;
+    if (regionalGround) resultData.sources.push({ name: "MiAmbiente · unidades geológicas e hidrogeológicas · 2025 · 1:250.000", url: GROUND_SOURCE, state: regionalGround.status === "available" ? "consulta regional verificada" : regionalGround.status === "no-coverage" ? "sin unidad en el punto" : "sin respuesta" });
     if (input.terrain) resultData.terrainContext = { latitude: input.terrain.latitude, longitude: input.terrain.longitude, radiusKm: input.terrain.radiusKm, count: summary.total, maxMagnitude: summary.maxMag, faultName: trace?.name ?? null, faultDistanceKm: trace?.distanceKm ?? null, ground: input.terrain.ground, projectType: input.terrain.projectType };
     const context = { terrainPoint: pointContext,
       faultStudies: FAULT_RESEARCH.map(item => faultResearchContext(item.faultId)),

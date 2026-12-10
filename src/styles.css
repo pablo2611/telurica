@@ -1416,3 +1416,11 @@
 .terrain-dialog-actions button { min-block-size: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; }
 .terrain-priority-note { font-size: .9rem; line-height: 1.5; margin-top: 10px; color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) { .terrain-gauge g { transition: none !important; } }
+.terrain-ground-evidence { margin-block: 20px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); min-inline-size: 0; }
+.terrain-ground-evidence h3 { font-size: 1.3rem; margin-bottom: 10px; }
+.terrain-ground-evidence p { font-size: 1rem; line-height: 1.7; margin-block: 10px; max-inline-size: 80ch; overflow-wrap: anywhere; }
+.terrain-ground-evidence summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; font-weight: 600; }
+.terrain-ground-evidence article { border-top: 1px solid var(--border); padding-block: 14px; }
+.terrain-ground-evidence a, .terrain-ground-evidence button { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.terrain-ground-evidence button { min-block-size: 44px; padding-inline: 12px; }
+.terrain-ground-limit { color: var(--muted-foreground); }

@@ -5,6 +5,10 @@ import { getSeismicData, getTsunamiBulletins } from "@/features/seismic/seismic.
 import type { SourceStatus } from "@/features/seismic/types";
 import { handleAssistant, assistantStatus } from "@/features/assistant/chat.server";
 
+import { loadGroundContext } from "@/features/terrain/ground-context.functions";
+import { GROUND_SOURCE } from "@/features/terrain/ground-context";
+vi.mock("@/features/terrain/ground-context.functions", () => ({ loadGroundContext: vi.fn() }));
+
 vi.mock("@/features/seismic/seismic.functions", () => ({
   getSeismicData: vi.fn(), getTsunamiBulletins: vi.fn(),
 }));
@@ -58,6 +62,7 @@ describe("Savia security boundaries", () => {
 
 describe("Savia grounded response", () => {
   function configure(providerContent: string) {
+    vi.mocked(loadGroundContext).mockRejectedValue(new Error("Regional source unavailable in fixture"));
     vi.stubEnv("SAVIA_ENABLED", "true");
     vi.stubEnv("NVIDIA_API_KEY", "test-secret-never-send-to-browser");
     vi.stubEnv("SAVIA_HASH_SECRET", "test-hmac-secret-at-least-32-characters");
@@ -231,6 +236,7 @@ describe("Savia grounded response", () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-23T12:00:00Z"));
     const makeEvent = (id: string, latitude: number, longitude: number) => ({ id, classification: "panama", province: "Panamá", nearestProvince: null, reports: [], receivedAt: "2026-11-22T12:00:00Z", primary: { sourceId: "usgs", externalId: id, magnitude: 3.7, magnitudeType: "Mw", latitude, longitude, depthKm: 10, occurredAtUtc: "2026-11-22T12:00:00Z", updatedAt: "2026-11-22T12:00:00Z", placeReported: "Panamá", reviewStatus: null, author: null, sourceUrl: "https://earthquake.usgs.gov/" } }) as import("@/features/seismic/types").SeismicEvent;
     vi.mocked(getSeismicData).mockResolvedValue({ events: [makeEvent("near", 9.03, -79.6), makeEvent("far", 8.43, -82.43)], excludedOutside: 0, sources: [source], generatedAt: "2026-11-23T12:00:00Z", range: { start: "2026-11-16T12:00:00Z", end: "2026-11-23T12:00:00Z" } });
+    vi.mocked(loadGroundContext).mockResolvedValue({ point: { latitude: 9.03, longitude: -79.6 }, status: "available", units: [{ id: 831, formation: "Panamá (f. volc.)", symbol: "TO-PA", period: "Terciario", materials: "Andesita, aglomerado", hydroCode: "B2", hydroDescription: "Unidad regional" }], nearbyUnits: ["Panamá (f. volc.)"], neighborhoodComplete: true, retrievedAt: "2026-11-23T12:00:00Z", source: GROUND_SOURCE, edition: "2025", scale: "1:250.000", geotechnicalVerified: false });
     const terrain = { latitude: 9.03, longitude: -79.6, radiusKm: 25, projectType: "building", reading: { elevation: 80, slopeDegrees: 3, sampleSpanMeters: 300, sampledAt: "2026-11-23T12:00:00Z" }, surroundings: { minSlope: 3, maxSlope: 25, samples: 9 }, landKind: "rural", landSource: "satellite2025" };
     const response = await handleAssistant(request({ question: "Analiza este terreno y sus pendientes vecinas", period: "7d", terrain }));
     expect(response.status).toBe(200);
@@ -240,6 +246,9 @@ describe("Savia grounded response", () => {
     const call = fetch.mock.calls.find(([url]) => url.includes("nvidia"))!;
     const point = JSON.parse(JSON.parse(call[1].body as string).messages[1].content).authoritativeData.terrainPoint;
     expect(point.serverComputed.count).toBe(1);
+    expect(point.regionalGround.units[0].formation).toBe("Panamá (f. volc.)");
+    expect(point.regionalGround.geotechnicalVerified).toBe(false);
+    expect(point.regionalGround.source).toBe(GROUND_SOURCE);
     expect(point.constructionProject.kind).toBe("building");
     expect(point.serverComputed.strongestEvent.depthKm).toBe(10);
     expect(point.serverComputed.nearbyFaults).toHaveLength(3);

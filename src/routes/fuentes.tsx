@@ -9,6 +9,8 @@ import { DEFAULT_TOLERANCE } from "@/features/seismic/dedupe";
 import { MARITIME_BUFFER_KM } from "@/features/seismic/geo";
 import { FAULT_STUDIES, FAULT_RESEARCH_REVIEWED, IGC_REPORTS_URL } from "@/data/fault-research";
 
+import { GROUND_SOURCE } from "@/features/terrain/ground-context";
+
 export const Route = createFileRoute("/fuentes")({
   head: () => ({
     meta: [
@@ -87,6 +89,12 @@ function Fuentes() {
         <p className="mt-3 max-w-3xl">Referencias utilizadas en Terrenos y en el contexto de Savia. Bibliografía revisada el {FAULT_RESEARCH_REVIEWED}; no es un indicador en vivo del estado de una falla.</p>
         <div className="fault-source-grid">{Object.entries(FAULT_STUDIES).map(([id, study]) => <article key={id}><p>{study.kind} · {study.date}</p><h3><a href={study.url} target="_blank" rel="noreferrer">{study.title}</a></h3><p>{study.authors}</p></article>)}</div>
         <details className="terrain-export-disclosure"><summary>Fuente nacional y límites de las APIs</summary><p><a href={IGC_REPORTS_URL} target="_blank" rel="noreferrer">Abrir el listado oficial del Instituto de Geociencias · UP</a></p><p>Publica reportes revisados y preliminares de los últimos siete días. Verificamos este visor público, pero no una API pública documentada para integrarlo directamente: se abre como consulta externa. El catálogo automático sigue utilizando USGS y EMSC; no se presenta el visor del IGC como una integración activa ni se cuentan sus reportes otra vez.</p><p>No encontramos una API que mida cuánto lleva inactiva cada falla o pronostique su siguiente terremoto. Las estimaciones de recurrencia describen modelos y períodos largos; no un reloj de predicción.</p></details>
+      </section>
+
+      <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-labelledby="ground-source-title">
+        <h2 id="ground-source-title" className="font-display text-3xl">Geología y agua subterránea</h2>
+        <p className="mt-3 max-w-3xl">Terrenos consulta la formación y los materiales del punto en la capa oficial de MiAmbiente. Edición hidrogeológica 2025, escala regional 1:250.000. Savia recibe estos datos del servidor cuando analiza una ubicación.</p>
+        <details className="terrain-export-disclosure"><summary>Consultar procedencia y alcance</summary><p><a href={GROUND_SOURCE} target="_blank" rel="noreferrer">MiAmbiente · capa de unidades hidrogeológicas y atributos geológicos</a></p><p><a href="https://geoportal.miambiente.gob.pa/server/rest/services/Unidad_Hidrogeologica_250k_2025_po/MapServer/info/iteminfo" target="_blank" rel="noreferrer">Metadatos oficiales · escala y edición</a></p><p>Se consulta el punto exacto y su entorno de 300 m para advertir límites entre unidades. La edición del mapa no es la fecha de un ensayo del suelo. La capa no aporta sondeos SPT/CPT, Vs30 medido, capacidad portante ni nivel freático parcelario. Las clases agrícolas y la cobertura satelital no se utilizan como certificación geotécnica.</p></details>
       </section>
 
       <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-label="Estado de las fuentes">

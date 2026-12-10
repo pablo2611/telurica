@@ -1,5 +1,6 @@
 import { TerrainConstruction } from "@/components/map/TerrainConstruction";
 import { TerrainProjectDialog } from "@/components/map/TerrainProjectDialog";
+import { TerrainGroundEvidence } from "@/components/map/TerrainGroundEvidence";
 import { TerrainFaultResearch } from "@/components/map/TerrainFaultResearch";
 import { CityActivityChart, DistanceChart, MagnitudeDistanceChart, ShakingHistoryChart, SlopeHeatmap, StudiesGrid, TerrainSitePanel } from "@/components/map/TerrainVisuals";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
@@ -253,6 +254,7 @@ function Terrenos() {
       <TerrainSitePanel scanKey={`${locationKey}:${project}:${period}:${radius}:${scanRevision}`} scanStages={{ relief: elevationState === "ready" || elevationState === "error", history: !siteHistory.isPending, catalog: !catalog.isPending, failed: elevationState === "error" || siteHistory.isError || catalog.isError }} study={study} loading={siteHistory.isLoading || elevationState === "loading"} reading={reading} radius={radius} fault={fault} nearbyCount={statistics?.count ?? null} maxMagnitude={statistics?.maxMagnitude ?? null} onDetails={openDetails} verdict={verdict} />
     </div>
 
+    {point && <TerrainGroundEvidence point={point} />}
     <TerrainVerdict verdict={verdict} project={project} onProject={setProject} onReview={() => { if (point) setPendingPoint(point); }}>
       {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={verdict.complete} />}
     </TerrainVerdict>
