@@ -7,13 +7,12 @@ export function TerrainScanProgress({ relief, history, catalog, failed }: ScanSt
   const [finished, setFinished] = useState(false);
   const target = 25 + 25 * Number(relief) + 25 * Number(history) + 25 * Number(catalog);
   useEffect(() => {
-    let second = 0;
-    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => setValue(current => Math.max(current, target))); });
-    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+    const frame = requestAnimationFrame(() => setValue(current => Math.max(current, target)));
+    return () => cancelAnimationFrame(frame);
   }, [target]);
   useEffect(() => {
     if (value !== 100) return;
-    const timer = setTimeout(() => setFinished(true), 180);
+    const timer = setTimeout(() => setFinished(true), 80);
     return () => clearTimeout(timer);
   }, [value]);
   if (finished) return null;

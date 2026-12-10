@@ -16,7 +16,7 @@ it("starts at zero, waits for actual stages, and resets for the next selection",
   act(() => vi.advanceTimersByTime(10000)); expect(value()).toBe("75");
   rerender(<TerrainScanProgress key="a" relief history catalog failed={false} />);
   act(() => vi.advanceTimersByTime(40)); expect(value()).toBe("100");
-  act(() => vi.advanceTimersByTime(200)); expect(screen.queryByRole("progressbar")).toBeNull();
+  act(() => vi.advanceTimersByTime(80)); expect(screen.queryByRole("progressbar")).toBeNull();
   rerender(<TerrainScanProgress key="b" relief={false} history={false} catalog={false} failed={false} />);
   expect(value()).toBe("0");
 });
@@ -26,4 +26,10 @@ it("distinguishes finished requests from missing data and safety", () => {
   expect(value()).toBe("100");
   expect(screen.getByRole("status").textContent).toContain("datos faltantes");
   expect(screen.getByText(/no seguridad del terreno/)).toBeTruthy();
+});
+
+it("dismisses a cached complete scan promptly without waiting through artificial stages", () => {
+  render(<TerrainScanProgress relief history catalog failed={false} />);
+  act(() => vi.advanceTimersByTime(16)); expect(value()).toBe("100");
+  act(() => vi.advanceTimersByTime(80)); expect(screen.queryByRole("progressbar")).toBeNull();
 });

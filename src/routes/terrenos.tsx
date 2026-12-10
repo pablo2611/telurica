@@ -98,7 +98,7 @@ function Terrenos() {
   const siteHistory = useQuery({
     queryKey: ["site-history", historyKey?.[0] ?? null, historyKey?.[1] ?? null],
     queryFn: () => getSiteHistory({ data: { latitude: point!.latitude, longitude: point!.longitude } }),
-    enabled: hydrated && !!point, staleTime: 6 * 3600_000, gcTime: 6 * 3600_000, retry: 1, refetchOnWindowFocus: false,
+    enabled: hydrated && !!point, staleTime: 6 * 3600_000, gcTime: 6 * 3600_000, retry: false, refetchOnWindowFocus: false,
   });
   const study = useMemo(() => point ? siteStudy(point, reading, siteHistory.data ?? null, project) : null, [point, reading, siteHistory.data, project]);
   const verdict = useMemo(() => constructionVerdict(study, project), [study, project]);
@@ -110,13 +110,12 @@ function Terrenos() {
     zoneRequest.current?.abort(); setZones([]); setZonesState("");
     setCoverContext(UNKNOWN_LAND);
     setReading(null); setElevationState("loading"); setElevationError("");
-    const timer = window.setTimeout(() => {
-      void Promise.resolve(readCover(point, controller.signal)).then(value => { if (value && !controller.signal.aborted) setCoverContext(value); }).catch(() => { /* Unknown remains explicit if coverage is unavailable. */ });
+    // The point is already confirmed: start both independent reads immediately.
+    void Promise.resolve(readCover(point, controller.signal)).then(value => { if (value && !controller.signal.aborted) setCoverContext(value); }).catch(() => { /* Unknown remains explicit if coverage is unavailable. */ });
       void Promise.resolve(readElevation(point, controller.signal))
         .then(value => { if (value && !controller.signal.aborted) { setReading({ ...value, locationKey: `${point.latitude}:${point.longitude}` }); setElevationState("ready"); } })
         .catch(reason => { if (!controller.signal.aborted) { setElevationState("error"); setElevationError(reason instanceof Error ? reason.message : "La elevación no está disponible."); } });
-    }, 450);
-    return () => { controller.abort(); window.clearTimeout(timer); };
+    return () => { controller.abort(); };
   }, [point]);
 
   useEffect(() => () => zoneRequest.current?.abort(), []);
