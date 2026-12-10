@@ -116,7 +116,7 @@ function Terrenos() {
         .then(value => { if (value && !controller.signal.aborted) { setReading({ ...value, locationKey: `${point.latitude}:${point.longitude}` }); setElevationState("ready"); } })
         .catch(reason => { if (!controller.signal.aborted) { setElevationState("error"); setElevationError(reason instanceof Error ? reason.message : "La elevación no está disponible."); } });
     return () => { controller.abort(); };
-  }, [point]);
+  }, [point, scanRevision]);
 
   useEffect(() => () => zoneRequest.current?.abort(), []);
   /** Mide las nueve celdas de pendiente. Con showOnMap también cambia el mapa a la capa de pendientes. */
