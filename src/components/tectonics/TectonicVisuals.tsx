@@ -71,7 +71,13 @@ export function FaultTrace({ fault }: { fault: Fault }) {
 export function FaultMedia({ fault }: { fault: Fault }) {
   const photo = TECTONIC_EVIDENCE[fault.id]?.photo;
   const [failed, setFailed] = useState(false);
-  return <figure className="tect-fault-media"><div className="tect-media-frame">{photo && !failed ? <img src={photo.url} alt={photo.alt} width="1200" height="675" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <FaultTrace fault={fault} />}<span className="tect-media-tag">{photo && !failed ? "Fotografía de campo" : "Traza esquemática"}</span></div>
+  const imageRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const image = imageRef.current;
+    // A server-rendered image can fail before React attaches its error handler.
+    if (image?.complete && image.naturalWidth === 0) setFailed(true);
+  }, [photo?.url]);
+  return <figure className="tect-fault-media"><div className="tect-media-frame">{photo && !failed ? <img ref={imageRef} src={photo.url} alt={photo.alt} width="1200" height="675" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <FaultTrace fault={fault} />}<span className="tect-media-tag">{photo && !failed ? "Fotografía de campo" : "Traza esquemática"}</span></div>
     <figcaption>{photo && !failed ? <><p>{photo.caption}</p><a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.credit}</a></> : <p>{failed ? "La foto no está disponible. " : "Sin foto de campo verificada en esta selección. "}Esquema de Telúrica; consulta la documentación.</p>}</figcaption>
   </figure>;
 }
