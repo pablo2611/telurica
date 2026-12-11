@@ -1558,11 +1558,12 @@
 .terrain-shaking-overview > span { flex: 1 1 180px; min-inline-size: 0; }
 .terrain-chart-card[data-chart=chart-shaking] { container: shaking / inline-size; }
 .terrain-shaking-overview > span:first-child > strong { font-size: 1.25rem; }
-.terrain-shaking-overview small, .terrain-shaking-table small { display: block; color: var(--muted-foreground); font-size: .85rem; font-weight: 400; }
+.terrain-shaking-overview small { display: block; color: var(--muted-foreground); font-size: .85rem; font-weight: 400; }
+.terrain-shaking-table small { display: inline; margin-inline-start: 6px; padding-inline: 4px; border-radius: 4px; background: var(--surface-raised); color: var(--foreground); font-size: .85rem; font-weight: 400; }
 .terrain-shaking-table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
 .terrain-shaking-table th, .terrain-shaking-table td { padding: 6px 0; text-align: start; vertical-align: middle; border-block-end: 1px solid var(--border); }
 .terrain-shaking-table thead th { color: var(--muted-foreground); font-weight: 500; font-size: .85rem; }
-.terrain-shaking-table th:first-child { inline-size: 105px; padding-inline-end: 12px; }
+.terrain-shaking-table th:first-child { inline-size: 132px; padding-inline-end: 12px; }
 .terrain-shaking-table td { position: relative; }
 .terrain-shaking-reading { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 10px; }
 .terrain-shaking-bar { display: block; block-size: 8px; border-radius: 6px; background: var(--surface-raised); }
@@ -1572,8 +1573,6 @@
 .terrain-shaking-table [data-tone=strong], .terrain-shaking-overview [data-tone=strong] { color: var(--danger); }
 .terrain-shaking-none { color: var(--muted-foreground); }
 .terrain-shaking-note { font-size: .875rem; line-height: 1.55; color: var(--muted-foreground); margin-block: 10px; }
-@container shaking (min-width: 480px) {
-  .terrain-shaking-table th:first-child { inline-size: 162px; }
-  .terrain-shaking-table tbody th small { display: inline; margin-inline-start: 6px; }
+
 }
-@media (max-width: 440px) { .terrain-shaking-table th:first-child { inline-size: 94px; } }
+
