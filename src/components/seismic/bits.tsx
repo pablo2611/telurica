@@ -73,7 +73,7 @@ export function EventDetail({ e }: { e: SeismicEvent }) {
         <div><dt className="meta">Hora UTC</dt><dd className="num font-mono text-xs">{p.occurredAtUtc.replace("T", " ").replace(/\.\d+Z$/, "Z")}</dd></div>
         <div><dt className="meta">Revisión (fuente)</dt><dd>{p.reviewStatus ?? "No informada"}</dd></div>
         <div><dt className="meta">Lugar reportado</dt><dd className="text-xs">{p.placeReported ?? "No informado"}</dd></div>
-        <div><dt className="meta">Recibido</dt><dd className="num font-mono text-xs">{fmtDate(e.receivedAt)} {fmtTime(e.receivedAt)}</dd></div>
+        <div><dt className="meta">Recibido</dt><dd><time dateTime={e.receivedAt} className="event-detail-received"><span>{fmtDate(e.receivedAt)}</span><span>{fmtTime(e.receivedAt)}</span></time></dd></div>
         <TectonicRows e={e} />
       </dl>
       <div>

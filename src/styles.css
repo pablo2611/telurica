@@ -1452,3 +1452,6 @@
 .agency-report-time { grid-column: 1 / -1; }
 .agency-report-time dd { white-space: nowrap; overflow-wrap: normal; }
 @media(max-width:1199px) { .monitor-detail-toolbar { position: static; } }
+
+.event-detail-received { display: grid; font-variant-numeric: tabular-nums; }
+.event-detail-received > span { white-space: nowrap; overflow-wrap: normal; }
