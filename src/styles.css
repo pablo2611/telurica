@@ -1067,7 +1067,7 @@
 .terrain-chart-card { min-width: 0; padding: 18px 18px 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 .terrain-chart-card h3 { font-size: 1.0625rem; font-weight: 600; }
 .terrain-chart-card > p { margin-top: 4px; font-size: 0.8125rem; line-height: 1.45; color: var(--muted-foreground); }
-.terrain-chart-card > div[role=img], .terrain-chart-card > .terrain-slope-heat, .terrain-chart-card > .terrain-measure, .terrain-chart-empty { margin-top: 10px; }
+.terrain-chart-empty { margin-block-start: 10px; }
 .terrain-chart-empty { display: grid; place-items: center; min-height: 200px; font-size: 0.9375rem; color: var(--muted-foreground); }
 .terrain-slope-heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; aspect-ratio: 1; max-height: 260px; margin-inline: auto; margin-bottom: 8px; }
 .terrain-slope-heat div { display: grid; place-content: center; text-align: center; border-radius: 8px; }
@@ -1523,7 +1523,7 @@
 .terrain-chart-card h3 { display: flex; align-items: center; gap: 8px; }
 .terrain-chart-card h3 > svg { inline-size: 21px; block-size: 21px; flex: none; color: var(--chart-accent); }
 .terrain-chart-card > p { font-size: .9375rem; line-height: 1.55; }
-.terrain-live-dashboard .terrain-charts { grid-template-columns: minmax(0,1fr); align-items: start; }
+.terrain-live-dashboard .terrain-charts { grid-template-columns: minmax(0,1fr); align-items: stretch; }
 .terrain-live-dashboard .terrain-charts > * { grid-column: auto; }
 @media(min-width:900px) { .terrain-live-dashboard .terrain-charts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .terrain-build-cards { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; margin-block-start: 20px; }
@@ -1572,3 +1572,18 @@
 .terrain-shaking-table [data-tone=strong], .terrain-shaking-overview [data-tone=strong] { color: var(--danger); }
 .terrain-shaking-none { color: var(--muted-foreground); }
 .terrain-shaking-note { font-size: .875rem; line-height: 1.55; color: var(--muted-foreground); margin-block: 10px; }
+
+/* Shared card regions align each row; the plots fill the body rather than leaving gaps. */
+.terrain-live-dashboard .terrain-chart-card { display: flex; flex-direction: column; gap: 6px; }
+.terrain-live-dashboard .terrain-chart-card > p { margin-block: 0; }
+.terrain-chart-body { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; min-block-size: 0; }
+.terrain-chart-body > div[role=img]:not(.terrain-slope-heat) { flex: 1 1 220px; contain: size; block-size: 0; min-block-size: 220px; margin-block-start: 10px; }
+.terrain-chart-body > .terrain-chart-empty { flex: 1; min-block-size: 220px; margin-block: 10px 0; text-align: center; }
+.terrain-chart-body > .terrain-measure { flex: 1; min-block-size: 220px; }
+.terrain-chart-body > .terrain-slope-heat { flex: none; inline-size: min(100%, 220px); max-block-size: none; margin-block: auto; }
+.terrain-chart-body > .terrain-shaking-table { flex: none; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 900px) {
+    .terrain-live-dashboard .terrain-chart-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; }
+  }
+}

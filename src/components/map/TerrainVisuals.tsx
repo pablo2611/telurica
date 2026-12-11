@@ -130,7 +130,7 @@ function ChartCard({ title, caption, children, id }: { title: string; caption: s
     <section className="terrain-chart-card" data-chart={id} aria-labelledby={id}>
       <h3 id={id}><Icon aria-hidden="true" />{title}</h3>
       <p>{caption}</p>
-      {children}
+      <div className="terrain-chart-body">{children}</div>
     </section>
   );
 }
