@@ -25,6 +25,6 @@ export function rockFrame(time: number, mode: RockMode) {
 /** P front outruns S front; speeds are drawing units only, not km/s. */
 export function waveFrame(time: number, onset: number, type: "P" | "S", amplitude: number) {
   const age = time - onset;
-  if (age < 0 || age > 2.4) return { scale: 1, opacity: 0 };
+  if (age < 0 || age > 2.4 || time >= ROCK_DURATION) return { scale: 1, opacity: 0 };
   return { scale: 1 + age * (type === "P" ? 9 : 5.3), opacity: amplitude * .65 * Math.exp(-1.1 * age) };
 }

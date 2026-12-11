@@ -25,4 +25,5 @@ it("propagates P faster than S and attenuates waves without a flashing source", 
   expect(waveFrame(2, 1.4, "P", 1).scale).toBeGreaterThan(waveFrame(2, 1.4, "S", 1).scale);
   expect(waveFrame(3, 1.4, "P", 1).opacity).toBeLessThan(waveFrame(2, 1.4, "P", 1).opacity);
   expect(waveFrame(8, 1.4, "P", 1).opacity).toBe(0);
+  expect(waveFrame(8, 6.2, "S", .22).opacity).toBe(0);
 });
