@@ -27,3 +27,11 @@ jobs:
       - name: Typecheck
         if: ${{ !cancelled() }}
         run: npm run typecheck
+
+      - name: Retain PDF layout samples for review
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: terrain-pdf-review
+          path: test-results/pdf-review/*.pdf
+          retention-days: 2

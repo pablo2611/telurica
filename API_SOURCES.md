@@ -251,3 +251,7 @@ Se corrige una carrera de EChart: la importación diferida inicializa con la úl
 
 ### Lectura del historial por décadas
 El panel de Terrenos agrupa el mismo historial de sacudidas estimadas en décadas y muestra el máximo calculado de cada período, junto con su recuento. Las décadas sin eventos se marcan sin registros; una respuesta no disponible nunca se representa como cero. El período actual termina en el año de adquisición del catálogo. La barra representa intensidad estimada, no cantidad de eventos, probabilidad futura ni seguridad de construcción. La tabla HTML mantiene los valores legibles con teclado, lectores de pantalla y en móvil, sin depender de hover o de canvas. Las condiciones y próximos estudios quedan visibles sin control de cierre.
+
+
+### Formato del informe descargable
+El PDF del punto usa tablas para ficha, factores, historial seleccionado, estudios, registros cercanos, topografía y referencias. Repite las cabeceras al paginar y conserva el contenido de celdas extensas en páginas sucesivas. Las profundidades desconocidas se indican como Sin dato. La captura mantiene su validación de coordenadas y el punto rojo; exportar no solicita análisis de IA ni envía datos a un servicio externo de PDF.
