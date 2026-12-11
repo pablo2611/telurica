@@ -1094,7 +1094,8 @@
 
 .terrain-details { margin-top: 28px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 .terrain-details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; font-weight: 600; cursor: pointer; }
-.terrain-details-body { display: grid; gap: 20px; padding: 0 20px 20px; }
+.terrain-details-body { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: 20px; padding: 0 20px 20px; }
+.terrain-details-body > * { min-inline-size: 0; max-inline-size: 100%; }
 @media (max-width: 640px) { .terrain-details-body { padding: 0 12px 12px; } .terrain-factors li { grid-template-columns: 18px 1fr 56px 64px; } }
 
 /* ── Savia (chat) ─────────────────────────────────────────────────── */
