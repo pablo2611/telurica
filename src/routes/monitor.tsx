@@ -194,9 +194,9 @@ function Monitor() {
       {/* Panel de detalle */}
         {(selected || epicenter) && (
           <aside className="monitor-detail" aria-label="Detalle del evento">
-            <button type="button" onClick={() => selectEvent(null)} className="monitor-close-detail" aria-label="Cerrar detalle">
+            <div className="monitor-detail-toolbar"><h2>Detalle del sismo</h2><button type="button" onClick={() => selectEvent(null)} className="monitor-close-detail" aria-label="Cerrar detalle">
               <X className="size-4" />
-            </button>
+            </button></div>
             {preliminaryEvent && <p className="meta mb-3">Detección preliminar</p>}
             {selected ? <EventDetail e={selected} /> : epicenter && (
               <div className="space-y-3 pr-8">

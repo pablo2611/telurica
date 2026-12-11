@@ -1,0 +1,22 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { EventDetail } from "@/components/seismic/bits";
+import type { SeismicEvent, SourceReport } from "@/features/seismic/types";
+afterEach(cleanup);
+it("keeps each agency measurement, full local time and original source readable as labeled fields", () => {
+  const report: SourceReport = { sourceId: "emsc", externalId: "one", magnitude: 4.2, magnitudeType: "m", latitude: 7.665, longitude: -80.813, depthKm: 36, occurredAtUtc: "2026-12-11T07:21:04Z", updatedAt: null, placeReported: "PANAMA", reviewStatus: null, author: "UNA", sourceUrl: "https://www.seismicportal.eu/event/one" };
+  const other: SourceReport = { ...report, sourceId: "usgs", externalId: "two", magnitude: 4.3, depthKm: null, author: null, sourceUrl: "https://earthquake.usgs.gov/earthquakes/eventpage/two" };
+  const event: SeismicEvent = { id: "emsc:one", primary: report, reports: [report, other], classification: "panama", province: "Herrera", nearestProvince: null, receivedAt: "2026-12-11T07:33:00Z" };
+  render(<EventDetail e={event} />);
+  const reports = within(screen.getByRole("list", { name: "Mediciones originales por agencia" })).getAllByRole("listitem");
+  expect(reports).toHaveLength(2);
+  expect(within(reports[0]!).getByText("EMSC")).toBeTruthy();
+  expect(within(reports[0]!).getByText("4.2")).toBeTruthy();
+  expect(within(reports[0]!).getByText("36 km")).toBeTruthy();
+  expect(within(reports[0]!).getByText("UNA")).toBeTruthy();
+  expect(within(reports[0]!).getByRole("link", { name: "Reporte original" })).toHaveAttribute("href", report.sourceUrl);
+  expect(within(reports[1]!).getByText("USGS")).toBeTruthy();
+  expect(within(reports[1]!).getByText("4.3")).toBeTruthy();
+  expect(within(reports[1]!).getByText("Hora de Panamá")).toBeTruthy();
+  expect(within(reports[1]!).getByText("No informado")).toBeTruthy();
+});

@@ -57,7 +57,7 @@ export function ZoneTag({ e }: { e: SeismicEvent }) {
 export function EventDetail({ e }: { e: SeismicEvent }) {
   const p = e.primary;
   return (
-    <div className="space-y-6">
+    <div className="event-detail space-y-6">
       <div>
         <div className="meta">{fmtDate(p.occurredAtUtc)} · {fmtTime(p.occurredAtUtc, true)} hora de Panamá</div>
         <div className="mt-2 flex items-end gap-3">
@@ -67,7 +67,7 @@ export function EventDetail({ e }: { e: SeismicEvent }) {
         <h3 className="mt-3 font-display text-2xl leading-tight">{placeOf(e)}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{CLASS_LABEL[e.classification]}{e.classification === "maritima" && " — fuera del territorio terrestre panameño"}</p>
       </div>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-hairline py-4 text-sm">
+      <dl className="event-detail-facts grid grid-cols-2 gap-x-6 gap-y-3 border-y border-hairline py-4 text-sm">
         <div><dt className="meta">Profundidad</dt><dd className="num font-mono">{fmtDepth(p.depthKm)}</dd></div>
         <div><dt className="meta">Coordenadas</dt><dd className="num font-mono text-xs">{fmtCoord(p.latitude, p.longitude)}</dd></div>
         <div><dt className="meta">Hora UTC</dt><dd className="num font-mono text-xs">{p.occurredAtUtc.replace("T", " ").replace(/\.\d+Z$/, "Z")}</dd></div>
@@ -78,21 +78,17 @@ export function EventDetail({ e }: { e: SeismicEvent }) {
       </dl>
       <div>
         <h4 className="meta mb-2">Reportes de agencias ({e.reports.length})</h4>
-        <table className="w-full text-left text-xs">
-          <thead className="meta"><tr><th className="py-1 font-normal">Fuente</th><th className="font-normal">Mag.</th><th className="font-normal">Prof.</th><th className="font-normal">Hora</th><th className="font-normal">Autor</th><th /></tr></thead>
-          <tbody className="font-mono">
-            {e.reports.map((r) => (
-              <tr key={`${r.sourceId}${r.externalId}`} className="border-t border-hairline">
-                <td className="py-1.5">{SOURCE_LABEL[r.sourceId]}</td>
-                <td><MagValue m={r.magnitude} /> <span className="text-muted-foreground">{r.magnitudeType ?? ""}</span></td>
-                <td className="num">{r.depthKm == null ? "s/d" : r.depthKm.toFixed(0)}</td>
-                <td className="num">{fmtTime(r.occurredAtUtc, true)}</td>
-                <td>{r.author ?? "—"}</td>
-                <td className="text-right"><a href={r.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex text-primary hover:underline" aria-label={`Abrir reporte original en ${SOURCE_LABEL[r.sourceId]}`}><ExternalLink className="size-3.5" /></a></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="agency-reports" aria-label="Mediciones originales por agencia">
+          {e.reports.map(r => <li key={`${r.sourceId}:${r.externalId}`} className="agency-report">
+            <div className="agency-report-heading"><strong>{SOURCE_LABEL[r.sourceId]}</strong><a href={r.sourceUrl} target="_blank" rel="noreferrer">Reporte original <ExternalLink aria-hidden="true" /></a></div>
+            <dl className="agency-report-values">
+              <div><dt>Magnitud</dt><dd><MagValue m={r.magnitude} />{r.magnitudeType && <span> {r.magnitudeType}</span>}</dd></div>
+              <div><dt>Profundidad</dt><dd>{fmtDepth(r.depthKm)}</dd></div>
+              <div className="agency-report-time"><dt>Hora de Panamá</dt><dd>{fmtTime(r.occurredAtUtc, true)}</dd></div>
+              <div><dt>Autor</dt><dd>{r.author ?? "No informado"}</dd></div>
+            </dl>
+          </li>)}
+        </ul>
         {e.reports.length > 1 && (
           <p className="mt-2 text-xs text-muted-foreground">Agrupados por coincidencia de hora (≤ 30 s), distancia (≤ 60 km) y magnitud (≤ 1.0). Se conserva cada medición original.</p>
         )}

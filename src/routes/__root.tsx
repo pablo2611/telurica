@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -129,15 +130,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isMonitor = useRouterState({ select: state => state.location.pathname === "/monitor" });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <div className="site-shell" data-monitor={isMonitor}>
       <SiteHeader />
-      <div className="min-h-[calc(100dvh-3.5rem)]">
+      <div className="site-route-slot">
         <Outlet />
       </div>
       <SiteFooter />
+      </div>
       <MobileDock />
       <RealtimeBridge />
       <AlertWatcher />

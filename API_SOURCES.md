@@ -196,3 +196,10 @@ No se modifica la prioridad ni se concede aptitud constructiva por el nombre de 
 Las consultas independientes de relieve y cobertura comienzan inmediatamente al confirmar el punto, eliminando el debounce fijo de 450 ms (la selección ya se confirma en el diálogo). La carga 0–100 sigue ligada a las consultas reales, actualiza al siguiente frame y se retira 80 ms después de completar las etapas, frente a 180 ms y dos frames previos. No se acelera el porcentaje con un temporizador ni se altera la aguja. Se elimina el reintento automático del historial USGS: una caída ya no duplica la espera de hasta 20 s más el backoff; el estado faltante se conserva explícito. Las consultas resueltas siguen reutilizando las cachés de relieve e historial.
 
 La verificación de producción detectó y corrigió un bloqueo al confirmar el mismo punto desde Cambiar proyecto: se vaciaba la lectura, pero el efecto dependía solo de la identidad del punto y no volvía a consultar. Ahora también depende de scanRevision, de modo que cada confirmación reinicia el relieve y alcanza el estado terminal incluso al conservar las coordenadas. La cancelación de la lectura anterior sigue activa.
+
+
+## Monitor: contención y reportes legibles (2026-12-11)
+
+En escritorio (>=1200 px), la cabecera y el Monitor comparten un shell flex de 100dvh. El área de la ruta usa el espacio restante real, sin restar una altura de cabecera supuesta ni añadir el footer general al mapa de pantalla completa. La ficha y los filtros desplazan sus propios contenidos; el documento no añade una segunda barra vertical. En móvil/tablet se conserva el desplazamiento natural de la página y se elimina el scroll anidado de filtros. No se bloquea overflow en body ni se esconde contenido fuera de pantalla para simular una corrección.
+
+Los reportes de agencias conservan mediciones, hora local, autor y enlace original. Se muestran en listas de campos con nombres completos en lugar de comprimir seis columnas dentro del panel. El cierre del detalle queda accesible en una cabecera del panel; cronología, mapa y herramientas mantienen sus áreas separadas.
