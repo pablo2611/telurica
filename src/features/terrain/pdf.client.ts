@@ -72,7 +72,9 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
         page.drawRectangle({ x: margin, y: y - blockHeight, width: content, height: blockHeight, color: index % 2 ? rgb(0.96, 0.98, 0.98) : rgb(1, 1, 1), borderColor: rule, borderWidth: 0.5 });
         let x = margin;
         cells.forEach((cell, i) => {
-          cell.slice(offset, offset + take).forEach((line, j) => page.drawText(line, { x: x + pad, y: y - pad - size - j * leading, size, font: i === 0 ? bold : regular, color: ink }));
+          const visibleLines = cell.slice(offset, offset + take);
+          if (i === 0 && offset > 0 && !visibleLines.length) visibleLines.push("Continuación");
+          visibleLines.forEach((line, j) => page.drawText(line, { x: x + pad, y: y - pad - size - j * leading, size, font: i === 0 ? bold : regular, color: ink }));
           x += widths[i]!;
           if (i < columns.length - 1) page.drawLine({ start: { x, y }, end: { x, y: y - blockHeight }, thickness: 0.5, color: rule });
         });
@@ -158,6 +160,6 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
   for (const source of ["AWS / Mapzen Terrain Tiles: https://registry.opendata.aws/terrain-tiles/", "Cobertura Sentinel-2 2025, Impact Observatory / Microsoft / Esri: https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer", "GEM, consulta externa: https://maps.openquake.org/map/gshm-v2026_1/", "IPDE, consulta externa: https://www.ipde.gob.pa/geoservicios/", "USGS, efectos y condiciones del suelo: https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes"]) paragraph(source, 10, false, ink, 1);
   paragraph("La web actualiza el catálogo mientras está abierta; este PDF es una fotografía fechada y no se actualiza después de descargarse. Cobertura satelital, imágenes, topografía y trazas tienen escalas y fechas distintas. No se dispone de sondeos, microzonificación local ni evaluación estructural del edificio.", 11.5, true);
   const pages = doc.getPages();
-  pages.forEach((item, index) => { item.drawLine({ start: { x: margin, y: 37 }, end: { x: width - margin, y: 37 }, thickness: 0.6, color: rule }); item.drawText(`Telurica | ${report.point.latitude.toFixed(5)}, ${report.point.longitude.toFixed(5)} | ${index + 1} / ${pages.length}`, { x: margin, y: 23, size: 9, font: regular, color: muted }); });
+  pages.forEach((item, index) => { item.drawLine({ start: { x: margin, y: 37 }, end: { x: width - margin, y: 37 }, thickness: 0.6, color: rule }); item.drawText(`Telúrica | ${report.point.latitude.toFixed(5)}, ${report.point.longitude.toFixed(5)} | ${index + 1} / ${pages.length}`, { x: margin, y: 23, size: 9, font: regular, color: muted }); });
   return doc.save();
 }

@@ -29,7 +29,7 @@ describe("selected-area PDF", () => {
 
 
 function saveReview(name: string, bytes: Uint8Array) {
-  if (!process.env.CI) return;
+  if (!process.env["CI"]) return;
   mkdirSync("test-results/pdf-review", { recursive: true });
   writeFileSync(`test-results/pdf-review/${name}`, bytes);
 }
