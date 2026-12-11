@@ -340,7 +340,7 @@
 .terrain-canvas { position: absolute; inset: 0; }
 .terrain-map-caption { margin-top: 12px; font-size: var(--type-caption); line-height: 1.8; color: var(--muted-foreground); }
 .terrain-map-loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 30px; text-align: center; background: var(--surface); font-size: var(--type-body); line-height: 1.9; }
-.terrain-pin { width: 24px; height: 24px; border: 3px solid var(--foreground); border-radius: 50% 50% 50% 0; background: var(--primary); transform: rotate(-45deg); box-shadow: 0 3px 16px #0008; }
+.terrain-pin { width: 32px; height: 32px; border: 3px solid #fff; border-radius: 50% 50% 50% 0; background: #ef4444; box-shadow: 0 0 0 2px #07151c, 0 3px 12px #000b; }
 .terrain-report { margin-top: 44px; scroll-margin-top: 80px; }
 .terrain-report-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
 .terrain-report-header h2 { font-family: var(--font-display); font-size: 2.25rem; margin-top: 10px; }
@@ -832,7 +832,7 @@
 .terrain-visual-guide { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 14px 0; font-size: 14px; }
 .terrain-visual-guide > span { display: inline-flex; align-items: center; gap: 8px; }
 .terrain-visual-guide i { width: 16px; height: 16px; flex: none; }
-.guide-point { border: 2px solid var(--foreground); background: var(--primary); border-radius: 50%; }
+.guide-point { border: 2px solid #fff; background: #ef4444; border-radius: 50%; }
 .guide-ring { border: 2px dashed var(--primary); border-radius: 50%; }
 .guide-fault { height: 0 !important; width: 26px !important; border-top: 2px dashed var(--warn); }
 .guide-building { background: color-mix(in srgb, var(--primary) 24%, transparent); border: 2px solid var(--primary); }
