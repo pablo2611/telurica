@@ -1,3 +1,4 @@
+import { mergeLiveHistory } from "@/features/terrain/live-history";
 import { buildingGuide } from "@/features/terrain/building-guide";
 import { nearestRegionalFault, nearbySeismicity } from "@/features/terrain/assessment";
 import { assistantHelp } from "./help";
@@ -98,7 +99,7 @@ export async function assistantStatus() {
 }
 
 async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: ChatPhase) => void): Promise<AssistantReply> {
-    const cacheKey = "telurica:savia:v21:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
+    const cacheKey = "telurica:savia:v22:answer:" + privateHash(JSON.stringify(input) + Math.floor(Date.now() / 60000));
     const cached = await redis<string | null>(["GET", cacheKey]).catch(() => null);
     if (cached) return JSON.parse(cached) as AssistantReply;
     emit("sources");
@@ -143,7 +144,7 @@ async function answer(input: AssistantInput, signal: AbortSignal, emit: (phase: 
     if (input.terrain) {
       const history = await loadSiteHistory(input.terrain.latitude, input.terrain.longitude).catch(() => null);
       const reading = input.terrain.reading ? { ...input.terrain.reading, slopePercent: Math.tan(input.terrain.reading.slopeDegrees * Math.PI / 180) * 100 } : null;
-      verdict = constructionVerdict(siteStudy(input.terrain, reading, history, input.terrain.projectType), input.terrain.projectType);
+      verdict = constructionVerdict(siteStudy(input.terrain, reading, mergeLiveHistory(history, original, input.terrain), input.terrain.projectType), input.terrain.projectType);
     }
     const pointContext = input.terrain ? {
       regionalGround: regionalGround ? { ...regionalGround, interpretation: "Datos consultados por el servidor en MiAmbiente. Formación y materiales de un mapa regional 1:250.000, no un perfil geotécnico, Vs30 medido, capacidad portante ni nivel freático de la parcela. La productividad hidrogeológica no mide liquefacción. Describe estos materiales si están disponibles y recomienda qué verificar; no apruebes una construcción ni asignes riesgo por su nombre. Varias unidades próximas indican ambigüedad cartográfica, no fronteras de seguridad." } : null,

@@ -1,13 +1,15 @@
 import { useMemo } from "react";
 import type { EChartsOption } from "echarts";
 import {
-  Activity, Building, ChevronRight, Droplets, FlaskConical, Gauge, GitFork, Layers, Mountain, Radar, Ruler, Waves, type LucideIcon,
+  ChartNoAxesCombined, CalendarDays, Activity, Building, ChevronRight, Droplets, FlaskConical, Gauge, GitFork, Layers, Mountain, Radar, Ruler, Waves, type LucideIcon,
 } from "lucide-react";
 import { EChart } from "@/components/charts/EChart";
 import { baseChart } from "@/components/charts/theme";
 import { cssColor } from "@/lib/css-color";
 import { cn } from "@/lib/utils";
 import { haversineKm } from "@/features/seismic/dedupe";
+import { countByDay } from "@/features/seismic/stats";
+import { nearbySeismicity } from "@/features/terrain/assessment";
 import { fmtMag } from "@/features/seismic/format";
 import type { SeismicEvent } from "@/features/seismic/types";
 import { TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
@@ -122,13 +124,21 @@ const MMI_COLORS = ["--mag-1", "--mag-2", "--mag-3", "--mag-4", "--mag-5"] as co
 const mmiColor = (mmi: number) => cssColor(MMI_COLORS[Math.min(4, Math.max(0, Math.floor(mmi) - 3))]!);
 
 function ChartCard({ title, caption, children, id }: { title: string; caption: string; children: React.ReactNode; id?: string }) {
+  const Icon = id === "chart-shaking" ? Waves : id === "chart-daily" ? Activity : id === "chart-cities" ? Building : id === "chart-slope" ? Mountain : id === "distance-title" ? Radar : ChartNoAxesCombined;
   return (
-    <section className="terrain-chart-card" aria-labelledby={id}>
-      <h3 id={id}>{title}</h3>
+    <section className="terrain-chart-card" data-chart={id} aria-labelledby={id}>
+      <h3 id={id}><Icon aria-hidden="true" />{title}</h3>
       <p>{caption}</p>
       {children}
     </section>
   );
+}
+
+/** Current catalog by Panama calendar day, filtered to the selected point and radius. */
+export function DailyTerrainChart({ point, events, range, radius }: { point: TerrainPoint | null; events: SeismicEvent[] | undefined; range: CatalogRange | undefined; radius: number }) {
+  const days = useMemo(() => point && events && range ? countByDay(nearbySeismicity(point, events, radius).nearby.map(row => row.event), range.start, range.end) : [], [point, events, range, radius]);
+  const option = useMemo<EChartsOption>(() => { const b = baseChart(); return { textStyle: b.textStyle, grid: { left: 36, right: 12, top: 18, bottom: 32 }, tooltip: { ...b.tooltip, trigger: "axis" }, xAxis: { ...b.axis, type: "category", data: days.map(row => row.day.slice(5)), axisLabel: { ...b.axis.axisLabel, hideOverlap: true } }, yAxis: { ...b.axis, type: "value", minInterval: 1 }, series: [{ type: "bar", name: "Sismos del día", data: days.map(row => row.panama + row.maritima), itemStyle: { color: cssColor("--primary"), borderRadius: [4,4,0,0] }, barMaxWidth: 24 }] } as EChartsOption; }, [days]);
+  return <ChartCard id="chart-daily" title="Cómo cambia la actividad" caption={`${radius} km alrededor de tu punto · cada barra representa un día.`}>{events !== undefined && range ? <EChart option={option} className="h-56" ariaLabel="Sismos por día alrededor del punto seleccionado" /> : <p className="terrain-chart-empty">Esperando registros del período…</p>}<span className="terrain-daily-total"><CalendarDays aria-hidden="true" /><strong>{events === undefined ? "—" : days.reduce((sum, row) => sum + row.panama + row.maritima, 0)}</strong> registros en el período</span></ChartCard>;
 }
 
 /** Cada punto es un sismo histórico: año, sacudida estimada en el sitio y magnitud (tamaño). */
@@ -149,12 +159,12 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
         data: rows.map((r) => [new Date(r.event.occurredAtUtc).getUTCFullYear() + new Date(r.event.occurredAtUtc).getUTCMonth() / 12, Number(r.mmi.toFixed(2)), r.event.magnitude, r.distanceKm, r.event.place ?? ""]),
         symbolSize: (d: number[]) => Math.max(6, (d[2]! - 4) * 9),
         itemStyle: { color: (p: { data: number[] }) => mmiColor(p.data[1]!), opacity: 0.85, borderColor: cssColor("--background"), borderWidth: 1 },
-        markLine: { silent: true, symbol: "none", lineStyle: { color: cssColor("--warn"), type: "dashed" }, label: { color: cssColor("--warn"), formatter: "Daño leve (VI)", position: "insideEndTop" }, data: [{ yAxis: 6 }] },
+        markLine: { silent: true, symbol: "none", lineStyle: { color: cssColor("--warn"), type: "dashed" }, label: { color: cssColor("--warn"), formatter: "Referencia estimada VI", position: "insideEndTop" }, data: [{ yAxis: 6 }] },
       }],
     } as EChartsOption;
   }, [rows]);
   return (
-    <ChartCard id="chart-shaking" title="Sacudidas estimadas en el punto desde 1960" caption={loading ? "Consultando el historial del punto…" : `${rows.length} sismos de magnitud 4.5 o más a menos de 150 km. Tamaño = magnitud; altura = sacudida estimada en el punto.`}>
+    <ChartCard id="chart-shaking" title="Sacudidas estimadas en el punto desde 1960" caption={loading ? "Consultando el historial del punto…" : !study?.shaking ? "Histórico pendiente; no significa ausencia de sismos." : `${rows.length} registros · 150 km · histórico complementado con los eventos recientes disponibles.`}>
       <EChart option={option} className="h-64" ariaLabel="Historial de sacudidas estimadas en el punto desde 1960" />
     </ChartCard>
   );
@@ -175,7 +185,7 @@ export function DistanceChart({ point, events, range, radius }: { point: Terrain
   }, [bands]);
   return (
     <ChartCard id="distance-title" title="Actividad por distancia" caption="Sismos del período en cada anillo del mapa.">
-      <EChart option={option} className="h-56" ariaLabel="Número de sismos por anillo de distancia" />
+      {events === undefined ? <p className="terrain-chart-empty">Esperando el catálogo del período…</p> : <EChart option={option} className="h-56" ariaLabel="Número de sismos por anillo de distancia" />}
       <dl className="sr-only">{bands.map((band) => <div className="terrain-band" key={band.outerKm}><dt>{band.outerKm} km</dt><dd>{band.count ?? "pendiente"}</dd></div>)}</dl>
     </ChartCard>
   );
@@ -186,13 +196,13 @@ export function MagnitudeDistanceChart({ point, events, radius }: { point: Terra
   const rows = useMemo(() => !point || !events ? [] : events.flatMap((e) => {
     if (e.primary.magnitude == null) return [];
     const km = haversineKm(point.latitude, point.longitude, e.primary.latitude, e.primary.longitude);
-    return km <= Math.max(radius, 50) ? [[Number(km.toFixed(1)), e.primary.magnitude, e.primary.depthKm ?? 0]] : [];
+    return km <= Math.max(radius, 50) ? [[Number(km.toFixed(1)), e.primary.magnitude, e.primary.depthKm]] : [];
   }), [point, events, radius]);
   const option = useMemo<EChartsOption>(() => {
     const b = baseChart();
     return {
       textStyle: b.textStyle, grid: { left: 40, right: 12, top: 18, bottom: 34 },
-      tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => { const d = (p as { data: number[] }).data; return `Magnitud ${d[1]!.toFixed(1)} a ${d[0]} km<br/>Profundidad ${Math.round(d[2]!)} km`; } },
+      tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => { const d = (p as { data: number[] }).data; return `Magnitud ${d[1]!.toFixed(1)} a ${d[0]} km<br/>Profundidad ${d[2] == null ? "sin dato" : `${Math.round(d[2])} km`}`; } },
       xAxis: { ...b.axis, type: "value", name: "km", nameLocation: "end", min: 0, max: Math.max(radius, 50) },
       yAxis: { ...b.axis, type: "value", name: "Magnitud", min: (v: { min: number }) => Math.max(0, Math.floor(v.min)), splitNumber: 4 },
       visualMap: { show: false, dimension: 1, min: 2, max: 6, inRange: { color: MMI_COLORS.map((c) => cssColor(c)) } },

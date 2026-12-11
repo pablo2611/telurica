@@ -1,6 +1,6 @@
 import { TerrainBuildPlan } from "@/components/map/TerrainBuildPlan";
 import { TerrainProjectDialog } from "@/components/map/TerrainProjectDialog";
-import { CityActivityChart, DistanceChart, MagnitudeDistanceChart, ShakingHistoryChart, SlopeHeatmap, TerrainSitePanel } from "@/components/map/TerrainVisuals";
+import { CityActivityChart, DailyTerrainChart, DistanceChart, MagnitudeDistanceChart, ShakingHistoryChart, SlopeHeatmap, TerrainSitePanel } from "@/components/map/TerrainVisuals";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
 import { TerrainSavia } from "@/components/map/TerrainSavia";
 import { terrainReportSnapshot, type MapCapture, type TerrainReportInput } from "@/features/terrain/report";
@@ -20,6 +20,9 @@ import { findProvince } from "@/features/seismic/geo";
 import { terrainConclusion, nearbySeismicity, nearestRegionalFault, pointProblem, terrainRecommendations, TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { getSiteHistory } from "@/features/terrain/site-history.functions";
+import { mergeLiveHistory } from "@/features/terrain/live-history";
+import { fmtDateTime } from "@/features/seismic/format";
+import { Activity, RefreshCw } from "lucide-react";
 import { siteStudy } from "@/features/terrain/site-study";
 import { TerrainVerdict } from "@/components/map/TerrainVerdict";
 import { constructionVerdict } from "@/features/terrain/verdict";
@@ -60,7 +63,6 @@ function Terrenos() {
   const [coverContext, setCoverContext] = useState<LandContext>(UNKNOWN_LAND);
   const [slopeVisible, setSlopeVisible] = useState(false);
   const [buildings, setBuildings] = useState(true);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [project, setProject] = useState<ConstructionUse>("unspecified");
   const [pendingPoint, setPendingPoint] = useState<TerrainPoint | null>(null);
   const [scanRevision, setScanRevision] = useState(0);
@@ -93,7 +95,8 @@ function Terrenos() {
     queryFn: () => getSiteHistory({ data: { latitude: point!.latitude, longitude: point!.longitude } }),
     enabled: hydrated && !!point, staleTime: 6 * 3600_000, gcTime: 6 * 3600_000, retry: false, refetchOnWindowFocus: false,
   });
-  const study = useMemo(() => point ? siteStudy(point, reading, siteHistory.data ?? null, project) : null, [point, reading, siteHistory.data, project]);
+  const combinedHistory = useMemo(() => point ? mergeLiveHistory(siteHistory.data ?? null, sourcesAvailable ? catalog.data : undefined, point) : null, [point, siteHistory.data, sourcesAvailable, catalog.data]);
+  const study = useMemo(() => point ? siteStudy(point, reading, combinedHistory, project) : null, [point, reading, combinedHistory, project]);
   const verdict = useMemo(() => constructionVerdict(study, project), [study, project]);
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -199,7 +202,6 @@ function Terrenos() {
 
   const liveEvents = sourcesAvailable && !catalog.isError ? catalog.data?.events : undefined;
   function openDetails() {
-    setDetailsOpen(true);
     window.setTimeout(() => document.getElementById("terrain-details")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
@@ -248,18 +250,20 @@ function Terrenos() {
     <div className="terrain-reading-flow">
       {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} visible={project !== "unspecified"} />}
       <TerrainVerdict compact verdict={verdict} project={project} onProject={setProject} onReview={() => { if (point) setPendingPoint(point); }} />
-      <TerrainBuildPlan project={project} />
+
     </div>
-    <details id="terrain-details" className="terrain-details" open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)}>
-      <summary>Ver las cifras y gráficas del punto</summary>
-      {detailsOpen && <div className="terrain-details-body"><div className="terrain-charts">
+    <section id="terrain-details" className="terrain-live-dashboard" aria-labelledby="terrain-live-title" data-updated-at={catalog.data?.generatedAt}>
+      <header><div><p className="terrain-step-label">03 · Análisis visual</p><h2 id="terrain-live-title">Tu terreno, en gráficas.</h2><p>Los datos recientes se sincronizan cada minuto y cuando llegan nuevos eventos.</p></div><div className="terrain-live-status"><span><Activity aria-hidden="true" />{catalog.isFetching ? "Actualizando datos…" : catalog.isError || !sourcesAvailable ? "Actualización pendiente" : "Datos sincronizados"}</span>{catalog.data && <time dateTime={catalog.data.generatedAt}>{fmtDateTime(catalog.data.generatedAt)} · Panamá</time>}<button type="button" disabled={catalog.isFetching} onClick={() => void catalog.refetch()}><RefreshCw aria-hidden="true" /> Actualizar datos</button></div></header>
+      <div className="terrain-charts">
+        <DailyTerrainChart point={point} events={liveEvents} range={catalog.data?.range} radius={radius} />
         <ShakingHistoryChart study={study} loading={siteHistory.isLoading} />
         <DistanceChart point={point} events={liveEvents} range={catalog.data?.range} radius={radius} />
         <MagnitudeDistanceChart point={point} events={liveEvents} radius={radius} />
         <CityActivityChart point={point} events={liveEvents} range={catalog.data?.range} onChoose={next => { choose(next); setBuildings(true); }} />
         <SlopeHeatmap zones={zones} measuring={zonesState.startsWith("Calculando")} onMeasure={() => void analyzeZones()} />
-      </div></div>}
-    </details>
+      </div>
+    </section>
+    <TerrainBuildPlan key={project} project={project} />
     <section className="terrain-report-downloads" aria-label="Guardar el análisis del punto">
       <h2>Guarda tu consulta.</h2>
       <div className="terrain-export-actions"><button type="button" className="terrain-primary" disabled={!!exportStage} onClick={() => void exportPdf()}><Download aria-hidden="true" /> Descargar informe PDF</button><button type="button" disabled={!!exportStage} onClick={() => void exportPdf(true)}><Printer aria-hidden="true" /> Abrir PDF para imprimir</button><button type="button" onClick={download}><Download aria-hidden="true" /> Datos JSON</button>{point && <Link to="/fuentes" search={{ lat: point.latitude, lon: point.longitude }}>Normativa y metodología</Link>}</div>
