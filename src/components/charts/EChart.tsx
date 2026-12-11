@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export function EChart({ option, className, onClick, ariaLabel }: { option: EChartsOption; className?: string; onClick?: (p: { name: string; dataIndex: number; seriesName?: string }) => void; ariaLabel: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const chart = useRef<ECharts | null>(null);
+  const latestOption = useRef(option);
+  latestOption.current = option;
   const clickRef = useRef(onClick);
   clickRef.current = onClick;
 
@@ -15,7 +17,7 @@ export function EChart({ option, className, onClick, ariaLabel }: { option: ECha
     import("echarts").then((echarts) => {
       if (disposed || !ref.current) return;
       chart.current = echarts.init(ref.current, undefined, { renderer: "canvas" });
-      chart.current.setOption(option);
+      chart.current.setOption(latestOption.current);
       chart.current.on("click", (p) => clickRef.current?.(p as never));
       ro = new ResizeObserver(() => chart.current?.resize());
       ro.observe(ref.current);
