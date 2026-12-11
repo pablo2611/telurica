@@ -1510,3 +1510,13 @@
 .terrain-report-downloads > p { margin-block-start: 12px; font-size: .9375rem; color: var(--muted-foreground); }
 .terrain-report-downloads .terrain-export-actions a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 @media(max-width:640px) { .terrain-build-steps summary { grid-template-columns: 42px minmax(0,1fr); padding: 16px; gap: 12px; } .terrain-build-symbol { inline-size: 40px; block-size: 44px; } .terrain-build-tag { grid-column: 2; justify-self: start; } .terrain-build-detail { margin-inline: 16px; } }
+
+@media(max-width:640px) {
+ .terrain-reading-flow .tv-verdict { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+ .terrain-reading-flow .tv-verdict-icon { inline-size: 28px; block-size: 28px; }
+ .terrain-reading-flow .tv-verdict-title { font-size: 1.25rem; }
+ .terrain-reading-flow .tv-verdict p:not(.tv-verdict-title) { font-size: 1rem; line-height: 1.65; }
+ .terrain-build-copy { display: contents; }
+ .terrain-build-copy strong { grid-column: 2; }
+ .terrain-build-copy > span, .terrain-build-tag { grid-column: 1 / -1; }
+}

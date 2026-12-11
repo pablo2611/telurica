@@ -26,6 +26,7 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
   const Icon = VERDICT_ICON[verdict.id];
   const ProjectIcon = PROJECT_ICON[project];
   const tone = VERDICT_INFO[verdict.id].tone;
+  const undetermined = compact && verdict.title.includes("sin determinar");
   return (
     <section className="tv" aria-labelledby="tv-title" id="veredicto">
       {compact && <p className="terrain-step-label">02 · Lectura de Telúrica</p>}
@@ -35,8 +36,8 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
       <div className={cn("tv-verdict", `is-${tone}`)} role="status" aria-live="polite">
         <Icon className="tv-verdict-icon" aria-hidden="true" />
         <div>
-          <p className="tv-verdict-title">{verdict.title}</p>
-          <p>{verdict.summary}</p>
+          <p className="tv-verdict-title">{undetermined ? "Viabilidad pendiente de estudio" : verdict.title}</p>
+          <p>{undetermined ? "Falta estudiar el suelo y revisar el proyecto. Los datos disponibles todavía no permiten confirmar si puedes construir." : verdict.summary}</p>
         </div>
         {verdict.hazard && (
           <div className={cn("tv-hazard", `is-${HAZARD_INFO[verdict.hazard].tone}`)}>
