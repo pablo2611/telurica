@@ -11,7 +11,17 @@ import { FAULT_STUDIES, FAULT_RESEARCH_REVIEWED, IGC_REPORTS_URL } from "@/data/
 
 import { GROUND_SOURCE } from "@/features/terrain/ground-context";
 
+import { BUILDING_GUIDE_REVIEWED, BUILDING_REFERENCES } from "@/features/terrain/building-guide";
+import { TerrainGroundEvidence } from "@/components/map/TerrainGroundEvidence";
+import { TerrainFaultResearch } from "@/components/map/TerrainFaultResearch";
+import { TerrainSiteStudy } from "@/components/map/TerrainSiteStudy";
+import { getSiteHistory } from "@/features/terrain/site-history.functions";
+import { siteStudy } from "@/features/terrain/site-study";
+import { pointProblem, type TerrainPoint } from "@/features/terrain/assessment";
+import { useHydrated } from "@/hooks/use-hydrated";
+
 export const Route = createFileRoute("/fuentes")({
+  validateSearch: (search: Record<string, unknown>): { lat?: number; lon?: number } => { const lat = Number(search["lat"]), lon = Number(search["lon"]); return Number.isFinite(lat) && Number.isFinite(lon) && !pointProblem({ latitude: lat, longitude: lon }) ? { lat, lon } : {}; },
   head: () => ({
     meta: [
       { title: "Fuentes y sincronización · Telúrica" },
@@ -59,7 +69,15 @@ function SourcesFlow() {
   </div>;
 }
 
+function TerrainSourcePoint({ point }: { point: TerrainPoint }) {
+  const hydrated = useHydrated();
+  const history = useQuery({ queryKey: ["source-site-history", point.latitude, point.longitude], queryFn: () => getSiteHistory({ data: point }), enabled: hydrated, staleTime: 6 * 3600000, retry: false });
+  const study = history.data ? siteStudy(point, null, history.data, "unspecified") : null;
+  return <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-label="Documentación del terreno consultado"><h2 className="font-display text-3xl">Documentación de tu punto</h2><p>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</p><TerrainGroundEvidence point={point} /><TerrainFaultResearch point={point} /><details className="terrain-export-disclosure"><summary>Historial, método y mediciones regionales</summary><TerrainSiteStudy study={study} loading={history.isPending} error={history.isError ? "No se pudo consultar el historial de este punto." : null} /></details></section>;
+}
+
 function Fuentes() {
+  const { lat, lon } = Route.useSearch();
   const { data, isLoading, isError, error } = useSeismicPeriod("7d");
   const tsunami = useQuery(tsunamiQuery);
   const log = useQuery(syncLogQuery);
@@ -96,6 +114,9 @@ function Fuentes() {
         <p className="mt-3 max-w-3xl">Terrenos consulta la formación y los materiales del punto en la capa oficial de MiAmbiente. Edición hidrogeológica 2025, escala regional 1:250.000. Savia recibe estos datos del servidor cuando analiza una ubicación.</p>
         <details className="terrain-export-disclosure"><summary>Consultar procedencia y alcance</summary><p><a href={GROUND_SOURCE} target="_blank" rel="noreferrer">MiAmbiente · capa de unidades hidrogeológicas y atributos geológicos</a></p><p><a href="https://geoportal.miambiente.gob.pa/server/rest/services/Unidad_Hidrogeologica_250k_2025_po/MapServer/info/iteminfo" target="_blank" rel="noreferrer">Metadatos oficiales · escala y edición</a></p><p>Se consulta el punto exacto y su entorno de 300 m para advertir límites entre unidades. La edición del mapa no es la fecha de un ensayo del suelo. La capa no aporta sondeos SPT/CPT, Vs30 medido, capacidad portante ni nivel freático parcelario. Las clases agrícolas y la cobertura satelital no se utilizan como certificación geotécnica.</p></details>
       </section>
+
+      <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-labelledby="building-sources-title"><h2 id="building-sources-title" className="font-display text-3xl">Construcción y evaluación ambiental de Panamá</h2><p className="mt-3">Referencias revisadas el {BUILDING_GUIDE_REVIEWED}. La guía de Terrenos prepara consultas; no decide la aplicabilidad municipal ni ambiental de una obra.</p><div className="fault-source-grid">{BUILDING_REFERENCES.map(reference => <article key={reference.url}><h3><a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a></h3><p>{reference.scope}</p></article>)}</div><p>No se presentan los decretos ambientales 1 de 2023 y 2 de 2024 como vigentes: la norma de 2026 los derogó. Las reglas de transición de un expediente deben verificarse con la autoridad. Los trámites del Municipio de Panamá no se extrapolan a todos los distritos.</p></section>
+      {lat != null && lon != null && <TerrainSourcePoint point={{ latitude: lat, longitude: lon }} />}
 
       <section className="mx-auto mt-14 max-w-[1600px] px-4 lg:px-8" aria-label="Estado de las fuentes">
         <h2 className="font-display text-3xl">Estado de las fuentes</h2>

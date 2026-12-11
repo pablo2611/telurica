@@ -250,6 +250,9 @@ describe("Savia grounded response", () => {
     expect(point.regionalGround.geotechnicalVerified).toBe(false);
     expect(point.regionalGround.source).toBe(GROUND_SOURCE);
     expect(point.constructionProject.kind).toBe("building");
+    expect(point.constructionPath.project).toBe("Edificio de 4 a 10 plantas");
+    expect(point.constructionPath.steps.find((step: { id: string }) => step.id === "environment").rule).toContain("2026");
+    expect(point.constructionPath.jurisdiction).toContain("no está verificado");
     expect(point.serverComputed.strongestEvent.depthKm).toBe(10);
     expect(point.serverComputed.nearbyFaults).toHaveLength(3);
     expect(point.faultResearch.faultId).toBe("pm");

@@ -154,7 +154,7 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
     } as EChartsOption;
   }, [rows]);
   return (
-    <ChartCard id="chart-shaking" title="Sacudidas sentidas aquí desde 1960" caption={loading ? "Consultando el historial de USGS…" : `${rows.length} sismos de magnitud 4.5 o más a menos de 150 km. Tamaño = magnitud; altura = sacudida estimada en el punto.`}>
+    <ChartCard id="chart-shaking" title="Sacudidas estimadas en el punto desde 1960" caption={loading ? "Consultando el historial del punto…" : `${rows.length} sismos de magnitud 4.5 o más a menos de 150 km. Tamaño = magnitud; altura = sacudida estimada en el punto.`}>
       <EChart option={option} className="h-64" ariaLabel="Historial de sacudidas estimadas en el punto desde 1960" />
     </ChartCard>
   );

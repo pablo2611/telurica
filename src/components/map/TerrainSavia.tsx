@@ -8,7 +8,8 @@ import type { PeriodId } from "@/features/seismic/periods";
 import { fmtDateTime } from "@/features/seismic/format";
 import { type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import type { LandContext } from "@/features/terrain/visual-context";
-import { constructionEvidence, type ConstructionUse } from "@/features/terrain/construction";
+import { PROJECT_ICON } from "./TerrainVerdict";
+import { CONSTRUCTION_USES, constructionEvidence, type ConstructionUse } from "@/features/terrain/construction";
 
 interface Props {
   point: TerrainPoint; period: PeriodId; radius: 5 | 25 | 50; reading: TerrainReading | null; zones: SlopeZone[]; land: LandContext;
@@ -18,7 +19,7 @@ interface Props {
   visible: boolean;
 }
 export function TerrainSavia({ point, period, radius, reading, zones, land, catalog, available, onResult, project, visible }: Props) {
-  const [question, setQuestion] = useState("¿Puedo construir aquí lo que quiero, qué peligro corro y qué debo hacer?");
+  const [question, setQuestion] = useState("Analiza únicamente el punto elegido y mi construcción: qué indican sus datos, qué falta verificar y cuál es el primer paso para preparar el proyecto en Panamá.");
   const [ground, setGround] = useState<TerrainEvidence["ground"]>("unknown");
   const [reply, setReply] = useState<AssistantReply | null>(null);
   const [answeredSignature, setAnsweredSignature] = useState("");
@@ -58,7 +59,7 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
         const answer = await readAssistant(response, value => { if (current()) setPhase(value); });
         if (!current()) return null;
         const location = answer.terrainContext;
-        if (!location || Math.abs(location.latitude - point.latitude) > 0.000001 || Math.abs(location.longitude - point.longitude) > 0.000001 || location.radiusKm !== radius) throw new Error("La respuesta no corresponde al punto solicitado.");
+        if (!location || Math.abs(location.latitude - point.latitude) > 0.000001 || Math.abs(location.longitude - point.longitude) > 0.000001 || location.radiusKm !== radius || location.projectType !== project) throw new Error("La respuesta no corresponde al punto solicitado.");
         completed.current = { key: signature, reply: answer }; setReply(answer); setAnsweredSignature(signature); onResult(answer); return answer;
       } catch (reason) {
         if (current()) setError(reason instanceof Error && reason.name === "TimeoutError" ? "Savia superó los 45 segundos de espera. Vuelve a intentarlo." : reason instanceof Error ? reason.message : "No se completó el análisis. Puedes reintentarlo.");
@@ -73,10 +74,12 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
     flight.current?.controller.abort(); flight.current = null; setPending(false);
     onResult(null);
   }, [signature, onResult]);
+  const ProjectIcon = PROJECT_ICON[project];
   const currentPhase = PHASES.find(item => item.id === phase)!;
   return <section className="terrain-savia-panel" aria-labelledby="terrain-savia-title">
-    <div className="terrain-watch-heading"><div><h3 id="terrain-savia-title"><Bot aria-hidden="true" /> Explicación con Savia</h3><p className="terrain-ai-manual"><MousePointerClick aria-hidden="true" /> IA opcional · solo al pulsar Analizar</p></div><span><MapPin aria-hidden="true" /> {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</span></div>
-    <p className="terrain-ai-consent">Explorar el mapa, cambiar el proyecto y descargar el PDF no inicia consultas a la IA.</p>
+    <p className="terrain-step-label">01 · Savia analiza tu ubicación</p>
+    <div className="terrain-watch-heading"><div><h3 id="terrain-savia-title"><ProjectIcon aria-hidden="true" /> {CONSTRUCTION_USES[project].label}</h3><p className="terrain-ai-manual"><MousePointerClick aria-hidden="true" /> IA opcional · solo al pulsar Analizar</p></div><span><MapPin aria-hidden="true" /> {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</span></div>
+    <p className="terrain-ai-consent">La explicación se limita a estas coordenadas y al proyecto seleccionado. Se genera solo cuando tú la solicitas.</p>
     {!visible && <p>Elige qué quieres construir y Savia te explicará el veredicto con palabras sencillas.</p>}
     <details className="terrain-ai-options"><summary>Personalizar la pregunta y declarar el suelo</summary><label htmlFor="terrain-ai-ground">¿Qué sabes del suelo? · declaración sin verificar<select id="terrain-ai-ground" value={ground} onChange={event => setGround(event.target.value as TerrainEvidence["ground"])}><option value="unknown">No tengo estudio del suelo</option><option value="rock">Roca aparente</option><option value="soft">Sedimentos blandos</option><option value="fill">Relleno artificial</option></select></label>
     <label htmlFor="terrain-ai-question">Pregunta sobre este punto<textarea id="terrain-ai-question" maxLength={2000} value={question} onChange={event => setQuestion(event.target.value)} /></label></details>

@@ -4,7 +4,7 @@ import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/cons
 import { HAZARD_INFO, VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
 import { cn } from "@/lib/utils";
 
-const PROJECT_ICON: Record<ConstructionUse, LucideIcon> = {
+export const PROJECT_ICON: Record<ConstructionUse, LucideIcon> = {
   unspecified: CircleHelp, home: Home, home2: Home, business: Store, building: Building, tower: Building2, essential: Hospital,
 };
 const CONDITION_ICON: Record<string, LucideIcon> = { shaking: Activity, frequency: Repeat2, fault: Route, slope: Mountain, "soft-soil": FlaskConical };
@@ -22,13 +22,15 @@ export function ProjectPicker({ value, onChange }: { value: ConstructionUse; onC
 }
 
 /** Respuesta directa a «¿puedo construir aquí?»: veredicto, peligros y qué hacer. */
-export function TerrainVerdict({ verdict, project, onProject, onReview, children }: { verdict: Verdict; project: ConstructionUse; onProject: (p: ConstructionUse) => void; onReview?: () => void; children?: React.ReactNode }) {
+export function TerrainVerdict({ verdict, project, onProject, onReview, children, compact = false }: { verdict: Verdict; project: ConstructionUse; onProject: (p: ConstructionUse) => void; onReview?: () => void; children?: React.ReactNode; compact?: boolean }) {
   const Icon = VERDICT_ICON[verdict.id];
+  const ProjectIcon = PROJECT_ICON[project];
   const tone = VERDICT_INFO[verdict.id].tone;
   return (
     <section className="tv" aria-labelledby="tv-title" id="veredicto">
-      <h2 id="tv-title">¿Puedo construir aquí?</h2>
-      {onReview ? <p className="tv-ask">Proyecto: {CONSTRUCTION_USES[project].label}. <button type="button" onClick={onReview} className="savia-text-button">Cambiar proyecto</button></p> : <><p className="tv-ask">Elige qué quieres construir:</p><ProjectPicker value={project} onChange={onProject} /></>}
+      {compact && <p className="terrain-step-label">02 · Lectura de Telúrica</p>}
+      <h2 id="tv-title">{compact ? "Lo que indica este punto." : "¿Puedo construir aquí?"}</h2>
+      {onReview ? <p className="tv-ask"><ProjectIcon aria-hidden="true" /> Proyecto: {CONSTRUCTION_USES[project].label}. <button type="button" onClick={onReview} className="savia-text-button">Cambiar proyecto</button></p> : <><p className="tv-ask">Elige qué quieres construir:</p><ProjectPicker value={project} onChange={onProject} /></>}
 
       <div className={cn("tv-verdict", `is-${tone}`)} role="status" aria-live="polite">
         <Icon className="tv-verdict-icon" aria-hidden="true" />
@@ -46,7 +48,7 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
       </div>
 
       {verdict.complete && (
-        <div className="tv-grid">
+        <details className="terrain-result-details" open={compact ? undefined : true}><summary>Ver condiciones y próximos estudios</summary><div className="tv-grid">
           <article className="tv-col is-danger">
             <h3><AlertTriangle className="size-5" aria-hidden="true" />Condiciones que requieren revisión</h3>
             {verdict.dangers.length ? <ul>{verdict.dangers.map(d => { const ConditionIcon = CONDITION_ICON[d.id] ?? AlertTriangle; return <li key={d.id} data-level={d.level} className="tv-condition"><ConditionIcon aria-hidden="true" /><div><strong>{d.title}</strong><span>{d.detail}</span></div></li>; })}</ul>
@@ -64,10 +66,10 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
             <h3><Ban className="size-5" aria-hidden="true" />Evita</h3>
             <ul>{verdict.avoid.map((s) => <li key={s}>{s}</li>)}</ul>
           </article>
-        </div>
+        </div></details>
       )}
       {children}
-      <p className="tv-foot">Se calcula con datos públicos (USGS desde 1960, fallas regionales, relieve). Orienta tu decisión; el estudio de suelos y el diseño firmado por un ingeniero son obligatorios igualmente.</p>
+      {!compact && <p className="tv-foot">Orientación preliminar para el punto elegido; no es una autorización de construcción.</p>}
     </section>
   );
 }
