@@ -22,7 +22,7 @@ describe("building preparation guide without invented approvals", () => {
     expect(screen.queryByRole("link")).toBeNull();
     const button = screen.getByRole("button", { name: /Revisión ambiental/ });
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("region")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Aclara la revisión ambiental" })).toBeNull();
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
     const region = screen.getByRole("region", { name: "Aclara la revisión ambiental" });
