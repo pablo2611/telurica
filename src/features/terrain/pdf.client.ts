@@ -124,7 +124,8 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
     for (const q of ENGINEER_QUESTIONS) paragraph(`- ${q}`, 11);
   }
 
-  newPage(); section("Antecedentes del proyecto");
+  if (!report.study) newPage();
+  section("Antecedentes del proyecto");
   paragraph(`Uso previsto: ${CONSTRUCTION_USES[report.projectType ?? "unspecified"].label}. ${CONSTRUCTION_USES[report.projectType ?? "unspecified"].focus}`, 11.5, true);
   paragraph(report.fault ? `Traza cortical regional más cercana: ${report.fault.name}, a aproximadamente ${report.fault.distanceKm < 1 ? "menos de 1 km" : `${Math.round(report.fault.distanceKm)} km`}. La geometría está simplificada y requiere comprobación local. No se aplican bandas verdes o distancias de seguridad.` : "Sin referencia de falla disponible.");
   paragraph(report.observations ? `Catálogo dentro de ${report.radius} km: ${report.observations.count} registros; magnitud máxima ${fmtMag(report.observations.maxMagnitude)}; epicentro más cercano ${report.observations.closestKm == null ? "sin dato" : `${report.observations.closestKm.toFixed(1)} km`}. Estos valores no representan intensidad en el predio ni probabilidad futura.` : "Catálogo no disponible: no se presentan ceros como ausencia de sismos.");
@@ -152,7 +153,7 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
   section("Registros cercanos del período");
   if (!report.observations) paragraph("Sin catálogo disponible.");
   else if (!report.observations.count) paragraph("Sin registros en el radio y período elegidos. Esto no descarta amenaza sísmica.");
-  else table([{ title: "Fecha y hora", ratio: 0.23 }, { title: "Mag.", ratio: 0.09 }, { title: "Lugar", ratio: 0.39 }, { title: "Distancia", ratio: 0.15 }, { title: "Prof.", ratio: 0.14 }], report.observations.latest.map(row => [fmtDateTime(row.event.primary.occurredAtUtc), fmtMag(row.event.primary.magnitude), placeOf(row.event), `${row.distanceKm.toFixed(1)} km`, row.event.primary.depthKm == null ? "Sin dato" : `${row.event.primary.depthKm} km`]));
+  else table([{ title: "Fecha y hora", ratio: 0.23 }, { title: "Mag.", ratio: 0.09 }, { title: "Lugar", ratio: 0.39 }, { title: "Distancia", ratio: 0.15 }, { title: "Prof.", ratio: 0.14 }], report.observations.latest.map(row => [fmtDateTime(row.event.primary.occurredAtUtc).replace(" ", "\n"), fmtMag(row.event.primary.magnitude), placeOf(row.event), `${row.distanceKm.toFixed(1)} km`, row.event.primary.depthKm == null ? "Sin dato" : `${row.event.primary.depthKm} km`]));
   if (report.zones.length) { section("Muestras topográficas"); table([{ title: "Coordenadas WGS84", ratio: 0.5 }, { title: "Pendiente", ratio: 0.25 }, { title: "Elevación", ratio: 0.25 }], report.zones.map(zone => [`${zone.latitude.toFixed(5)}, ${zone.longitude.toFixed(5)}`, `${zone.slope.toFixed(1)} grados`, `${Math.round(zone.elevation)} m`])); }
   section("Fuentes y alcance");
   if (report.study) table([{ title: "Factor", ratio: 0.35 }, { title: "Referencia utilizada", ratio: 0.65 }], report.study.factors.map(f => [f.label, f.source]));
