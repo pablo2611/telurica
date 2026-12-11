@@ -1587,3 +1587,131 @@
     .terrain-live-dashboard .terrain-chart-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; }
   }
 }
+
+/* Tectónica: educational motion and documented field imagery. */
+.tect-page { --ease-out: cubic-bezier(.23,1,.32,1); --ease-in-out: cubic-bezier(.77,0,.175,1); max-inline-size: 1500px; margin-inline: auto; padding: 40px 24px 64px; }
+.tect-page svg { flex: none; }
+.tect-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: .8125rem; font-weight: 600; letter-spacing: .06em; }
+.tect-kicker svg { inline-size: 18px; block-size: 18px; }
+.tect-hero { display: grid; align-items: center; gap: 32px; }
+.tect-hero h1 { font: 500 clamp(2.7rem,6vw,4.8rem)/1.05 var(--font-display); letter-spacing: -.035em; margin-block: 20px; }
+.tect-hero h1 em { color: var(--primary); font-style: normal; }
+.tect-hero-copy > p:not(.tect-kicker) { max-inline-size: 42ch; font-size: 1.125rem; line-height: 1.65; color: var(--muted-foreground); }
+.tect-hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px; }
+.tect-hero-links a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 46px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 12px; font-weight: 600; }
+.tect-hero-links a:first-child { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+.tect-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-block-start: 1px solid var(--border); padding-block-start: 18px; gap: 16px; }
+.tect-stats div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.tect-stats dt { color: var(--muted-foreground); font-size: .875rem; }
+.tect-stats dd { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tect-demo { min-inline-size: 0; border: 1px solid var(--border); border-radius: 24px; padding: 20px; background: radial-gradient(ellipse at 50% 25%, color-mix(in oklab,var(--primary) 10%,transparent),transparent 65%),var(--surface); }
+.tect-demo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: .875rem; }
+.tect-demo-top > span { color: var(--muted-foreground); }
+.tect-demo-top button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
+.tect-demo-top button svg { inline-size: 16px; block-size: 16px; }
+.tect-demo > svg { inline-size: 100%; block-size: auto; display: block; margin-block: 8px; }
+.tect-demo-grid { stroke: var(--border); stroke-width: 1; fill: none; opacity: .45; }
+.tect-rock-top { fill: var(--primary); }
+.tect-rock-front { fill: color-mix(in oklab,var(--primary) 45%,var(--surface)); }
+.tect-rock-side { fill: color-mix(in oklab,var(--primary) 24%,var(--surface)); }
+.tect-block-b .tect-rock-top { fill: var(--warn); }
+.tect-block-b .tect-rock-front { fill: color-mix(in oklab,var(--warn) 45%,var(--surface)); }
+.tect-block-b .tect-rock-side { fill: color-mix(in oklab,var(--warn) 24%,var(--surface)); }
+.tect-rock-seam { fill: none; stroke: var(--foreground); stroke-width: 1.5; opacity: .3; }
+.tect-demo-fault { stroke: var(--foreground); stroke-width: 1.5; stroke-dasharray: 4 6; opacity: .5; }
+.tect-mode-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.tect-mode-controls button { min-inline-size: 0; min-block-size: 44px; padding: 8px 4px; border: 1px solid var(--border); border-radius: 10px; font-size: .875rem; transition: color 160ms ease, background-color 160ms ease; }
+.tect-mode-controls button[aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.tect-demo figcaption { margin-block-start: 18px; line-height: 1.5; }
+.tect-demo figcaption strong { font-size: 1.125rem; }
+.tect-demo figcaption p { margin-block: 6px; color: var(--muted-foreground); min-block-size: 3em; }
+.tect-demo figcaption small { display: block; color: var(--muted-foreground); font-size: .8125rem; }
+.tect-section { margin-block-start: 64px; scroll-margin-block-start: 100px; }
+.tect-section-heading { margin-block-end: 24px; }
+.tect-section-heading h2 { font: 500 clamp(1.8rem,4vw,2.7rem)/1.15 var(--font-display); margin-block: 10px; letter-spacing: -.02em; }
+.tect-section-heading p { max-inline-size: 78ch; color: var(--muted-foreground); line-height: 1.6; }
+.tect-fault-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+.tect-fault-grid > li { display: flex; min-inline-size: 0; }
+.tect-fault-card { inline-size: 100%; min-inline-size: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); display: flex; flex-direction: column; transition: border-color 180ms ease, transform 180ms var(--ease-out); }
+.tect-media-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 17px 17px 0 0; background: var(--background); }
+.tect-media-frame img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 250ms var(--ease-out); }
+.tect-media-tag { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; border: 1px solid rgb(255 255 255 / .25); background: rgb(2 18 24 / .88); color: white; font-size: .75rem; padding: 5px 9px; border-radius: 6px; }
+.tect-fault-media figcaption { font-size: .8125rem; line-height: 1.5; padding: 12px 18px; border-block-end: 1px solid var(--border); min-block-size: 108px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.tect-fault-media figcaption a { display: inline; text-decoration: underline; text-underline-offset: 3px; color: var(--primary); }
+.tect-fault-copy { flex: 1; display: flex; flex-direction: column; align-items: start; gap: 10px; padding: 20px; }
+.tect-fault-copy h3 { font: 500 1.4rem/1.2 var(--font-display); }
+.tect-fault-copy > p:not(.tect-fault-type):not(.tect-study-credit) { line-height: 1.6; }
+.tect-fault-type { color: var(--primary); font-size: .875rem; }
+.tect-fault-copy details { font-size: .9375rem; color: var(--muted-foreground); line-height: 1.6; inline-size: 100%; }
+.tect-fault-copy summary { cursor: pointer; padding-block: 6px; color: var(--foreground); }
+.tect-fault-copy details p { margin-block: 10px; }
+.tect-card-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 12px; margin-block-start: auto; }
+.tect-card-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; min-block-size: 44px; font-size: .875rem; }
+.tect-card-actions a:first-child { color: var(--primary); border-color: color-mix(in oklab,var(--primary) 45%,var(--border)); }
+.tect-card-actions svg { inline-size: 16px; block-size: 16px; }
+.tect-study-credit { font-size: .8125rem; color: var(--muted-foreground); }
+.tect-trace { display: block; inline-size: 100%; block-size: 100%; }
+.tect-trace-grid { stroke: var(--border); stroke-width: .75; fill: none; opacity: .5; }
+.tect-trace-line { stroke: var(--primary); stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tect-trace-glow { stroke: var(--primary); stroke-width: 20; fill: none; opacity: .08; }
+.tect-boundary-visual { aspect-ratio: 3 / 1; max-block-size: 140px; background: var(--background); border-radius: 17px 17px 0 0; }
+.tect-boundary-visual .tect-trace-line, .tect-boundary-visual .tect-trace-glow { stroke: var(--warn); }
+.tect-regional-layout { display: grid; gap: 24px; align-items: start; }
+.tect-atlas { min-inline-size: 0; border: 1px solid var(--border); padding: 22px; border-radius: 20px; background: var(--surface); }
+.tect-atlas > svg { display: block; inline-size: 100%; block-size: auto; }
+.tect-atlas .tect-section-heading h2 { font-size: 1.8rem; }
+.tect-country { fill: color-mix(in oklab,var(--primary) 12%,var(--surface)); stroke: color-mix(in oklab,var(--primary) 50%,var(--border)); stroke-width: 1; }
+.tect-map-cortical { stroke: var(--primary); stroke-width: 2.5; fill: none; }
+.tect-map-boundary { stroke: var(--warn); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+.tect-map-key { display: flex; flex-wrap: wrap; gap: 14px; margin-block: 12px; font-size: .875rem; }
+.tect-map-key span { display: flex; align-items: center; gap: 8px; }
+.tect-map-key i { inline-size: 20px; block-size: 3px; background: var(--primary); }
+.tect-map-key span:last-child i { background: var(--warn); }
+.tect-atlas figcaption > p { font-size: .8125rem; line-height: 1.55; color: var(--muted-foreground); }
+.tect-plate-list { display: grid; gap: 10px; }
+.tect-plate { display: flex; gap: 16px; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: 12px; padding: 16px; background: var(--surface); transition: transform 180ms var(--ease-out); }
+.tect-plate-number { color: var(--muted-foreground); font-size: .875rem; padding-block-start: 4px; }
+.tect-plate h3 { font-size: 1.125rem; font-weight: 600; }
+.tect-plate p { font-size: .9375rem; color: var(--muted-foreground); margin-block: 6px; }
+.tect-plate div > span { display: flex; align-items: center; gap: 6px; font-size: .8125rem; color: var(--primary); }
+.tect-plate svg { inline-size: 15px; block-size: 15px; }
+.tect-strata-layout { display: grid; gap: 24px; }
+.tect-strata { border-radius: 18px; overflow: hidden; }
+.tect-strata button { display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: center; gap: 16px; padding: 18px 20px; min-block-size: 80px; text-align: start; inline-size: 100%; color: white; border-inline-start: 5px solid transparent; transition: border-color 160ms ease; }
+.tect-strata button span { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tect-strata button strong { font-size: 1rem; font-weight: 600; }
+.tect-strata button[aria-pressed=true] { border-inline-start-color: var(--primary); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); }
+.tect-strata button:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.tect-strata-layout figcaption { color: var(--muted-foreground); font-size: .875rem; margin-block-start: 12px; }
+.tect-layer-detail { padding: 28px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); display: flex; flex-direction: column; align-items: start; gap: 14px; }
+.tect-layer-detail > svg { inline-size: 36px; block-size: 36px; color: var(--primary); }
+.tect-layer-detail h3 { font: 500 1.7rem/1.2 var(--font-display); }
+.tect-layer-detail > strong { color: var(--primary); font-size: 1.4rem; }
+.tect-layer-detail p { line-height: 1.65; color: var(--muted-foreground); }
+.tect-layer-detail a { display: inline-flex; align-items: center; gap: 8px; font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; }
+.tect-layer-detail a svg { inline-size: 17px; block-size: 17px; }
+@media (min-width: 720px) { .tect-fault-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .tect-strata-layout { grid-template-columns: 1.2fr 1fr; } }
+@media (min-width: 1000px) { .tect-hero { grid-template-columns: 1fr 1fr; } .tect-regional-layout { grid-template-columns: 1.1fr 1fr; } }
+@media (min-width: 1200px) { .tect-fault-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 440px) { .tect-page { padding-inline: 16px; padding-block-start: 24px; } .tect-demo { padding: 14px; } .tect-strata button { grid-template-columns: 74px minmax(0,1fr); padding-inline: 14px; gap: 10px; } .tect-stats { gap: 10px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tect-block { animation-duration: 4s; animation-timing-function: var(--ease-in-out); animation-iteration-count: infinite; }
+  .tect-demo[data-mode=slip] .tect-block-a { animation-name: tect-slip-a; }
+  .tect-demo[data-mode=slip] .tect-block-b { animation-name: tect-slip-b; }
+  .tect-demo[data-mode=compression] .tect-block-a { animation-name: tect-push-a; }
+  .tect-demo[data-mode=compression] .tect-block-b { animation-name: tect-push-b; }
+  .tect-demo[data-mode=extension] .tect-block-a { animation-name: tect-pull-a; }
+  .tect-demo[data-mode=extension] .tect-block-b { animation-name: tect-pull-b; }
+  .tect-demo[data-playing=false] .tect-block { animation-play-state: paused; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tect-fault-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+  .tect-fault-card:hover img { transform: scale(1.025); }
+  .tect-plate:hover { transform: translateX(3px); }
+}
+@keyframes tect-slip-a { 0%,100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
+@keyframes tect-slip-b { 0%,100% { transform: translateY(7px); } 50% { transform: translateY(-7px); } }
+@keyframes tect-push-a { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
+@keyframes tect-push-b { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-9px); } }
+@keyframes tect-pull-a { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-9px); } }
+@keyframes tect-pull-b { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }

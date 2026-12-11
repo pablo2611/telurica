@@ -8,7 +8,7 @@ export interface Fault { id: string; n: string; k: FaultKind; t: string; r: stri
 export interface Plate { id: string; n: string; c: string; motion: string; body: string; at: [number, number]; arrow?: [number, number] }
 export interface Stratum { a: number; b: number; n: string; c: [number, number, number] }
 export const PLATES: Plate[] = [
-  { id: "panama", n: "Microplaca de Panamá", c: "#5fd0d6", motion: "Bloque rígido que escapa hacia el norte entre las demás placas", body: "Corteza oceánica engrosada sobre la que está casi todo el país. Sus bordes concentran la sismicidad.", at: [-80.9, 8.35] },
+  { id: "panama", n: "Microplaca de Panamá", c: "#5fd0d6", motion: "Bloque tectónico entre Cocos, Nazca, Caribe y Sudamérica", body: "Corteza oceánica engrosada sobre la que está casi todo el país. Sus bordes concentran la sismicidad.", at: [-80.9, 8.35] },
   { id: "cocos", n: "Placa de Cocos", c: "#f39a3c", motion: "Hacia el NE, subduce bajo Costa Rica y el oeste de Panamá", body: "Se hunde en la Fosa Mesoamericana; su borde con Nazca es la Zona de Fractura de Panamá.", at: [-83.25, 6.95], arrow: [0.7, 0.7] },
   { id: "nazca", n: "Placa de Nazca", c: "#a855f7", motion: "Hacia el este; no subduce activamente bajo Panamá", body: "Bajo el margen pacífico se desliza de forma oblicua y casi asísmica (Cinturón Deformado del Sur).", at: [-80.2, 6.75], arrow: [1, 0.15] },
   { id: "caribe", n: "Placa del Caribe", c: "#5fd39b", motion: "Subduce hacia el sur bajo la microplaca desde hace ~14 Ma", body: "Su contacto es el Cinturón Deformado del Norte de Panamá, capaz de sismos de magnitud 8 y tsunamis.", at: [-80.6, 9.93], arrow: [0, -1] },

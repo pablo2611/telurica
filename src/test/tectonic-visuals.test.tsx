@@ -1,0 +1,44 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { FAULTS } from "@/data/tectonics";
+import { TECTONIC_EVIDENCE } from "@/data/tectonic-media";
+import { FaultMedia, MotionDemo } from "@/components/tectonics/TectonicVisuals";
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+it("has a trace-specific reference for every land fault and never invents a field photo", () => {
+  for (const fault of FAULTS.filter(item => item.k === "cortical")) {
+    const evidence = TECTONIC_EVIDENCE[fault.id];
+    expect(evidence).toBeDefined(); expect(new URL(evidence!.studyUrl).protocol).toBe("https:");
+    if (evidence!.photo) expect(new URL(evidence!.photo.sourceUrl).protocol).toBe("https:");
+  }
+  expect(Object.entries(TECTONIC_EVIDENCE).filter(([, item]) => item.photo).map(([id]) => id).sort()).toEqual(["as", "pm"]);
+});
+it("falls back to a labeled schematic when a publisher image fails", () => {
+  const fault = FAULTS.find(item => item.id === "pm")!;
+  render(<FaultMedia fault={fault} />);
+  expect(screen.getByRole("link", { name: /Eldon Gath/ })).toHaveAttribute("href", TECTONIC_EVIDENCE.pm!.photo!.sourceUrl);
+  fireEvent.error(screen.getByRole("img", { name: /Elise Weldon/ }));
+  expect(screen.queryByRole("img", { name: /Elise Weldon/ })).toBeNull();
+  expect(screen.getByRole("img", { name: /no es una fotografía/ })).toBeVisible();
+  expect(screen.getByText(/La foto no está disponible/)).toBeVisible();
+});
+it("shows an honest schematic for a fault without a verified field image", () => {
+  render(<FaultMedia fault={FAULTS.find(item => item.id === "sambu")!} />);
+  expect(screen.getByRole("img", { name: /Sambú.*no es una fotografía/ })).toBeVisible();
+  expect(document.querySelector("img")).toBeNull();
+});
+it("pauses the educational motion, changes modes without resuming it, and stops in a hidden tab", () => {
+  vi.stubGlobal("IntersectionObserver", class { constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {} observe() { this.callback([{ isIntersecting: true }]); } disconnect() {} });
+  let hidden = false;
+  vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
+  render(<MotionDemo />);
+  const figure = document.querySelector("figure")!;
+  expect(figure).toHaveAttribute("data-playing", "true");
+  fireEvent.click(screen.getByRole("button", { name: "Pausar esquema" }));
+  expect(figure).toHaveAttribute("data-playing", "false");
+  fireEvent.click(screen.getByRole("button", { name: "Compresión" }));
+  expect(figure).toHaveAttribute("data-mode", "compression"); expect(figure).toHaveAttribute("data-playing", "false");
+  fireEvent.click(screen.getByRole("button", { name: "Reanudar esquema" }));
+  expect(figure).toHaveAttribute("data-playing", "true");
+  hidden = true; fireEvent(document, new Event("visibilitychange"));
+  expect(figure).toHaveAttribute("data-playing", "false");
+});

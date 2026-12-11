@@ -255,3 +255,12 @@ El panel de Terrenos agrupa el mismo historial de sacudidas estimadas en década
 
 ### Formato del informe descargable
 El PDF del punto usa tablas para ficha, factores, historial seleccionado, estudios, registros cercanos, topografía y referencias. Repite las cabeceras al paginar y conserva el contenido de celdas extensas en páginas sucesivas. Las profundidades desconocidas se indican como Sin dato. La captura mantiene su validación de coordenadas y el punto rojo; exportar no solicita análisis de IA ni envía datos a un servicio externo de PDF.
+
+
+### Tectónica: imágenes documentadas y esquemas educativos (11/12/2026)
+- Pedro Miguel: foto de 2007 del equipo de Earth Consultants International con Elise Weldon junto a una trinchera. Crédito Eldon Gath, publicado por OregonNews (Universidad de Oregón, 14/07/2016): https://news.uoregon.edu/content/uo-geologists-get-close-view-panama-canal-expansion . La foto no valida por sí sola las hipótesis históricas del artículo; la ficha enlaza además a la revisión UP de 2024.
+- Azuero–Soná: trabajo de campo de Isaac Guerra Araúz en Búcaro, reportaje de Rella Rosenshain publicado por La Estrella de Panamá (23/10/2026): https://www.laestrella.com.pa/vida-y-cultura/ciencia/cientifico-chiricano-estudia-las-rupturas-que-dejo-el-sismo-EA26736637 . No se atribuye una autoría fotográfica no identificada.
+- Las imágenes se sirven mediante URLs originales de sus publicaciones, con carga diferida, dimensiones reservadas, crédito, enlace y alternativa si fallan. No se afirma que tengan licencia libre ni se reubican fotografías genéricas en fallas distintas.
+- Limón y Río Gatún enlazan a la revisión REICIT-UP de 2024; Burica a la ficha de la Red Sismológica Nacional de la UCR para Golfito–zona de falla Media; Sambú al registro USGS OFR 98-779 (1998). Para estas cuatro fichas no se incorporó una foto de campo verificada: se presenta una traza esquemática de los datos existentes de Telúrica.
+- El contorno ilustrativo de Panamá se deriva de panama-geo.json (geoBoundaries, CC BY 4.0). No es una delimitación de peligros por parcela.
+- El esquema animado de movimiento muestra casos genéricos (lateral, compresión, extensión); no es una simulación de las fallas reales ni una lectura en tiempo real. Tiene pausa explícita, se detiene fuera de vista y en pestañas ocultas, respeta movimiento reducido y no consulta APIs adicionales ni a la IA.
