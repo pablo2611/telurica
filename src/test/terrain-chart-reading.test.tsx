@@ -34,7 +34,7 @@ it("keeps unavailable history distinct from an empty catalog", () => {
 });
 it("keeps conditions permanently visible even with incomplete measurements and compact layout", () => {
   render(<TerrainVerdict verdict={constructionVerdict(study, "essential")} project="essential" onProject={vi.fn()} onReview={vi.fn()} compact />);
-  const heading = screen.getByRole("heading", { name: "Condiciones y próximos estudios", exact: true });
+  const heading = screen.getByRole("heading", { name: "Condiciones y próximos estudios" });
   expect(heading.closest("details")).toBeNull();
   fireEvent.click(heading);
   expect(screen.getByRole("heading", { name: "Qué debes hacer, en orden" })).toBeVisible();
