@@ -15,7 +15,7 @@ it("has a trace-specific reference for every land fault and never invents a fiel
 it("falls back to a labeled schematic when a publisher image fails", () => {
   const fault = FAULTS.find(item => item.id === "pm")!;
   render(<FaultMedia fault={fault} />);
-  expect(screen.getByRole("link", { name: /Eldon Gath/ })).toHaveAttribute("href", TECTONIC_EVIDENCE.pm!.photo!.sourceUrl);
+  expect(screen.getByRole("link", { name: /Eldon Gath/ })).toHaveAttribute("href", TECTONIC_EVIDENCE["pm"]!.photo!.sourceUrl);
   fireEvent.error(screen.getByRole("img", { name: /Elise Weldon/ }));
   expect(screen.queryByRole("img", { name: /Elise Weldon/ })).toBeNull();
   expect(screen.getByRole("img", { name: /no es una fotografía/ })).toBeVisible();
