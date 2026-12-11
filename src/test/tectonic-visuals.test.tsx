@@ -26,21 +26,27 @@ it("shows an honest schematic for a fault without a verified field image", () =>
   expect(screen.getByRole("img", { name: /Sambú.*no es una fotografía/ })).toBeVisible();
   expect(document.querySelector("img")).toBeNull();
 });
-it("pauses the educational motion, changes modes without resuming it, and stops in a hidden tab", () => {
+it("starts stationary and allows a user to start, pause and change the simulation", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("IntersectionObserver", class { constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {} observe() { this.callback([{ isIntersecting: true }]); } disconnect() {} });
-  let hidden = false;
-  vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
   render(<MotionDemo />);
   const figure = document.querySelector("figure")!;
+  expect(figure).toHaveAttribute("data-playing", "false");
+  fireEvent.click(screen.getByRole("button", { name: "Simular sismo y réplicas" }));
   expect(figure).toHaveAttribute("data-playing", "true");
-  fireEvent.click(screen.getByRole("button", { name: "Pausar esquema" }));
+  fireEvent.click(screen.getByRole("button", { name: "Pausar simulación" }));
   expect(figure).toHaveAttribute("data-playing", "false");
   fireEvent.click(screen.getByRole("button", { name: "Compresión" }));
-  expect(figure).toHaveAttribute("data-mode", "compression"); expect(figure).toHaveAttribute("data-playing", "false");
-  fireEvent.click(screen.getByRole("button", { name: "Reanudar esquema" }));
-  expect(figure).toHaveAttribute("data-playing", "true");
-  hidden = true; fireEvent(document, new Event("visibilitychange"));
+  expect(figure).toHaveAttribute("data-mode", "compression");
   expect(figure).toHaveAttribute("data-playing", "false");
+});
+it("offers readable manual stages instead of shaking for reduced motion", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  render(<MotionDemo />);
+  fireEvent.click(screen.getByRole("button", { name: "Ver secuencia por pasos" }));
+  fireEvent.click(screen.getByRole("button", { name: "Siguiente etapa" }));
+  expect(screen.getByRole("status")).toHaveTextContent(/Se supera la resistencia/);
+  expect(document.querySelector("figure")).toHaveAttribute("data-playing", "false");
 });
 
 it("recovers images that already failed before hydration attaches handlers", () => {

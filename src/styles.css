@@ -1610,15 +1610,6 @@
 .tect-demo-top button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
 .tect-demo-top button svg { inline-size: 16px; block-size: 16px; }
 .tect-demo > svg { inline-size: 100%; block-size: auto; display: block; margin-block: 8px; }
-.tect-demo-grid { stroke: var(--border); stroke-width: 1; fill: none; opacity: .45; }
-.tect-rock-top { fill: var(--primary); }
-.tect-rock-front { fill: color-mix(in oklab,var(--primary) 45%,var(--surface)); }
-.tect-rock-side { fill: color-mix(in oklab,var(--primary) 24%,var(--surface)); }
-.tect-block-b .tect-rock-top { fill: var(--warn); }
-.tect-block-b .tect-rock-front { fill: color-mix(in oklab,var(--warn) 45%,var(--surface)); }
-.tect-block-b .tect-rock-side { fill: color-mix(in oklab,var(--warn) 24%,var(--surface)); }
-.tect-rock-seam { fill: none; stroke: var(--foreground); stroke-width: 1.5; opacity: .3; }
-.tect-demo-fault { stroke: var(--foreground); stroke-width: 1.5; stroke-dasharray: 4 6; opacity: .5; }
 .tect-mode-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
 .tect-mode-controls button { min-inline-size: 0; min-block-size: 44px; padding: 8px 4px; border: 1px solid var(--border); border-radius: 10px; font-size: .875rem; transition: color 160ms ease, background-color 160ms ease; }
 .tect-mode-controls button[aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 600; }
@@ -1651,11 +1642,9 @@
 .tect-card-actions svg { inline-size: 16px; block-size: 16px; }
 .tect-study-credit { font-size: .8125rem; color: var(--muted-foreground); }
 .tect-trace { display: block; inline-size: 100%; block-size: 100%; }
-.tect-trace-grid { stroke: var(--border); stroke-width: .75; fill: none; opacity: .5; }
-.tect-trace-line { stroke: var(--primary); stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.tect-trace-glow { stroke: var(--primary); stroke-width: 20; fill: none; opacity: .08; }
+.tect-trace-line { stroke: #823e2c; stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .tect-boundary-visual { aspect-ratio: 3 / 1; max-block-size: 140px; background: var(--background); border-radius: 17px 17px 0 0; }
-.tect-boundary-visual .tect-trace-line, .tect-boundary-visual .tect-trace-glow { stroke: var(--warn); }
+.tect-boundary-visual .tect-trace-line { stroke: #734536; stroke-dasharray: 5 3; }
 .tect-regional-layout { display: grid; gap: 24px; align-items: start; }
 .tect-atlas { min-inline-size: 0; border: 1px solid var(--border); padding: 22px; border-radius: 20px; background: var(--surface); }
 .tect-atlas > svg { display: block; inline-size: 100%; block-size: auto; }
@@ -1694,24 +1683,29 @@
 @media (min-width: 1000px) { .tect-hero { grid-template-columns: 1fr 1fr; } .tect-regional-layout { grid-template-columns: 1.1fr 1fr; } }
 @media (min-width: 1200px) { .tect-fault-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 440px) { .tect-page { padding-inline: 16px; padding-block-start: 24px; } .tect-demo { padding: 14px; } .tect-strata button { grid-template-columns: 74px minmax(0,1fr); padding-inline: 14px; gap: 10px; } .tect-stats { gap: 10px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .tect-block { animation-duration: 4s; animation-timing-function: var(--ease-in-out); animation-iteration-count: infinite; }
-  .tect-demo[data-mode=slip] .tect-block-a { animation-name: tect-slip-a; }
-  .tect-demo[data-mode=slip] .tect-block-b { animation-name: tect-slip-b; }
-  .tect-demo[data-mode=compression] .tect-block-a { animation-name: tect-push-a; }
-  .tect-demo[data-mode=compression] .tect-block-b { animation-name: tect-push-b; }
-  .tect-demo[data-mode=extension] .tect-block-a { animation-name: tect-pull-a; }
-  .tect-demo[data-mode=extension] .tect-block-b { animation-name: tect-pull-b; }
-  .tect-demo[data-playing=false] .tect-block { animation-play-state: paused; }
-}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .tect-fault-card:hover { transform: translateY(-3px); border-color: var(--primary); }
   .tect-fault-card:hover img { transform: scale(1.025); }
   .tect-plate:hover { transform: translateX(3px); }
 }
-@keyframes tect-slip-a { 0%,100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
-@keyframes tect-slip-b { 0%,100% { transform: translateY(7px); } 50% { transform: translateY(-7px); } }
-@keyframes tect-push-a { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
-@keyframes tect-push-b { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-9px); } }
-@keyframes tect-pull-a { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-9px); } }
-@keyframes tect-pull-b { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
+
+/* Earth materials and a user-initiated, finite teaching simulation. */
+.tect-rock-demo { background: radial-gradient(ellipse at 50% 40%, #a58e6d12, transparent 70%), #111e20; }
+.tect-rock-demo .tect-mode-controls button[aria-pressed=true] { background: #d0b58a; border-color: #d0b58a; color: #24221d; }
+.tect-rock-demo .tect-mode-controls button { transition: background-color 160ms ease, color 160ms ease; }
+.tect-rock-scene { overflow: visible; }
+.tect-rock-label { fill: #d6ccbb; font: 12px var(--font-sans); }
+.tect-sim-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 18px; }
+.tect-sim-play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 46px; padding: 10px 14px; border-radius: 10px; background: #d0b58a; color: #24221d; font-weight: 600; }
+.tect-sim-play svg { inline-size: 18px; block-size: 18px; }
+.tect-sim-transport > span { font-size: .75rem; color: #b9b3a8; }
+.tect-sim-stages { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; border-block: 1px solid #ffffff18; padding-block: 14px; }
+.tect-sim-stages li { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #adafa9; font-size: .75rem; }
+.tect-sim-stages li > span { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 1px solid #777b7055; border-radius: 50%; }
+.tect-sim-stages li[aria-current] { color: #efdbc0; font-weight: 600; }
+.tect-sim-stages li[aria-current] > span { background: #d0b58a; border-color: #d0b58a; color: #24221d; }
+.tect-sim-method { margin-block-start: 16px; font-size: .8125rem; color: #c9c7c0; line-height: 1.65; }
+.tect-sim-method summary { cursor: pointer; padding-block: 5px; }
+.tect-sim-method p { margin-block: 10px; }
+.tect-sim-method a { display: block; text-decoration: underline; text-underline-offset: 3px; padding-block: 4px; }
+@media (max-width: 380px) { .tect-sim-stages li { font-size: .6875rem; } .tect-sim-play { inline-size: 100%; } }
