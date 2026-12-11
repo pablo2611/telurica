@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Let Vite resolve its compatible Rolldown version
+        run: node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json')); delete p.overrides.rolldown; if (!Object.keys(p.overrides).length) delete p.overrides; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');"
       - run: npm install --save-exact zod@4.6.7 --package-lock-only --ignore-scripts
       - run: npm install --save-dev --save-exact vite@8.4.2 --package-lock-only --ignore-scripts
       - run: npm ci
