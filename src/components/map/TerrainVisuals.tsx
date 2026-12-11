@@ -8,9 +8,10 @@ import { baseChart } from "@/components/charts/theme";
 import { cssColor } from "@/lib/css-color";
 import { cn } from "@/lib/utils";
 import { haversineKm } from "@/features/seismic/dedupe";
+import { shakingDecades } from "@/features/terrain/shaking-summary";
 import { countByDay } from "@/features/seismic/stats";
 import { nearbySeismicity } from "@/features/terrain/assessment";
-import { fmtMag } from "@/features/seismic/format";
+import { fmtDate, fmtMag } from "@/features/seismic/format";
 import type { SeismicEvent } from "@/features/seismic/types";
 import { TERRAIN_PLACES, type SlopeZone, type TerrainPoint, type TerrainReading } from "@/features/terrain/assessment";
 import { cityActivity, distanceBands, type CatalogRange } from "@/features/terrain/distance-bands";
@@ -120,10 +121,8 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
   );
 }
 
-const escapeChartText = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
-
 const MMI_COLORS = ["--mag-1", "--mag-2", "--mag-3", "--mag-4", "--mag-5"] as const;
-const mmiColor = (mmi: number) => cssColor(MMI_COLORS[Math.min(4, Math.max(0, Math.floor(mmi) - 3))]!);
+
 
 function ChartCard({ title, caption, children, id }: { title: string; caption: string; children: React.ReactNode; id?: string }) {
   const Icon = id === "chart-shaking" ? Waves : id === "chart-daily" ? Activity : id === "chart-cities" ? Building : id === "chart-slope" ? Mountain : id === "distance-title" ? Radar : ChartNoAxesCombined;
@@ -143,33 +142,20 @@ export function DailyTerrainChart({ point, events, range, radius }: { point: Ter
   return <ChartCard id="chart-daily" title="Cómo cambia la actividad" caption={`${radius} km alrededor de tu punto · cada barra representa un día.`}>{events !== undefined && range ? <EChart option={option} className="h-56" ariaLabel="Sismos por día alrededor del punto seleccionado" /> : <p className="terrain-chart-empty">Esperando registros del período…</p>}<span className="terrain-daily-total"><CalendarDays aria-hidden="true" /><strong>{events === undefined ? "—" : days.reduce((sum, row) => sum + row.panama + row.maritima, 0)}</strong> registros en el período</span></ChartCard>;
 }
 
-/** Cada punto es un sismo histórico: año, sacudida estimada en el sitio y magnitud (tamaño). */
+/** Semantic table with bars: one maximum per decade, without overlapping event dots. */
 export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | null; loading: boolean }) {
-  const rows = study?.shaking?.rows ?? [];
-  const option = useMemo<EChartsOption>(() => {
-    const b = baseChart();
-    return {
-      textStyle: b.textStyle, grid: { left: 44, right: 12, top: 18, bottom: 30 },
-      tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => {
-        const d = (p as { data: [number, number, number, number, string] }).data;
-        return `${d[0]} · magnitud ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${escapeChartText(d[4])}` : ""}`;
-      } },
-      xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear() + 1, interval: 10, axisLabel: { ...b.axis.axisLabel, hideOverlap: true, formatter: (v: number) => (v % 20 === 0 || typeof window === "undefined" || window.innerWidth >= 640 ? String(v) : "") } },
-      yAxis: { ...b.axis, type: "value", min: 1, max: 10, interval: 1, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X+"][v] ?? "" } },
-      series: [{
-        type: "scatter",
-        data: rows.map((r) => [new Date(r.event.occurredAtUtc).getUTCFullYear() + new Date(r.event.occurredAtUtc).getUTCMonth() / 12, Number(r.mmi.toFixed(2)), r.event.magnitude, r.distanceKm, r.event.place ?? ""]),
-        symbolSize: (d: number[]) => Math.max(6, (d[2]! - 4) * 9),
-        itemStyle: { color: (p: { data: number[] }) => mmiColor(p.data[1]!), opacity: 0.85, borderColor: cssColor("--background"), borderWidth: 1 },
-        markLine: { silent: true, symbol: "none", lineStyle: { color: cssColor("--warn"), type: "dashed" }, label: { color: cssColor("--warn"), formatter: "Referencia estimada VI", position: "insideEndTop" }, data: [{ yAxis: 6 }] },
-      }],
-    } as EChartsOption;
-  }, [rows]);
-  return (
-    <ChartCard id="chart-shaking" title="Sacudidas estimadas en el punto desde 1960" caption={loading ? "Consultando el historial del punto…" : !study?.shaking ? "Histórico pendiente; no significa ausencia de sismos." : `${rows.length} registros · 150 km · histórico complementado con los eventos recientes disponibles.`}>
-      <EChart option={option} className="h-64" ariaLabel="Historial de sacudidas estimadas en el punto desde 1960" />
-    </ChartCard>
-  );
+  const history = study?.shaking;
+  const endYear = study?.history ? new Date(study.history.generatedAt).getUTCFullYear() : new Date().getUTCFullYear();
+  const decades = useMemo(() => shakingDecades(history?.rows ?? [], endYear), [history, endYear]);
+  const max = history?.max;
+  const tone = (mmi: number) => mmi >= 5.5 ? "strong" : mmi >= 4.5 ? "moderate" : "light";
+  return <ChartCard id="chart-shaking" title="¿Qué tan fuerte se habría sentido?" caption="Cada barra muestra la mayor sacudida estimada de una década en este punto, no la cantidad de sismos.">
+    {loading && !history ? <p className="terrain-chart-empty">Consultando el historial del punto…</p> : !history ? <p className="terrain-chart-empty">Histórico no disponible. No significa ausencia de sismos.</p> : <>
+      <div className="terrain-shaking-overview"><span><strong>{history.total}</strong> registros desde 1960 · hasta 150 km</span>{max && <span>Mayor estimada: <strong data-tone={tone(max.mmi)}>{mmiLabel(max.mmi).shaking}</strong><small>{fmtDate(max.event.occurredAtUtc)} · magnitud {fmtMag(max.event.magnitude)}</small></span>}</div>
+      {history.total > 0 ? <table className="terrain-shaking-table"><caption className="sr-only">Mayor intensidad estimada por década. Una barra más larga representa una sacudida mayor, no más eventos.</caption><thead><tr><th scope="col">Período</th><th scope="col">Mayor sacudida estimada</th></tr></thead><tbody>{decades.map(decade => <tr key={decade.start}><th scope="row">{decade.start}–{String(decade.end).slice(2)}<small>{decade.count} {decade.count === 1 ? "registro" : "registros"}</small></th><td>{decade.strongest ? <><span className="terrain-shaking-bar" aria-hidden="true"><i data-tone={tone(decade.strongest.mmi)} style={{ width: `${Math.min(100, Math.max(0, decade.strongest.mmi * 10))}%` }} /></span><strong data-tone={tone(decade.strongest.mmi)}>{mmiLabel(decade.strongest.mmi).shaking}</strong></> : <span className="terrain-shaking-none">Sin registros</span>}</td></tr>)}</tbody></table> : <p className="terrain-chart-empty">El catálogo consultado no contiene eventos para este historial.</p>}
+      <p className="terrain-shaking-note">Barras más largas = mayor sacudida estimada. Los colores describen la sacudida; no la seguridad para construir. Es un modelo regional, no daños medidos.{study?.history?.truncated ? " Catálogo limitado a los registros de mayor magnitud." : ""}</p>
+    </>}
+  </ChartCard>;
 }
 
 /** Sismos del catálogo por anillo de distancia (los mismos anillos del mapa). */

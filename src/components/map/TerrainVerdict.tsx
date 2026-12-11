@@ -42,12 +42,12 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
 
       </div>
 
-      {verdict.complete && (
-        <details className="terrain-result-details" open={compact ? undefined : true}><summary>Ver condiciones y próximos estudios</summary><div className="tv-grid">
+      {(verdict.complete || project !== "unspecified") && (
+        <div className="terrain-result-details"><h3 className="terrain-conditions-heading">Condiciones y próximos estudios</h3><div className="tv-grid">
           <article className="tv-col is-danger">
             <h3><AlertTriangle className="size-5" aria-hidden="true" />Condiciones que requieren revisión</h3>
             {verdict.dangers.length ? <ul>{verdict.dangers.map(d => { const ConditionIcon = CONDITION_ICON[d.id] ?? AlertTriangle; return <li key={d.id} data-level={d.level} className="tv-condition"><ConditionIcon aria-hidden="true" /><div><strong>{d.title}</strong><span>{d.detail}</span></div></li>; })}</ul>
-              : <p className="tv-none">No hay condiciones destacadas en esta selección de datos regionales. Esto no descarta peligro ni confirma aptitud para construir.</p>}
+              : <p className="tv-none">{verdict.complete ? "No hay condiciones destacadas en esta selección de datos regionales. Esto no descarta peligro ni confirma aptitud para construir." : "Faltan datos para completar las condiciones del punto. No se interpreta como ausencia de peligro."}</p>}
           </article>
           <article className="tv-col is-ok">
             <h3><Hammer className="size-5" aria-hidden="true" />Qué puedes hacer</h3>
@@ -61,7 +61,7 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
             <h3><Ban className="size-5" aria-hidden="true" />Evita</h3>
             <ul>{verdict.avoid.map((s) => <li key={s}>{s}</li>)}</ul>
           </article>
-        </div></details>
+        </div></div>
       )}
       {children}
       {!compact && <p className="tv-foot">Orientación preliminar para el punto elegido; no es una autorización de construcción.</p>}

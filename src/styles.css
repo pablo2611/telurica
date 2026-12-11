@@ -1552,3 +1552,21 @@
 .al-rule header { grid-template-columns: auto minmax(0, 1fr) auto; }
 .al-rule header input, .al-test select, .al-selects select { min-width: 0; max-width: 100%; width: 100%; }
 .al-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.terrain-conditions-heading { margin-block: 20px 16px; font-size: 1.15rem; font-weight: 650; }
+.terrain-shaking-overview { display: grid; gap: 14px; margin-block: 20px; padding: 16px; border-radius: 12px; background: var(--background); line-height: 1.5; }
+.terrain-shaking-overview > span:first-child > strong { font-size: 1.5rem; }
+.terrain-shaking-overview small, .terrain-shaking-table small { display: block; color: var(--muted-foreground); font-size: .85rem; font-weight: 400; }
+.terrain-shaking-table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
+.terrain-shaking-table th, .terrain-shaking-table td { padding: 12px 0; text-align: start; vertical-align: middle; border-block-end: 1px solid var(--border); }
+.terrain-shaking-table thead th { color: var(--muted-foreground); font-weight: 500; font-size: .85rem; }
+.terrain-shaking-table th:first-child { inline-size: 105px; padding-inline-end: 12px; }
+.terrain-shaking-table td { position: relative; }
+.terrain-shaking-bar { display: block; block-size: 8px; border-radius: 6px; background: var(--surface-raised); margin-block-end: 6px; }
+.terrain-shaking-bar i { display: block; block-size: 100%; border-radius: inherit; background: currentColor; }
+.terrain-shaking-table [data-tone=light], .terrain-shaking-overview [data-tone=light] { color: var(--primary); }
+.terrain-shaking-table [data-tone=moderate], .terrain-shaking-overview [data-tone=moderate] { color: var(--warn); }
+.terrain-shaking-table [data-tone=strong], .terrain-shaking-overview [data-tone=strong] { color: var(--danger); }
+.terrain-shaking-none { color: var(--muted-foreground); }
+.terrain-shaking-note { font-size: .875rem; line-height: 1.55; color: var(--muted-foreground); margin-block: 14px; }
+@media (max-width: 440px) { .terrain-shaking-table th:first-child { inline-size: 94px; } }
