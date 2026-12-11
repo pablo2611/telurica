@@ -38,7 +38,7 @@ export function constructionVerdict(study: SiteStudy | null, project: Constructi
     id: "pendiente", title: "Aptitud para construir: sin determinar", hazard: null, project,
     summary: "No hay datos geotécnicos verificados de esta parcela. El relieve, las fallas regionales y los sismos ayudan a preparar los estudios; no permiten aprobar ni descartar una construcción. Un punto cercano tampoco certifica este terreno.",
     dangers: dangersOf(study), canDo: ["Solicitar una inspección del predio y definir el uso y la altura del proyecto."],
-    mustDo: ["Verificar el perfil de suelo y el nivel freático mediante un estudio geotécnico.", "Evaluar la amenaza y respuesta sísmica local con un profesional.", "Diseñar la estructura y cimentación con los estudios del sitio."],
+    mustDo: [...study.studies.filter(item => item.id === "coastal").map(item => item.detail), "Verificar el perfil de suelo y el nivel freático mediante un estudio geotécnico.", "Evaluar la amenaza y respuesta sísmica local con un profesional.", "Diseñar la estructura y cimentación con los estudios del sitio."],
     avoid: ["Interpretar un indicador verde como permiso de construcción.", "Comparar puntos cercanos como parcelas seguras o peligrosas a partir de un modelo regional."],
     complete: !!study.shaking && study.factors.some(f => f.id === "slope" && f.level !== "sin-dato"),
   };

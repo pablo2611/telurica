@@ -81,7 +81,7 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
         <h2 id="terrain-answer-title">
           {study ? <>Nivel de estudio: <span style={{ color: STUDY_LEVEL_COLOR[study.level] }}>{study.levelInfo.label.replace("Estudio ", "")}</span></> : "Preparando el pre-diagnóstico…"}
         </h2>
-        <p className="terrain-priority-note">Prioridad según los datos regionales disponibles. Suelo sin verificar; no determina aptitud ni seguridad.</p>
+        <p className="terrain-priority-note">{study?.levelInfo.summary ?? "Prioridad de revisión; no determina aptitud ni seguridad."}</p>
       </div>
 
       <a href="#veredicto" className={cn("terrain-panel-verdict", `is-${VERDICT_INFO[verdict.id].tone}`)}>

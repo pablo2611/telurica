@@ -83,3 +83,25 @@ describe("Model estimates are not recurrence forecasts", () => {
     expect(study.factors.find(f => f.id === "frequency")?.why).toContain("no de daños observados");
   });
 });
+
+
+describe("Project and coastal screening across Panama", () => {
+  it.each([
+    { latitude: 8.636826, longitude: -79.715282 },
+    { latitude: 9.35, longitude: -79.9 },
+    { latitude: 8.28, longitude: -82.86 },
+    { latitude: 9.34, longitude: -82.24 },
+    { latitude: 8.777, longitude: -82.432 },
+  ])("never assigns standard review to an essential project at %j", point => {
+    const s = siteStudy(point, readingForTest(), history([]), "essential");
+    expect(s.level).toBe("ampliado");
+    expect(s.levelInfo.label).toBe("Revisión especializada");
+    expect(s.factors.find(f => f.id === "soft-soil")?.level).toBe("sin-dato");
+  });
+  it("adds coastal checks at Punta Chame without asserting sandy soil", () => {
+    const s = siteStudy({ latitude: 8.636826, longitude: -79.715282 }, readingForTest(), history([]), "essential");
+    expect(s.studies.some(item => item.id === "coastal")).toBe(true);
+    expect(s.studies.find(item => item.id === "coastal")?.detail).toContain("no determina si hay arena");
+  });
+});
+function readingForTest() { return { elevation: 3, slopeDegrees: 1, slopePercent: 1.7, sampleSpanMeters: 300, sampledAt: "2026-12-11T08:00:00Z" }; }

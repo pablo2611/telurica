@@ -244,3 +244,6 @@ Se corrige una carrera de EChart: la importación diferida inicializa con la úl
 - Las distancias a trazas simplificadas no descartan ruptura superficial ni determinan la intensidad de sacudida.
 - El gráfico histórico incluye todo el año actual y la escala X+. Los nombres externos en sus tooltips se codifican como texto.
 - Se retiraron tres componentes de terreno sin consumidores: TerrainConstruction, TerrainOverview y TerrainSlopeGrid. Sus reemplazos activos se conservan.
+
+- El uso esencial o edificio de más de 10 plantas se presenta como revisión especializada, no como peligro alto medido. El filtro costero (<5 km a costa simplificada) añade revisión de inundación/tsunami y evacuación; no asigna arena, licuefacción ni zona de inundación. Se aplica al territorio nacional, incluidos Punta Chame, Colón, Barú y Bocas, sin inferir el tipo de suelo desde altitud o fotografía.
+- Contexto de evacuación costera: Plan Nacional de Respuesta a Tsunamis de Panamá, disponible en https://tsunami.ioc.unesco.org/sites/default/files/medias/fichiers/2024/09/PA_plan.pdf . El umbral de 5 km es solo un filtro interno para pedir revisión, no una distancia oficial de evacuación.

@@ -219,7 +219,19 @@ export const ENGINEER_QUESTIONS = [
 export function siteStudy(point: TerrainPoint, reading: TerrainReading | null, history: SiteHistoryPayload | null, project: ConstructionUse) {
   const shaking = history ? siteShaking(point, history) : null;
   const factors = siteFactors(point, reading, shaking);
-  const level = studyLevel(factors);
-  return { level, levelInfo: STUDY_LEVEL[level], factors, shaking, studies: recommendedStudies(factors, project), history };
+  const regionalLevel = studyLevel(factors);
+  const coastal = coastDistanceKm(point.longitude, point.latitude) < 5;
+  // Screening priorities, not mapped hazard thresholds or legal classifications.
+  const needsSpecialist = project === "essential" || project === "tower";
+  const needsReinforced = project === "building" || coastal;
+  const level: StudyLevel = needsSpecialist ? "ampliado" : needsReinforced && regionalLevel === "estandar" ? "reforzado" : regionalLevel;
+  const levelInfo = needsSpecialist
+    ? { label: "Revisión especializada", summary: "El uso o altura del proyecto exige revisión especializada. No es una medición de peligro: faltan verificar suelo, amenaza local, proyecto y evacuación." }
+    : coastal && level === "reforzado"
+      ? { label: "Revisión del entorno costero", summary: "La cercanía a la costa exige verificar inundación, tsunami, evacuación y condiciones del terreno con estudios locales. No identifica arena ni calcula una zona de inundación." }
+      : STUDY_LEVEL[level];
+  const studies = recommendedStudies(factors, project);
+  if (coastal) studies.unshift({ id: "coastal", title: "Evaluación del entorno costero y evacuación", priority: needsSpecialist ? "prioritario" : "recomendado", detail: "Verificar mapas oficiales de inundación por tsunami, rutas de evacuación y restricciones del lote con las autoridades; estudiar el terreno con sondeos. El mapa regional no determina si hay arena, relleno, agua subterránea ni licuefacción.", why: "Punto a menos de 5 km de la costa simplificada: filtro de revisión, no un límite de peligro ni una prohibición de construir." });
+  return { level, levelInfo, factors, shaking, studies, history };
 }
 export type SiteStudy = ReturnType<typeof siteStudy>;
