@@ -242,7 +242,7 @@ export function TerrainExplorer({ point, seismicOverlay = false, seismicMetric =
           ctx.drawImage(source, 0, 0, canvas.width, canvas.height - 36);
           const pixel = instance.project([selected.longitude, selected.latitude]);
           const x = pixel.x / source.clientWidth * canvas.width, y = pixel.y / source.clientHeight * (canvas.height - 36);
-          ctx.beginPath(); ctx.arc(x, y, 10, 0, 2 * Math.PI); ctx.fillStyle = "#17a5ad"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, 10, 0, 2 * Math.PI); ctx.fillStyle = cssColor("--terrain-selected-point"); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
           ctx.fillStyle = "#ffffff"; ctx.fillRect(canvas.width - 50, 12, 36, 36); ctx.fillStyle = "#10252c"; ctx.font = "bold 20px sans-serif"; ctx.fillText("N", canvas.width - 40, 37);
           ctx.font = "12px sans-serif"; ctx.fillStyle = "#10252c";
           ctx.fillText("Imágenes © Esri, Maxar, Earthstar Geographics · © OpenStreetMap · OpenMapTiles · OpenFreeMap", 12, canvas.height - 13);
