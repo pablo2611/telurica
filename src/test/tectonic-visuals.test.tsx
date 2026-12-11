@@ -42,3 +42,11 @@ it("pauses the educational motion, changes modes without resuming it, and stops 
   hidden = true; fireEvent(document, new Event("visibilitychange"));
   expect(figure).toHaveAttribute("data-playing", "false");
 });
+
+it("recovers images that already failed before hydration attaches handlers", () => {
+  vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+  vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+  render(<FaultMedia fault={FAULTS.find(item => item.id === "pm")!} />);
+  expect(document.querySelector("img")).toBeNull();
+  expect(screen.getByText(/La foto no está disponible/)).toBeVisible();
+});
