@@ -1,0 +1,31 @@
+name: Verify security dependency updates
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --save-exact zod@4.6.7 --package-lock-only --ignore-scripts
+      - run: npm install --save-dev --save-exact vite@8.4.2 --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Commit only verified dependency updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Patch Vite and Zod advisories after full verification"
+          git push origin HEAD:main
