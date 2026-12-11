@@ -1556,7 +1556,6 @@
 .terrain-conditions-heading { margin-block: 20px 16px; font-size: 1.15rem; font-weight: 650; }
 .terrain-shaking-overview { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-block: 12px; line-height: 1.5; }
 .terrain-shaking-overview > span { flex: 1 1 180px; min-inline-size: 0; }
-.terrain-chart-card[data-chart=chart-shaking] { container: shaking / inline-size; }
 .terrain-shaking-overview > span:first-child > strong { font-size: 1.25rem; }
 .terrain-shaking-overview small { display: block; color: var(--muted-foreground); font-size: .85rem; font-weight: 400; }
 .terrain-shaking-table small { display: inline; margin-inline-start: 6px; padding-inline: 4px; border-radius: 4px; background: var(--surface-raised); color: var(--foreground); font-size: .85rem; font-weight: 400; }
@@ -1573,6 +1572,3 @@
 .terrain-shaking-table [data-tone=strong], .terrain-shaking-overview [data-tone=strong] { color: var(--danger); }
 .terrain-shaking-none { color: var(--muted-foreground); }
 .terrain-shaking-note { font-size: .875rem; line-height: 1.55; color: var(--muted-foreground); margin-block: 10px; }
-
-}
-
