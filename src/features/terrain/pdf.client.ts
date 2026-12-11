@@ -56,7 +56,8 @@ export async function terrainPdf(report: TerrainReportSnapshot, capture: MapCapt
       headerLines.forEach((cell, i) => { cell.forEach((line, j) => page.drawText(line, { x: x + pad, y: y - pad - size - j * leading, size, font: bold, color: rgb(1, 1, 1) })); x += widths[i]!; });
       y -= headerHeight;
     };
-    space(headerHeight + leading + pad * 2); header();
+    const firstHeight = Math.max(1, ...columns.map((_, i) => lines(rows[0]![i] || "Sin dato", size, widths[i]! - pad * 2).length)) * leading + pad * 2;
+    space(headerHeight + Math.min(firstHeight, height - 66 - 55 - headerHeight)); header();
     rows.forEach((row, index) => {
       const cells = columns.map((_, i) => lines(row[i] || "Sin dato", size, widths[i]! - pad * 2));
       const count = Math.max(1, ...cells.map(cell => cell.length));
