@@ -41,7 +41,6 @@ export function FaultTrace({ fault }: { fault: Fault }) {
     <path d="M-10 152Q45 48 115 110T330 44L330 190H-10Z" fill="#a8ae92" />
     <path d="M-10 65Q60 135 121 61T330 100L330 -10H-10Z" fill="#d3c9b0" />
     {[0,1,2,3,4,5,6].map(i => <path key={i} d={`M-20 ${25+i*24} Q55 ${-35+i*24} 136 ${35+i*22} T340 ${i*25-8}`} fill="none" stroke="#777961" strokeWidth=".8" opacity=".45" />)}
-    <path d="M-5 95Q85 154 172 110T325 138" fill="none" stroke="#738d91" strokeWidth="2" opacity=".65" />
     <polyline points={points} className="tect-trace-line" /></svg>;
 }
 export function FaultMedia({ fault }: { fault: Fault }) {
@@ -53,8 +52,8 @@ export function FaultMedia({ fault }: { fault: Fault }) {
     // A server-rendered image can fail before React attaches its error handler.
     if (image?.complete && image.naturalWidth === 0) setFailed(true);
   }, [photo?.url]);
-  return <figure className="tect-fault-media"><div className="tect-media-frame">{photo && !failed ? <img ref={imageRef} src={photo.url} alt={photo.alt} width="1200" height="675" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <FaultTrace fault={fault} />}<span className="tect-media-tag">{photo && !failed ? "Fotografía de campo" : "Mapa de la traza"}</span></div>
-    <figcaption>{photo && !failed ? <><p>{photo.caption}</p><a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.credit}</a></> : <p>{failed ? "La foto no está disponible. " : "Sin foto de campo verificada en esta selección. "}Esquema de Telúrica; consulta la documentación.</p>}</figcaption>
+  return <figure className="tect-fault-media"><div className="tect-media-frame">{photo && !failed ? <img ref={imageRef} src={photo.url} alt={photo.alt} width="1200" height="675" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <FaultTrace fault={fault} />}<span className="tect-media-tag">{photo && !failed ? "Fotografía de campo" : "Traza regional · esquema"}</span></div>
+    <figcaption>{photo && !failed ? <><p>{photo.caption}</p><a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.credit}</a></> : <p>{failed ? "La foto no está disponible. " : "Sin foto de campo verificada en esta selección. "}Traza de Telúrica sobre relieve ilustrado, no geología local verificada.</p>}</figcaption>
   </figure>;
 }
 export function RegionalAtlas() {
