@@ -236,3 +236,11 @@ El historial base sigue con caché de seis horas. mergeLiveHistory lo complement
 La preparación de obra cambia de una lista extensa a cinco botones de etapa con iconos y colores y un único panel de detalle. Los colores identifican materias (ambiental, suelo, permisos...), no permisos otorgados. Las secciones científicas conservan etiquetas y escalas, y no se reemplazan por texto generado. Fuentes y normativa siguen en Fuentes. La profundidad ausente de un evento no aparece como 0 km en el gráfico de magnitud/distancia.
 
 Se corrige una carrera de EChart: la importación diferida inicializa con la última opción recibida, en lugar de cerrar sobre los datos iniciales si el catálogo respondió durante la descarga de la librería. La prueba difiere esa carga, cambia los datos y comprueba tanto la primera representación como la siguiente actualización.
+
+
+### Revisión de coherencia (11 de diciembre de 2026)
+- Se retiró el clasificador antiguo que combinaba factores regionales y tipo de obra para responder sí/no a una construcción. Sin estudio geotécnico y de proyecto, el resultado es siempre pendiente; la aguja conserva únicamente la prioridad regional de estudio.
+- Las intensidades del modelo no son mediciones de daños. No se calcula recurrencia dividiendo años de catálogo por intensidades estimadas.
+- Las distancias a trazas simplificadas no descartan ruptura superficial ni determinan la intensidad de sacudida.
+- El gráfico histórico incluye todo el año actual y la escala X+. Los nombres externos en sus tooltips se codifican como texto.
+- Se retiraron tres componentes de terreno sin consumidores: TerrainConstruction, TerrainOverview y TerrainSlopeGrid. Sus reemplazos activos se conservan.

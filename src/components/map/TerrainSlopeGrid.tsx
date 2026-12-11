@@ -1,8 +1,0 @@
-import type { SlopeZone } from "@/features/terrain/assessment";
-import { describeSlope } from "@/features/terrain/slope-reading";
-import { SlopeIllustration } from "./TerrainSlopeReading";
-export function TerrainSlopeGrid({ zones }: { zones: SlopeZone[] }) {
-  if (!zones.length) return null;
-  const ordered = [...zones].sort((a, b) => Math.abs(a.latitude - b.latitude) > 0.00001 ? b.latitude - a.latitude : a.longitude - b.longitude);
-  return <section className="terrain-slope-visual" aria-label="Relieve del entorno en nueve muestras"><div><p className="terrain-kicker">Tu punto y sus alrededores</p><h3>¿Cómo es la inclinación?</h3><p>Una línea casi horizontal representa poco desnivel. Cuanto más inclinada se ve, más pronunciada es la subida.</p><p>Los dibujos explican la inclinación: no indican hacia dónde sube el terreno ni delimitan zonas seguras. Abre una tarjeta para ver la medición.</p></div><div className="terrain-slope-matrix">{ordered.map((zone, index) => { const slope = describeSlope(zone.slope); return <div key={`${zone.latitude}:${zone.longitude}`} data-tone={slope.tone}><details><summary><span>{index === 4 ? "Tu punto" : ["Noroeste", "Norte", "Noreste", "Oeste", "", "Este", "Suroeste", "Sur", "Sureste"][index]}</span><SlopeIllustration degrees={zone.slope} /><strong>{slope.label}</strong><small className="terrain-slope-disclosure">Ver medición</small></summary><p>Equivale a <b>{slope.riseText}</b> de desnivel por cada 10 m horizontales.</p><small>{zone.slope.toFixed(1)}° · {Math.round(zone.elevation)} m de elevación · modelo regional de 300 m</small></details></div>; })}</div></section>;
-}
