@@ -73,7 +73,6 @@ function Terrenos() {
   const [period, setPeriod] = useState<PeriodId>("30d");
   const [radius, setRadius] = useState<5 | 25 | 50>(25);
   const captureRef = useRef<(() => Promise<MapCapture>) | null>(null);
-  const analysisRef = useRef<(() => Promise<AssistantReply | null>) | null>(null);
   const [analysis, setAnalysis] = useState<AssistantReply | null>(null);
   const [exportStage, setExportStage] = useState("");
   const [exportError, setExportError] = useState("");
@@ -167,15 +166,14 @@ function Terrenos() {
     if (!point || exportStage) return;
     const version = selectionVersion.current;
     const viewer = openViewer ? window.open("about:blank", "_blank") : null;
-    if (viewer) { viewer.opener = null; viewer.document.title = "Preparando informe de Telúrica"; viewer.document.body.textContent = "Preparando el mapa, los datos y el análisis de Savia. Puedes volver a Telúrica mientras termina."; }
+    if (viewer) { viewer.opener = null; viewer.document.title = "Preparando informe de Telúrica"; viewer.document.body.textContent = "Preparando el mapa, los datos y el análisis disponible. Puedes volver a Telúrica mientras termina."; }
     setExportError("");
     try {
-      setExportStage("Preparando el análisis del punto…");
-      const answer = analysisRef.current ? await analysisRef.current() : null;
+      setExportStage("Preparando los datos del punto, sin consultar la IA…");
       if (selectionVersion.current !== version) throw new Error("Cambiaste la ubicación durante la exportación. Descarga el informe del nuevo punto.");
       const input = latestReport.current;
       if (!input || !captureRef.current) throw new Error("Espera a que el mapa termine de cargar antes de descargar el informe.");
-      const snapshot = terrainReportSnapshot({ ...input, analysis: answer });
+      const snapshot = terrainReportSnapshot(input);
       setExportStage("Capturando automáticamente el área seleccionada…");
       const image = await captureRef.current();
       if (selectionVersion.current !== version) throw new Error("La ubicación cambió durante la captura. Vuelve a descargar el informe.");
@@ -231,7 +229,7 @@ function Terrenos() {
             <button type="submit" className="terrain-primary" disabled={!hydrated}><MapPin aria-hidden="true" /> Ubicar coordenadas</button>
           </form>
 
-          <p className="terrain-privacy">Los proveedores del mapa reciben las teselas consultadas. No guardamos tu ubicación en una cuenta. Savia se ejecuta cuando solicitas un análisis o su informe.</p>
+          <p className="terrain-privacy">Los proveedores del mapa reciben las teselas consultadas. No guardamos tu ubicación en una cuenta. Savia solo se ejecuta al pulsar Analizar con Savia. El PDF usa la explicación disponible, sin consultar la IA.</p>
         </details>
         {error && <p role="alert" className="terrain-error">{error}</p>}
       </section>
@@ -255,7 +253,7 @@ function Terrenos() {
 
     {point && <TerrainGroundEvidence point={point} />}
     <TerrainVerdict verdict={verdict} project={project} onProject={setProject} onReview={() => { if (point) setPendingPoint(point); }}>
-      {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} analysisRef={analysisRef} visible={verdict.complete} />}
+      {point && <TerrainSavia key={`${point.latitude}:${point.longitude}:${project}`} point={point} period={period} radius={radius} reading={reading} zones={zones} land={landContext.kind !== "unknown" ? landContext : coverContext} catalog={catalog.data} available={sourcesAvailable && !catalog.isError} project={project} onResult={setAnalysis} visible={verdict.complete} />}
     </TerrainVerdict>
 
     <div className="terrain-charts">

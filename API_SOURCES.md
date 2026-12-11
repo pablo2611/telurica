@@ -205,3 +205,10 @@ En escritorio (>=1200 px), la cabecera y el Monitor comparten un shell flex de 1
 Los reportes de agencias conservan mediciones, hora local, autor y enlace original. Se muestran en listas de campos con nombres completos en lugar de comprimir seis columnas dentro del panel. El cierre del detalle queda accesible en una cabecera del panel; cronología, mapa y herramientas mantienen sus áreas separadas.
 
 Se añade git.deploymentEnabled=false a vercel.json para conservar la instrucción de no generar despliegues automáticos por cambios en GitHub. La integración Git había vuelto a estar activa (despliegue dpl_AJSa5rt6D1aWrFhdzyMn3vb4dALz, source=git); los cambios autorizados se publican manualmente tras las verificaciones. Referencia oficial: https://vercel.com/docs/project-configuration/git-configuration .
+
+
+## Savia en Terrenos: ejecución exclusivamente manual (2026-12-11)
+
+Se elimina el seguimiento automático de TerrainSavia (antes activo por defecto con espera de 1,5 s y evento visibilitychange). Montar la ficha, confirmar un proyecto, recibir nuevas fuentes, cambiar coordenadas, radio, período, suelo declarado o pregunta no solicita inferencia. Solo el botón Analizar con Savia llama a /api/chat; una solicitud en curso y un resultado idéntico se reutilizan para evitar duplicación. Cambiar parámetros cancela la espera anterior, marca la explicación como anterior e invalida su uso en el informe, sin ejecutar otra consulta. No se afirma que abortar revierta un consumo ya realizado por el proveedor.
+
+La descarga e impresión del PDF ya no tienen un callback capaz de generar IA. Exportan las observaciones y únicamente la explicación ya solicitada que siga vigente. El estado en pantalla aclara que las consultas públicas y la IA son acciones distintas. Las sugerencias y los datos regionales conservan su carga sin inferencia. Se usan opciones de obra con radios nativos, iconos y etiquetas; los tipos de condición tienen símbolos acompañados de texto. El antecedente de sacudidas modeladas ya no se redacta como daños observados ni como un período de recurrencia.

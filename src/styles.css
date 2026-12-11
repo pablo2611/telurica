@@ -638,8 +638,6 @@
 .terrain-ai-options select, .terrain-ai-options textarea { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 1px solid var(--input); border-radius: 8px; padding: 12px; background: var(--background); color: var(--foreground); font: inherit; }
 .terrain-ai-options textarea { min-height: 120px; resize: vertical; }
 .terrain-ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 20px; }
-.terrain-ai-actions label { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 260px; font-size: var(--type-control); line-height: 1.6; }
-.terrain-ai-actions input { width: 20px; height: 20px; accent-color: var(--primary); margin-top: 3px; flex-shrink: 0; }
 .terrain-ai-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px; margin-top: 20px; border: 1px solid var(--border); border-radius: 12px; }
 .terrain-ai-progress > svg { width: 24px; height: 24px; color: var(--primary); }
 .terrain-ai-progress > div { flex: 1 1 220px; }
@@ -1318,9 +1316,9 @@
 .tv-project { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--background); text-align: left; font-weight: 500; line-height: 1.25; transition: border-color .15s, background-color .15s; }
 .tv-project svg { flex: none; color: var(--muted-foreground); }
 .tv-project:hover { border-color: var(--primary); }
-.tv-project[aria-checked=true] { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--background)); }
-.tv-project[aria-checked=true] svg { color: var(--primary); }
-.tv-project:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tv-project:has(input:checked) { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--background)); }
+.tv-project:has(input:checked) svg { color: var(--primary); }
+.tv-project:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .tv-verdict { --tone: var(--muted-foreground); margin-top: 20px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 20px; border-radius: 18px; border: 2px solid color-mix(in oklab, var(--tone) 70%, transparent); background: color-mix(in oklab, var(--tone) 10%, var(--background)); }
 @media (min-width: 900px) { .tv-verdict { grid-template-columns: auto 1fr 240px; } }
@@ -1403,7 +1401,7 @@
 /* Temporary loading screen; the original gauge remains the result view. */
 .terrain-site-panel { position: relative; }
 .terrain-scan-overlay { position: absolute; inset: 0; z-index: 5; padding: 24px; border-radius: inherit; background: var(--surface); display: grid; align-content: start; gap: 8px; }
-.terrain-project-dialog { position: fixed; inset: 0; margin: auto; inline-size: min(520px, calc(100% - 32px)); max-block-size: calc(100svh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--foreground); }
+.terrain-project-dialog { position: fixed; inset: 0; margin: auto; inline-size: min(680px, calc(100% - 32px)); max-block-size: calc(100svh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--foreground); }
 .terrain-project-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 .terrain-project-dialog:modal { overscroll-behavior: contain; }
 .terrain-project-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
@@ -1455,3 +1453,26 @@
 
 .event-detail-received { display: grid; font-variant-numeric: tabular-nums; }
 .event-detail-received > span { white-space: nowrap; overflow-wrap: normal; }
+
+/* Native radios retain keyboard navigation; icon and text identify each project. */
+.tv-project { cursor: pointer; min-inline-size: 0; }
+.tv-project input { inline-size: 18px; block-size: 18px; flex: none; accent-color: var(--primary); }
+.tv-project > svg { inline-size: 26px; block-size: 26px; }
+.terrain-project-dialog .tv-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 20px; }
+.terrain-project-dialog .tv-project { display: flex; flex-direction: column; align-items: flex-start; position: relative; gap: 10px; min-block-size: 106px; padding: 14px; margin: 0; font-size: 1rem; }
+.terrain-project-dialog .tv-project input { position: absolute; inset-block-start: 16px; inset-inline-end: 14px; }
+.terrain-dialog-coordinates, .terrain-dialog-public { display: flex; align-items: flex-start; gap: 8px; }
+.terrain-dialog-coordinates svg, .terrain-dialog-public svg { inline-size: 20px; block-size: 20px; flex: none; margin-block-start: 3px; }
+.terrain-dialog-public { font-size: .9375rem; color: var(--muted-foreground); }
+.terrain-ai-manual, .terrain-ai-cost-note, .terrain-ai-stale, .terrain-ai-answer h4, .terrain-ai-date, .terrain-watch-heading > span { display: flex; align-items: center; gap: 8px; }
+.terrain-ai-manual { margin-block-start: 8px; color: var(--primary); font-size: .9375rem; }
+.terrain-ai-manual svg, .terrain-ai-cost-note svg, .terrain-ai-stale > svg, .terrain-ai-answer h4 svg, .terrain-ai-date svg, .terrain-watch-heading > span svg { inline-size: 20px; block-size: 20px; flex: none; }
+.terrain-ai-consent { max-inline-size: 70ch; margin-block: 14px; color: var(--muted-foreground); }
+.terrain-ai-cost-note { color: var(--muted-foreground); font-size: .9375rem; }
+.terrain-ai-stale { align-items: flex-start; margin-block-start: 20px; padding: 14px; border: 1px solid var(--warn); border-radius: 12px; }
+.terrain-ai-answer h4 { font-weight: 600; font-size: 1.1rem; }
+.tv-col ul li.tv-condition { display: flex; align-items: flex-start; gap: 12px; padding-inline-start: 0; }
+.tv-col ul li.tv-condition::before { content: none; }
+.tv-condition > svg { inline-size: 22px; block-size: 22px; flex: none; color: var(--c); margin-block-start: 2px; }
+@supports not (accent-color: auto) { .tv-project input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); overflow: hidden; } .tv-project > span::after { content: "○"; margin-inline-start: 8px; } .tv-project input:checked ~ span::after { content: "●"; color: var(--primary); } }
+@media(max-width:380px) { .terrain-project-dialog .tv-project { padding: 12px; font-size: .9375rem; } }

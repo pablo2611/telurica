@@ -1,4 +1,5 @@
-import { AlertTriangle, Ban, Building, Building2, CheckCircle2, CircleHelp, Hammer, Home, Hospital, ListChecks, ShieldAlert, Store, XCircle, type LucideIcon } from "lucide-react";
+import { useId } from "react";
+import { Activity, Repeat2, Route, Mountain, FlaskConical, AlertTriangle, Ban, Building, Building2, CheckCircle2, CircleHelp, Hammer, Home, Hospital, ListChecks, ShieldAlert, Store, XCircle, type LucideIcon } from "lucide-react";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
 import { HAZARD_INFO, VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
 import { cn } from "@/lib/utils";
@@ -6,22 +7,18 @@ import { cn } from "@/lib/utils";
 const PROJECT_ICON: Record<ConstructionUse, LucideIcon> = {
   unspecified: CircleHelp, home: Home, home2: Home, business: Store, building: Building, tower: Building2, essential: Hospital,
 };
+const CONDITION_ICON: Record<string, LucideIcon> = { shaking: Activity, frequency: Repeat2, fault: Route, slope: Mountain, "soft-soil": FlaskConical };
 const VERDICT_ICON = { si: CheckCircle2, "si-condiciones": AlertTriangle, especializado: ShieldAlert, "no-recomendable": XCircle, pendiente: CircleHelp } as const;
 
 /** Elegir la obra: el mismo terreno exige cosas distintas según lo que se construya. */
 export function ProjectPicker({ value, onChange }: { value: ConstructionUse; onChange: (p: ConstructionUse) => void }) {
-  return (
-    <div className="tv-projects" role="radiogroup" aria-label="¿Qué quieres construir?">
-      {(Object.keys(CONSTRUCTION_USES) as ConstructionUse[]).filter((id) => id !== "unspecified").map((id) => {
-        const Icon = PROJECT_ICON[id];
-        return (
-          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)} className="tv-project">
-            <Icon className="size-5" aria-hidden="true" /><span>{CONSTRUCTION_USES[id].label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  const name = useId();
+  return <fieldset className="tv-projects" aria-label="Tipo de construcción">
+    {(Object.keys(CONSTRUCTION_USES) as ConstructionUse[]).filter(id => id !== "unspecified").map(id => {
+      const Icon = PROJECT_ICON[id];
+      return <label key={id} className="tv-project"><input type="radio" name={name} value={id} checked={value === id} onChange={() => onChange(id)} required /><Icon aria-hidden="true" /><span>{CONSTRUCTION_USES[id].label}</span></label>;
+    })}
+  </fieldset>;
 }
 
 /** Respuesta directa a «¿puedo construir aquí?»: veredicto, peligros y qué hacer. */
@@ -52,7 +49,7 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
         <div className="tv-grid">
           <article className="tv-col is-danger">
             <h3><AlertTriangle className="size-5" aria-hidden="true" />Condiciones que requieren revisión</h3>
-            {verdict.dangers.length ? <ul>{verdict.dangers.map((d) => <li key={d.id} data-level={d.level}><strong>{d.title}</strong><span>{d.detail}</span></li>)}</ul>
+            {verdict.dangers.length ? <ul>{verdict.dangers.map(d => { const ConditionIcon = CONDITION_ICON[d.id] ?? AlertTriangle; return <li key={d.id} data-level={d.level} className="tv-condition"><ConditionIcon aria-hidden="true" /><div><strong>{d.title}</strong><span>{d.detail}</span></div></li>; })}</ul>
               : <p className="tv-none">No hay condiciones destacadas en esta selección de datos regionales. Esto no descarta peligro ni confirma aptitud para construir.</p>}
           </article>
           <article className="tv-col is-ok">

@@ -1,0 +1,31 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { TerrainSavia } from "@/components/map/TerrainSavia";
+import { readAssistant } from "@/features/assistant/stream";
+import { UNKNOWN_LAND } from "@/features/terrain/visual-context";
+import type { AssistantReply } from "@/features/assistant/contract";
+vi.mock("@/features/assistant/stream", () => ({ readAssistant: vi.fn() }));
+const answer: AssistantReply = { answer: "Solicita un estudio geotécnico del predio.", mode: "ai", generatedAt: "2026-12-11T12:00:00Z", range: { start: "2026-11-11T12:00:00Z", end: "2026-12-11T12:00:00Z" }, total: 0, maxMagnitude: null, provinces: [], days: [], events: [], sources: [], mapTruncated: false, terrainContext: { latitude: 8.985556, longitude: -79.513032, radiusKm: 25, count: 0, maxMagnitude: null, faultName: null, faultDistanceKm: null, projectType: "home" } };
+const props = () => ({ point: { latitude: 8.985556, longitude: -79.513032 }, period: "30d" as const, radius: 25 as const, reading: null, zones: [], land: UNKNOWN_LAND, catalog: undefined, available: true, project: "home" as const, visible: true, onResult: vi.fn() });
+beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response())); vi.mocked(readAssistant).mockResolvedValue(answer); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
+it("does not call inference on mount, visibility, input edits or new terrain data", () => {
+  const p = props(); const { rerender } = render(<TerrainSavia {...p} />);
+  act(() => vi.advanceTimersByTime(20000));
+  fireEvent(document, new Event("visibilitychange"));
+  fireEvent.change(screen.getByLabelText("Pregunta sobre este punto"), { target: { value: "Explica las fallas de este punto" } });
+  rerender(<TerrainSavia {...p} radius={50} period="7d" reading={{ elevation: 10, slopeDegrees: 1, slopePercent: 1.75, sampleSpanMeters: 300, sampledAt: "2026-12-11T12:00:00Z" }} />);
+  act(() => vi.advanceTimersByTime(20000));
+  expect(fetch).not.toHaveBeenCalled(); expect(readAssistant).not.toHaveBeenCalled();
+});
+it("only a button press starts inference, reuses its result and marks changes stale without rerunning", async () => {
+  const p = props(); const { rerender } = render(<TerrainSavia {...p} />);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Analizar con Savia" })); });
+  expect(fetch).toHaveBeenCalledTimes(1); expect(p.onResult).toHaveBeenLastCalledWith(answer);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Analizar con Savia" })); });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  rerender(<TerrainSavia {...p} radius={50} />);
+  act(() => vi.advanceTimersByTime(20000));
+  expect(fetch).toHaveBeenCalledTimes(1); expect(p.onResult).toHaveBeenLastCalledWith(null);
+  expect(screen.getByText(/La respuesta anterior no se actualiza sola/)).toBeTruthy();
+});

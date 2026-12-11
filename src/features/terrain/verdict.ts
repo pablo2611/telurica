@@ -63,8 +63,8 @@ function dangersOf(study: SiteStudy): Danger[] {
       const m = study.shaking.max, l = mmiLabel(m.mmi);
       out.push({ id: f.id, level, title: `Sacudida ${l.shaking.toLowerCase()} estimada`, detail: `El modelo estima una intensidad ${l.roman} (${l.shaking.toLowerCase()}) para el sismo de magnitud ${m.event.magnitude.toFixed(1)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()}. No es una medición de esta parcela ni un registro de daños.` });
     } else if (f.id === "frequency") {
-      const n = study.shaking?.damaging ?? 0, every = study.shaking?.damagingEveryYears;
-      out.push({ id: f.id, level, title: "Sismos que dañan, repetidos", detail: `Desde 1960 este punto ha sentido ${n} ${n === 1 ? "sacudida capaz" : "sacudidas capaces"} de causar daño leve${every ? `, una cada ${Math.max(1, Math.round(every))} años de media` : ""}.` });
+      const n = study.shaking?.damaging ?? 0;
+      out.push({ id: f.id, level, title: "Antecedentes de sacudida estimada", detail: `El catálogo usado desde 1960 contiene ${n} ${n === 1 ? "evento con intensidad estimada" : "eventos con intensidad estimada"} VI o mayor en este punto. Es un cálculo regional, no un registro de daños ni un plazo para el próximo sismo.` });
     } else if (f.id === "fault") {
       out.push({ id: f.id, level, title: level === "alto" ? "Falla muy cerca" : "Falla a distancia media", detail: level === "alto" ? `La falla ${f.value.split("·")[1]?.trim() ?? ""} pasa a ${f.value.split("·")[0]!.trim()}: si se rompe en superficie, ninguna estructura lo resiste. Hay que confirmar con un geólogo que no cruza la parcela.` : `Falla a ${f.value.split("·")[0]!.trim()}: aporta sacudida fuerte, no ruptura directa.` });
     } else if (f.id === "slope") {
