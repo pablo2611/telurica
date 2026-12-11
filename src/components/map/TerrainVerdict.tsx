@@ -1,14 +1,14 @@
 import { useId } from "react";
-import { Activity, Repeat2, Route, Mountain, FlaskConical, AlertTriangle, Ban, Building, Building2, CheckCircle2, CircleHelp, Hammer, Home, Hospital, ListChecks, ShieldAlert, Store, XCircle, type LucideIcon } from "lucide-react";
+import { Activity, Repeat2, Route, Mountain, FlaskConical, AlertTriangle, Ban, Building, Building2, CircleHelp, Hammer, Home, Hospital, ListChecks, Store, type LucideIcon } from "lucide-react";
 import { CONSTRUCTION_USES, type ConstructionUse } from "@/features/terrain/construction";
-import { HAZARD_INFO, VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
+import { VERDICT_INFO, type Verdict } from "@/features/terrain/verdict";
 import { cn } from "@/lib/utils";
 
 export const PROJECT_ICON: Record<ConstructionUse, LucideIcon> = {
   unspecified: CircleHelp, home: Home, home2: Home, business: Store, building: Building, tower: Building2, essential: Hospital,
 };
 const CONDITION_ICON: Record<string, LucideIcon> = { shaking: Activity, frequency: Repeat2, fault: Route, slope: Mountain, "soft-soil": FlaskConical };
-const VERDICT_ICON = { si: CheckCircle2, "si-condiciones": AlertTriangle, especializado: ShieldAlert, "no-recomendable": XCircle, pendiente: CircleHelp } as const;
+const VERDICT_ICON = { pendiente: CircleHelp } as const;
 
 /** Elegir la obra: el mismo terreno exige cosas distintas según lo que se construya. */
 export function ProjectPicker({ value, onChange }: { value: ConstructionUse; onChange: (p: ConstructionUse) => void }) {
@@ -39,13 +39,7 @@ export function TerrainVerdict({ verdict, project, onProject, onReview, children
           <p className="tv-verdict-title">{undetermined ? "Viabilidad pendiente de estudio" : verdict.title}</p>
           <p>{undetermined ? "Falta estudiar el suelo y revisar el proyecto. Los datos disponibles todavía no permiten confirmar si puedes construir." : verdict.summary}</p>
         </div>
-        {verdict.hazard && (
-          <div className={cn("tv-hazard", `is-${HAZARD_INFO[verdict.hazard].tone}`)}>
-            <span>Peligro sísmico del terreno</span>
-            <strong>{HAZARD_INFO[verdict.hazard].label}</strong>
-            <span className="tv-hazard-bar" aria-hidden="true">{["bajo", "moderado", "alto", "muy-alto"].map((h, i) => <i key={h} data-on={i <= ["bajo", "moderado", "alto", "muy-alto"].indexOf(verdict.hazard!)} />)}</span>
-          </div>
-        )}
+
       </div>
 
       {verdict.complete && (

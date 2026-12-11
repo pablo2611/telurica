@@ -1,40 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { constructionVerdict, siteHazard } from "@/features/terrain/verdict";
-import type { SiteFactor, SiteStudy } from "@/features/terrain/site-study";
+import { constructionVerdict } from "@/features/terrain/verdict";
+import { siteStudy } from "@/features/terrain/site-study";
+import { CONSTRUCTION_USE_IDS } from "@/features/terrain/construction";
 
-const factor = (id: string, level: SiteFactor["level"], value = "x"): SiteFactor => ({ id, label: id, level, value, why: "", source: "" });
-const study = (factors: SiteFactor[]): SiteStudy => ({
-  level: factors.some((f) => f.level === "alto") ? "ampliado" : "reforzado", levelInfo: { label: "", summary: "" }, factors,
-  shaking: null, studies: [{ id: "geotech", title: "Estudio geotécnico con sondeos", detail: "", why: "", priority: "requerido" }], history: null,
-});
-const calm = study([factor("shaking", "bajo"), factor("fault", "bajo", "40 km · Falla X"), factor("slope", "bajo"), factor("soft-soil", "bajo")]);
-const moderate = study([factor("shaking", "moderado"), factor("fault", "moderado", "12 km · Falla X"), factor("slope", "bajo"), factor("soft-soil", "bajo")]);
-const high = study([factor("shaking", "alto"), factor("fault", "moderado", "12 km · Falla X"), factor("slope", "bajo"), factor("soft-soil", "bajo")]);
-const onFault = study([factor("shaking", "moderado"), factor("fault", "alto", "< 1 km · Falla X"), factor("slope", "bajo"), factor("soft-soil", "bajo")]);
-
-describe("veredicto de construcción", () => {
-  it("pide el tipo de obra antes de responder", () => {
-    expect(constructionVerdict(calm, "unspecified").id).toBe("pendiente");
+const point = { latitude: 8.98, longitude: -79.51 };
+describe("construction suitability never follows regional priorities", () => {
+  it("asks for a project first", () => {
+    expect(constructionVerdict(null, "unspecified").title).toBe("Elige qué quieres construir");
   });
-  it("clasifica el peligro del sitio", () => {
-    expect([siteHazard(calm), siteHazard(moderate), siteHazard(high), siteHazard(onFault)]).toEqual(["bajo", "moderado", "alto", "muy-alto"]);
+  it.each(CONSTRUCTION_USE_IDS.filter(id => id !== "unspecified"))("does not approve %s with missing elevation or soil", project => {
+    const study = siteStudy(point, null, null, project);
+    // A nearby fault can raise priority even while core measurements are absent.
+    study.level = "ampliado";
+    const result = constructionVerdict(study, project);
+    expect(result.id).toBe("pendiente");
+    expect(result.hazard).toBeNull();
+    expect(result.title).toContain("sin determinar");
+    expect(result.complete).toBe(false);
+    expect(result.mustDo.join(" ")).toContain("geotécnico");
   });
-  it.each([
-    [calm, "home", "si"], [calm, "essential", "si-condiciones"],
-    [moderate, "home2", "si-condiciones"], [moderate, "building", "especializado"],
-    [high, "home", "especializado"], [high, "tower", "no-recomendable"],
-    [onFault, "home", "especializado"], [onFault, "building", "no-recomendable"],
-  ] as const)("peligro %#: %s → %s", (s, project, expected) => {
-    expect(constructionVerdict(s, project).id).toBe(expected);
-  });
-  it("siempre dice qué hacer, empezando por la falla si está muy cerca", () => {
-    const v = constructionVerdict(onFault, "home");
-    expect(v.mustDo[0]).toMatch(/geólogo/);
-    expect(v.mustDo.some((s) => /geotécnico/.test(s))).toBe(true);
-    expect(v.dangers[0]!.title).toBe("Falla muy cerca");
-    expect(v.avoid.length).toBeGreaterThan(0);
-  });
-  it("si no es recomendable, propone alternativas en lugar de cómo construir", () => {
-    expect(constructionVerdict(high, "tower").canDo[0]).toMatch(/otra parcela/);
+  it("keeps missing history pending", () => {
+    expect(constructionVerdict(null, "home").complete).toBe(false);
   });
 });

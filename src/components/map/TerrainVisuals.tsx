@@ -120,6 +120,8 @@ export function TerrainSitePanel({ study, loading, reading, radius, fault, nearb
   );
 }
 
+const escapeChartText = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+
 const MMI_COLORS = ["--mag-1", "--mag-2", "--mag-3", "--mag-4", "--mag-5"] as const;
 const mmiColor = (mmi: number) => cssColor(MMI_COLORS[Math.min(4, Math.max(0, Math.floor(mmi) - 3))]!);
 
@@ -150,10 +152,10 @@ export function ShakingHistoryChart({ study, loading }: { study: SiteStudy | nul
       textStyle: b.textStyle, grid: { left: 44, right: 12, top: 18, bottom: 30 },
       tooltip: { ...b.tooltip, trigger: "item", formatter: (p: unknown) => {
         const d = (p as { data: [number, number, number, number, string] }).data;
-        return `${d[0]} · magnitud ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${d[4]}` : ""}`;
+        return `${d[0]} · magnitud ${d[2].toFixed(1)}<br/>Sacudida estimada ${mmiLabel(d[1]).roman} (${mmiLabel(d[1]).shaking})<br/>A ${Math.round(d[3])} km${d[4] ? `<br/>${escapeChartText(d[4])}` : ""}`;
       } },
-      xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear(), interval: 10, axisLabel: { ...b.axis.axisLabel, hideOverlap: true, formatter: (v: number) => (v % 20 === 0 || typeof window === "undefined" || window.innerWidth >= 640 ? String(v) : "") } },
-      yAxis: { ...b.axis, type: "value", min: 1, max: 9, interval: 1, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][v] ?? "" } },
+      xAxis: { ...b.axis, type: "value", min: 1960, max: new Date().getFullYear() + 1, interval: 10, axisLabel: { ...b.axis.axisLabel, hideOverlap: true, formatter: (v: number) => (v % 20 === 0 || typeof window === "undefined" || window.innerWidth >= 640 ? String(v) : "") } },
+      yAxis: { ...b.axis, type: "value", min: 1, max: 10, interval: 1, axisLabel: { ...b.axis.axisLabel, formatter: (v: number) => ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X+"][v] ?? "" } },
       series: [{
         type: "scatter",
         data: rows.map((r) => [new Date(r.event.occurredAtUtc).getUTCFullYear() + new Date(r.event.occurredAtUtc).getUTCMonth() / 12, Number(r.mmi.toFixed(2)), r.event.magnitude, r.distanceKm, r.event.place ?? ""]),

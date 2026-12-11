@@ -74,3 +74,12 @@ describe("Distancia a la costa", () => {
     expect(coastDistanceKm(-82.84, 8.53)).toBeGreaterThan(8);
   });
 });
+
+
+describe("Model estimates are not recurrence forecasts", () => {
+  it("does not expose a recurrence interval from one modeled event", () => {
+    const study = siteStudy({ latitude: 7.6, longitude: -80.7 }, null, history([quake("one", 7, 7.6, -80.7)]), "home");
+    expect(study.shaking).not.toHaveProperty("damagingEveryYears");
+    expect(study.factors.find(f => f.id === "frequency")?.why).toContain("no de daños observados");
+  });
+});

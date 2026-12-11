@@ -80,6 +80,6 @@ export const getSiteHistory = createServerFn({ method: "GET" })
     const promise = loadSiteHistory(lat, lon);
     cache.set(key, { at: Date.now(), promise });
     if (cache.size > 200) cache.delete(cache.keys().next().value as string);
-    promise.catch(() => cache.delete(key));
+    promise.catch(() => { if (cache.get(key)?.promise === promise) cache.delete(key); });
     return promise;
   });

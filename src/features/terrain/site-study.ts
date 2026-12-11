@@ -17,7 +17,7 @@ import type { SiteHistoryEvent, SiteHistoryPayload } from "./site-history.functi
 /* ───────── Intensidad estimada (Allen, Wald y Worden, 2012 · regiones corticales activas · distancia hipocentral) ─────────
  * MMI = c0 + c1·M + c2·ln(√(R² + Rm²)) [+ c4·ln(R/50) si R > 50 km], Rm = m1 + m2·e^(M−5)
  * Coeficientes de la versión Rhypo implementada en OpenQuake (AllenEtAl2012Rhypo).
- * Sin amplificación de sitio: un suelo blando puede sentir 1 grado más. Desviación típica ≈ 0,8–1,2 grados. */
+ * Sin amplificación de sitio ni calibración local; no representa una medición del predio. Desviación típica ≈ 0,8–1,2 grados. */
 const IPE = { c0: 2.085, c1: 1.428, c2: -1.402, c4: 0.078, m1: -0.209, m2: 2.042, s1: 0.82, s2: 0.37, s3: 22.9 } as const;
 
 export function estimateIntensity(magnitude: number, epicentralKm: number, depthKm: number | null) {
@@ -67,8 +67,6 @@ export function siteShaking(point: TerrainPoint, history: SiteHistoryPayload) {
     years, total: rows.length, rows: byShaking, strongest, max: byShaking[0] ?? null,
     counts: { m5in50: within(50, 5), m6in100: within(100, 6), m7in150: within(150, 7), m6in150: within(150, 6) },
     damaging: damaging.length, strong: strongShaking.length,
-    /** Intervalo observado entre sacudidas ≥ VI (frecuencia del registro, no pronóstico). */
-    damagingEveryYears: damaging.length ? years / damaging.length : null,
   };
 }
 export type SiteShaking = ReturnType<typeof siteShaking>;
@@ -88,14 +86,14 @@ export function siteFactors(point: TerrainPoint, reading: TerrainReading | null,
       id: "shaking", label: "Sacudida más fuerte estimada (desde 1960)",
       level: m.mmi >= 7.5 ? "alto" : m.mmi >= 5.5 ? "moderado" : "bajo",
       value: `${l.roman} · ${l.shaking}`,
-      why: `Por el sismo de magnitud ${fmt1(m.event.magnitude)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()} a ${Math.round(m.distanceKm)} km. Daño potencial típico: ${l.damage.toLowerCase()}. Estimación con margen de ±${fmt1(m.sigma)} grados; un suelo blando puede sumar 1 grado.`,
+      why: `Por el sismo de magnitud ${fmt1(m.event.magnitude)} de ${new Date(m.event.occurredAtUtc).getUTCFullYear()} a ${Math.round(m.distanceKm)} km. Daño potencial típico: ${l.damage.toLowerCase()}. Estimación con margen de ±${fmt1(m.sigma)} grados; No incorpora una medición del suelo del predio.`,
       source: "USGS ComCat + modelo de intensidad Allen, Wald y Worden (2012)",
     });
     factors.push({
-      id: "frequency", label: "Sacudidas capaces de causar daño leve (≥ VI)",
+      id: "frequency", label: "Eventos con sacudida estimada ≥ VI",
       level: shaking.damaging >= 3 ? "alto" : shaking.damaging >= 1 ? "moderado" : "bajo",
       value: shaking.damaging ? `${shaking.damaging} en ${Math.round(shaking.years)} años` : `Ninguna en ${Math.round(shaking.years)} años`,
-      why: shaking.damagingEveryYears ? `En promedio, una cada ~${Math.max(1, Math.round(shaking.damagingEveryYears))} años en el registro instrumental. Es una frecuencia observada, no un pronóstico.` : "El registro desde 1960 no muestra sacudidas estimadas ≥ VI aquí; eso no descarta sismos mayores en el futuro.",
+      why: "Recuento de intensidades calculadas con un modelo regional, no de daños observados. La cobertura del catálogo no permite estimar un plazo de recurrencia ni cuándo ocurrirá otro sismo.",
       source: "USGS ComCat desde 1960, sismos de magnitud 4.5 o más a 150 km o menos",
     });
   } else {
@@ -107,7 +105,7 @@ export function siteFactors(point: TerrainPoint, reading: TerrainReading | null,
     id: "fault", label: "Falla cortical regional más cercana",
     level: fault.distanceKm < 5 ? "alto" : fault.distanceKm < 20 ? "moderado" : "bajo",
     value: `${fault.distanceKm < 1 ? "< 1" : Math.round(fault.distanceKm)} km · ${fault.name}`,
-    why: fault.distanceKm < 5 ? "Muy cerca de una traza regional: conviene descartar ruptura superficial con geología de detalle antes de ubicar la obra." : fault.distanceKm < 20 ? "A distancia intermedia: aporta sacudida, no ruptura directa; la traza es simplificada (error de varios km)." : "Lejos de las trazas corticales conocidas en esta base; la sacudida puede venir de otras fuentes.",
+    why: fault.distanceKm < 5 ? "Muy cerca de una traza regional: conviene descartar ruptura superficial con geología de detalle antes de ubicar la obra." : fault.distanceKm < 20 ? "A distancia intermedia: la distancia no predice la sacudida ni descarta ruptura; la traza es simplificada (error de varios km)." : "Lejos de las trazas corticales conocidas en esta base; la sacudida puede venir de otras fuentes.",
     source: "Trazas regionales simplificadas (Telúrica, UP, IGC)",
   });
 
