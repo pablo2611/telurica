@@ -24,7 +24,7 @@ function dangersOf(study: SiteStudy): Danger[] {
     } else if (f.id === "fault") {
       out.push({ id: f.id, level, title: level === "alto" ? "Falla muy cerca" : "Falla a distancia media", detail: level === "alto" ? `La falla ${f.value.split("·")[1]?.trim() ?? ""} pasa a ${f.value.split("·")[0]!.trim()}: la posición regional es aproximada. Un geólogo debe verificar la traza y evaluar posible ruptura superficial antes de diseñar.` : `Falla a ${f.value.split("·")[0]!.trim()}: la distancia por sí sola no determina la sacudida ni descarta ruptura superficial. Verifica la traza con geología de detalle.` });
     } else if (f.id === "slope") {
-      out.push({ id: f.id, level, title: level === "alto" ? "Ladera con riesgo de deslizamiento" : "Pendiente apreciable", detail: `Pendiente de ${f.value.split(" (")[0]}. Un sismo o una lluvia fuerte pueden mover cortes, rellenos y taludes.` });
+      out.push({ id: f.id, level, title: level === "alto" ? "Pendiente marcada: revisar estabilidad" : "Pendiente apreciable", detail: `Pendiente de ${f.value.split(" (")[0]}. Es una aproximación regional. La pendiente por sí sola no demuestra inestabilidad: deben verificarse suelo, roca, drenaje, cortes y rellenos en el sitio.` });
 
     }
   }

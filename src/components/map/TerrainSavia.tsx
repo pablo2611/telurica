@@ -68,7 +68,7 @@ export function TerrainSavia({ point, period, radius, reading, zones, land, cata
     })();
     flight.current = { key: signature, controller, promise };
     return promise;
-  }, [available, signature, question, period, evidence, point.latitude, point.longitude, radius, onResult]);
+  }, [available, signature, question, period, evidence, point.latitude, point.longitude, radius, project, onResult]);
   // Changing inputs invalidates a result; it must never trigger another paid inference.
   useEffect(() => {
     flight.current?.controller.abort(); flight.current = null; setPending(false);

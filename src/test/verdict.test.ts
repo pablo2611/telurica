@@ -23,3 +23,17 @@ describe("construction suitability never follows regional priorities", () => {
     expect(constructionVerdict(null, "home").complete).toBe(false);
   });
 });
+
+
+describe("regional slope does not certify instability", () => {
+  it.each([15, 35])("requests local stability evidence for a %s degree regional slope", slopeDegrees => {
+    const study = siteStudy(point, { elevation: 120, slopeDegrees, slopePercent: Math.tan(slopeDegrees * Math.PI / 180) * 100, sampleSpanMeters: 300, sampledAt: "2026-12-12T12:00:00Z" }, null, "home");
+    const result = constructionVerdict(study, "home");
+    const slope = result.dangers.find(item => item.id === "slope");
+    expect(slope?.title).toBe("Pendiente marcada: revisar estabilidad");
+    expect(slope?.detail).toContain("no demuestra inestabilidad");
+    expect(result.hazard).toBeNull();
+    expect(result.title).toContain("sin determinar");
+    expect(study.studies.find(item => item.id === "slope")?.why).toContain("resistencia del suelo o roca");
+  });
+});

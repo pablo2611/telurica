@@ -1,25 +1,21 @@
-# Componentes de bibliotecas externas (instalados y en uso)
+# Componentes y atribuciones
 
-| Biblioteca | Componente | Archivo | Dónde se usa | Adaptación |
-|---|---|---|---|---|
-| Magic UI | Number Ticker | `src/components/ui/number-ticker.tsx` | Resumen, Análisis | formato es-PA, color heredado |
-| Magic UI | Animated Grid Pattern | `src/components/ui/animated-grid-pattern.tsx` | Cabecera de Análisis | — |
-| Magic UI | Animated Beam | `src/components/ui/animated-beam.tsx` | Flujo de datos en Fuentes | colores de tokens |
-| Magic UI | Blur Fade | `src/components/ui/blur-fade.tsx` | Resumen, Educación | — |
-| Aceternity UI | Aurora Background | `src/components/ui/aurora-background.tsx` | Portada de Resumen | colores de tokens, sin modo claro |
-| Aceternity UI | Tracing Beam | `src/components/ui/tracing-beam.tsx` | Lectura en Educación | colores de tokens |
-| Motion Primitives | Animated Background | `src/components/ui/animated-background.tsx` | Selectores de período (Monitor, Análisis) | — |
-| MapLibre GL JS | Mapa | `src/components/map/SeismicMap.tsx` | Resumen, Monitor | estilo OpenFreeMap «dark» |
-| Apache ECharts | Gráficos | `src/components/charts/EChart.tsx` | Análisis | tema desde tokens |
+Telúrica utiliza React, TanStack, Tailwind CSS, MapLibre, ECharts, Motion, Lucide y componentes accesibles basados en Radix. Los archivos y dependencias del repositorio son la referencia para las versiones.
 
-| React Bits (inspiración) | BlurText, CountUp, ShinyText, GradientText, SpotlightCard, AnimatedList, Magnet, StarBorder, DecryptedText, ClickSpark | `src/components/reactbits/` | Resumen, cabecera, Alertas | reimplementados con `motion` + CSS, sin dependencias nuevas, respetan `prefers-reduced-motion` |
-| Propio (inspirado en Threads/Waves de React Bits) | SeismoWaves | `src/components/reactbits/SeismoWaves.tsx` | Portada de Resumen | canvas; la amplitud sube con detecciones en vivo |
+## Visualización
 
-Instalados con `shadcn add` desde los registries públicos de cada biblioteca.
+MapLibre muestra mapas, capas y contornos de edificios. ECharts presenta estadísticas calculadas con el catálogo. Los colores se comparten con la interfaz y se explican mediante leyendas.
 
-**No incluidos:** el código de React Bits Pro (requiere licencia; solo se usó como referencia visual), 21st.dev (requiere cuenta e inicio de sesión), Unicorn Studio (requiere una escena publicada), tsParticles y React Three Fiber (no aportaban a ninguna vista sin competir con los datos).
+## Animaciones
 
+Existen componentes inspirados en bibliotecas públicas como React Bits, Magic UI, Aceternity UI y Motion Primitives. Las atribuciones y licencias de los componentes conservados deben respetarse.
 
-## Flujo de Fuentes · diciembre 2026
+El flujo de Fuentes es una implementación propia de Telúrica. **No incluye código de React Bits Pro** ni requiere una licencia de ese producto para funcionar. La animación explica el recorrido; los estados reales de las fuentes se muestran por separado.
 
-El usuario solicitó Pipeline de React Bits Pro, pero confirmó que no dispone de licencia. No se instaló `@reactbits-starter/pipeline-tw`, no se copió código privado y no se configura una cabecera con una clave inexistente. `SourcesFlow` en fuentes.tsx es una implementación original de Telúrica: seis etapas seleccionables, conectores, detalle accesible y canal independiente NOAA. No representa ejecución en tiempo real ni reemplaza los estados de las fuentes. Documentación consultada: https://pro.reactbits.dev/docs/installation y https://pro.reactbits.dev/docs/components/pipeline.
+La escena de rocas utiliza un modelo educativo de movimiento amortiguado. Sus materiales y tiempos son ilustrativos, no una reproducción de una falla concreta.
+
+## Cartografía e imágenes
+
+Las atribuciones de Esri, OpenStreetMap, OpenFreeMap, geoBoundaries y las fuentes del relieve se mantienen en los visores e informes correspondientes. La disponibilidad de una imagen o un contorno no acredita un uso legal ni condiciones estructurales.
+
+Ver [Fuentes](API_SOURCES.md). Revisión: 12/12/2026.

@@ -23,7 +23,6 @@ export function EChart({ option, className, onClick, ariaLabel }: { option: ECha
       ro.observe(ref.current);
     });
     return () => { disposed = true; ro?.disconnect(); chart.current?.dispose(); chart.current = null; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { chart.current?.setOption(option, true); }, [option]);

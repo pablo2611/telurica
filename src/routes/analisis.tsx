@@ -51,7 +51,7 @@ function Analisis() {
   const curStart = periodStart(period);
   const prevStart = new Date(Date.parse(curStart) - days * 86400_000).toISOString();
   const prev = useSeismicRange(prevStart, curStart);
-  const events = data?.events ?? [];
+  const events = useMemo(() => data?.events ?? [], [data?.events]);
   const s = summarize(events);
   const ps = prev.data ? summarize(prev.data.events) : undefined;
 

@@ -1,18 +1,20 @@
-# Sistema de alertas
+# Alertas durante el uso de Telúrica
 
-- **Reglas:** magnitud mínima, zona (tierra/mar), provincia, profundidad máxima, fuentes. Varias reglas por usuario.
-- **Persistencia:** `localStorage` del navegador (no hay cuentas). Claves `psw:alert-prefs:v1`, `psw:alert-log:v1`, `psw:seen-events:v1`.
-- **Motor** (`AlertWatcher`, montado en todas las páginas): con cada actualización (60 s) aplica `planNotifications`:
-  1. La primera carga fija una línea base: no se notifican eventos ya existentes.
-  2. Solo eventos nuevos, clasificados y que cumplan la regla.
-  3. Cada par regla+evento se registra antes de entregarse; nunca se repite.
-  4. Canales: aviso en la página (siempre), notificación del navegador (si hay permiso) y sonido (si está activado).
-  5. Resultado o error guardado en el historial.
-- **Push en segundo plano:** no implementado (no hay Service Worker ni servidor Web Push). Los avisos funcionan solo con la página abierta, y así se indica en la interfaz.
-- Las notificaciones de la plataforma no son avisos oficiales.
+## Configurar y probar
 
-## Tiempo real (v2)
-- `RealtimeBridge` (en `src/components/site/AlertWatcher.tsx`) inicia `src/features/seismic/realtime.ts`: WebSocket de EMSC con reconexión exponencial (tope 60 s) y sondeo del feed horario de USGS cada 30 s; se reanuda al volver a la pestaña.
-- Un sismo nuevo dentro de Panamá o su zona marítima muestra un aviso **preliminar** y fuerza una sincronización del servidor (`fresh: true`, ignora la caché si tiene más de 10 s).
-- Las alertas definitivas (sonido, vibración, notificación del navegador y parpadeo del título de la pestaña) se generan sobre los datos consolidados, sin duplicados.
-- En `/alertas` hay un botón **Probar alerta** para comprobar los canales.
+La sección Alertas permite definir criterios como magnitud, zona, provincia, profundidad y fuente. Los avisos se generan para eventos nuevos que cumplen la selección; una misma actualización puede revisarse o consolidarse.
+
+1. Abre Alertas y configura una regla.
+2. Activa los canales que quieras utilizar.
+3. Concede los permisos que solicite el navegador.
+4. Usa **Probar alerta** para comprobar el comportamiento del dispositivo.
+
+## Qué depende del teléfono o navegador
+
+El sonido necesita una interacción de la persona para activarse. Las notificaciones requieren permiso y soporte. La vibración puede no estar disponible. El silencio del sistema, las restricciones del navegador y la suspensión de pestañas pueden impedir la entrega.
+
+**Los avisos requieren la página abierta.** No se ofrece entrega garantizada con el navegador cerrado ni alerta temprana de terremotos. La primera carga establece una referencia para evitar avisar de todos los eventos antiguos como si acabaran de ocurrir.
+
+Las preferencias se conservan en ese navegador. Los avisos de Telúrica no sustituyen a SINAPROC ni a las autoridades competentes.
+
+Ver [Compatibilidad](BROWSER_COMPATIBILITY.md). Revisión: 12/12/2026.

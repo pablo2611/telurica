@@ -173,13 +173,13 @@ export function recommendedStudies(factors: SiteFactor[], project: ConstructionU
     items.push({
       id: "liquefaction", priority: isHigh("soft-soil") ? "prioritario" : "recomendado", title: "Evaluación de licuefacción",
       detail: "Análisis con SPT/CPT y nivel freático medido; si hay potencial, mejoramiento del suelo o cimentación profunda.",
-      why: "Zona baja y plana, posiblemente con rellenos o arenas saturadas.",
+      why: "La evaluación requiere composición, compactación y nivel freático medidos; la ubicación no confirma rellenos ni arenas saturadas.",
     });
   if (atLeast("slope"))
     items.push({
       id: "slope", priority: isHigh("slope") ? "prioritario" : "recomendado", title: "Estabilidad de taludes y drenaje",
       detail: "Levantamiento topográfico del predio, análisis de estabilidad (incluido el caso sísmico) y diseño de drenaje, muros y cortes.",
-      why: "La pendiente aumenta el riesgo de deslizamientos durante sismos y lluvias.",
+      why: "La pendiente orienta una revisión de estabilidad; deben verificarse resistencia del suelo o roca, drenaje e historial de deslizamientos. No determina por sí sola el riesgo del sitio.",
     });
   if (atLeast("fault"))
     items.push({

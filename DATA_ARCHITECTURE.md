@@ -1,19 +1,23 @@
-# Arquitectura de datos
+# Recorrido de la información
 
-```text
-USGS ─┐
-      ├─> adaptadores (Zod + normalización) ─> deduplicación ─> filtro geográfico ─> caché 60 s ─> vistas
-EMSC ─┘
-```
-Archivos: `src/features/seismic/{adapters,dedupe,geo,pipeline,seismic.functions}.ts`.
+## Del registro a la consulta
 
-## Modelo normalizado (`SourceReport`)
-`sourceId`, `externalId`, `magnitude|null`, `magnitudeType|null`, `latitude`, `longitude`, `depthKm|null`, `occurredAtUtc`, `updatedAt|null`, `placeReported|null`, `reviewStatus|null`, `author|null`, `sourceUrl`.
+USGS y EMSC aportan reportes sísmicos. Telúrica los organiza en un formato común, conserva sus referencias, consolida coincidencias y clasifica su ubicación. Las vistas reutilizan ese catálogo para mostrar mapas, estadísticas e historial.
 
-## Evento consolidado (`SeismicEvent`)
-`id` (`fuente:idExterno` del reporte principal), `primary`, `reports[]` (todas las mediciones), `classification` (`panama|maritima`), `province`, `nearestProvince` (solo marítimos, referencia), `receivedAt`.
+Los avisos de detección pueden llegar antes de que termine la consolidación. Se distinguen de los registros organizados y pueden revisarse. NOAA mantiene un canal de boletines separado; un sismo no se convierte automáticamente en aviso de tsunami para Panamá.
 
-- Los datos ausentes quedan en `null`; nunca se convierten a 0.
-- Fechas en UTC (ISO 8601); la hora visible se deriva con `America/Panama` en formato DD/MM/AAAA y 24 h.
-- Persistencia: no hay base de datos propia. Las agencias conservan sus catálogos; la app los consulta por rango. Caché en memoria del servidor (60 s, consulta única compartida entre visitantes).
-- Exportación CSV/GeoJSON con los campos de `EXPORT_FIELDS` (`src/features/seismic/export.ts`), respetando los filtros activos.
+## Cómo interpretar la actualización
+
+La web indica fecha y estado de las fuentes. Puede haber retrasos, revisiones o falta de respuesta. La disponibilidad de una fuente no garantiza la completitud del catálogo y una caída no significa ausencia de eventos.
+
+Las horas visibles se expresan en hora de Panamá, con formato de 12 horas. Un dato desconocido permanece como «sin dato»; no se cambia por cero.
+
+## Cálculo y explicación
+
+La aplicación calcula recuentos, distancias y agregados del período. Savia recibe contexto de esa consulta y ayuda a explicarlo cuando la persona envía una pregunta. No es quien inventa las posiciones de los eventos ni dibuja los datos de las gráficas.
+
+Los informes descargados conservan una instantánea del punto y de la selección; no se modifican después de descargarse.
+
+Ver [Fuentes y límites](API_SOURCES.md) y [Guía pública](docs/GUIA_PUBLICA.md).
+
+Revisión: 12/12/2026. Esta descripción pública omite credenciales, configuración privada y detalles operativos del servicio.

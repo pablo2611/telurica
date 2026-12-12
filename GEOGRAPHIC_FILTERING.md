@@ -1,10 +1,19 @@
-# Filtro geográfico
+# Lectura geográfica
 
-- **Geometría:** geoBoundaries gbOpen PAN ADM0 y ADM1 (provincias y comarcas), CRI ADM0 y COL ADM0, versión simplificada, licencia CC BY 4.0. Simplificada con Douglas-Peucker (~0.003–0.008°) y redondeada a 3 decimales: `src/data/panama-geo.json`.
-- **SRID:** WGS84 (EPSG:4326), orden [longitud, latitud] como en GeoJSON.
-- **Clasificación** (`classifyPoint` en `src/features/seismic/geo.ts`):
-  1. *Territorio panameño*: punto dentro del multipolígono nacional (ray casting con huecos). Se asigna provincia/comarca por el mismo método.
-  2. *Zona marítima próxima*: fuera del territorio, no dentro de Costa Rica ni Colombia, y a ≤ 150 km del límite nacional (distancia punto-segmento con proyección equirectangular local).
-  3. *Fuera de cobertura*: se descarta; la cantidad descartada se informa en el Resumen.
-- No se filtra por el texto «Panama» del lugar reportado.
-- Pruebas: Ciudad de Panamá (dentro), David → Chiriquí, San José de Costa Rica (fuera), Pacífico al sur de Chiriquí (marítimo), Pacífico lejano (fuera).
+## Territorio y zona marítima próxima
+
+La clasificación utiliza geometría de límites nacionales, provincias y comarcas; no depende de que la descripción del evento contenga la palabra «Panamá». Se distingue territorio panameño, zona marítima próxima y eventos fuera de cobertura.
+
+Los límites se basan en geoBoundaries y están simplificados. Son una referencia regional, no catastro ni delimitación legal de una finca. Los epicentros marítimos no deben contarse como si estuvieran dentro de una provincia.
+
+## Distancias en Terrenos
+
+El marcador identifica el punto de consulta. Los anillos agrupan distancias y cada evento se cuenta una vez en su banda. No son franjas de seguridad. La distancia a una traza cartografiada es aproximada; no identifica la falla causante de un sismo ni determina un retiro edificable.
+
+## Comparación de ciudades
+
+La comparación usa entornos equivalentes alrededor de centros de referencia. Los radios de ciudades próximas pueden solaparse: sus recuentos no deben sumarse como eventos diferentes ni interpretarse como daños, población expuesta o un ranking de seguridad.
+
+Los contornos de casas y edificios dependen de la cobertura cartográfica. No acreditan materiales, estado estructural ni uso autorizado del suelo.
+
+Revisión: 12/12/2026.

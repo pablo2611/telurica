@@ -45,7 +45,7 @@ export async function loadSiteHistory(latitude: number, longitude: number): Prom
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/geo+json, application/json", "User-Agent": "Telurica/1.0 (+https://telurica-panama.vercel.app)" } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/geo+json, application/json", "User-Agent": "Telurica/1.0 (+https://telurica.vercel.app)" } });
     if (!res.ok) throw new Error(`USGS respondió ${res.status}`);
     const body = (await res.json()) as { features?: UsgsFeature[] };
     const events: SiteHistoryEvent[] = [];

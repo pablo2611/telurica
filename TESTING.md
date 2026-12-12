@@ -1,20 +1,36 @@
-# Pruebas
+# Verificación del proyecto
 
-`npm test` — pruebas con Vitest (incluye `src/test/realtime.test.ts` para la capa en vivo):
-- Clasificación geográfica: dentro, provincia, fuera, marítimo, mar lejano.
-- Deduplicación: agrupa USGS+EMSC conservando mediciones; respeta los límites de tiempo y distancia; no repite reportes.
-- Normalización: valores ausentes quedan en null; EMSC descarta eventos que no son sismos; el pipeline excluye eventos fuera de cobertura.
-- Alertas: solo eventos nuevos que cumplen la regla; nunca dos veces la misma regla+evento; respeta la línea base y el interruptor global.
-- Formato DD/MM/AAAA y hora de Panamá; la media ignora valores desconocidos; las exportaciones contienen las filas consultadas.
-- Enrutamiento: `/` tiene página.
+## Comprobaciones reproducibles
 
-Revisión en navegador (Playwright, Chromium): las siete rutas cargan sin errores de consola con datos reales; en el Monitor, el clic abre el detalle; el cambio de período modifica los resultados; las reglas de alerta persisten tras recargar; la exportación CSV del Historial contiene las filas filtradas.
+Con Node.js 22 y las dependencias instaladas:
 
-Los datos ficticios solo existen dentro de `src/test/seismic.test.ts`.
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Verificación del despliegue
+CI ejecuta las comprobaciones del repositorio. El estado del badge y los registros de cada ejecución son la referencia actual; no se fija aquí un número permanente de pruebas.
 
-- `npm test`: 25 pruebas, incluida la conservación de los indicadores de impacto de USGS.
-- `npm run typecheck` y `npm run build` forman parte de CI. ESLint valida reglas de código y Prettier se ejecuta mediante `npm run format`.
-- Avisos conocidos: 10 de Fast Refresh por módulos que también exportan utilidades, y uno de dependencias de hooks en Análisis. TanStack avisa que `.inputValidator()` está obsoleto, pero el proyecto conserva la API solicitada. Vite informa del tamaño de los paquetes dinámicos de MapLibre y ECharts.
-- En el entorno local, el feed horario de USGS devolvió HTTP 403. En producción, la consulta al mismo endpoint desde Vercel respondió correctamente. El indicador distingue una respuesta satisfactoria de una fuente sin respuesta.
+## Qué cubren las pruebas
+
+- Normalización de reportes, consolidación y clasificación geográfica.
+- Valores desconocidos, rangos temporales, formato de hora y exportación.
+- Reglas y canales de alertas.
+- Selección del terreno, coherencia de coordenadas, prioridad de estudios y aptitud sin determinar.
+- Interpretación regional de materiales, distinta de un estudio del suelo.
+- Ejecución manual de Savia, cancelación y tratamiento de errores.
+- Generación del informe de Terrenos y lectura de gráficos.
+- Simulación educativa, ondas y reposo al terminar.
+
+Los casos de prueba pueden utilizar datos controlados. Las vistas de producción no deben presentar esos datos como observaciones reales.
+
+## Revisión visual
+
+Comprobar las rutas principales en móvil y escritorio: lectura, reflujo, controles de teclado, mapa sin desbordamiento, conversación centrada, etiquetas y ausencia de barras de desplazamiento duplicadas. Revisar también el PDF descargado con textos extensos y datos ausentes.
+
+Las pruebas técnicas no certifican precisión geotécnica, cumplimiento legal, impacto ambiental o accesibilidad completa. No se invoca IA de pago únicamente para comprobar la documentación.
+
+Revisión: 12/12/2026.
