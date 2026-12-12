@@ -1,13 +1,23 @@
 <div align="center">
-<img src="docs/banner.png" alt="Telúrica: información sísmica de Panamá" width="100%">
+
+<img src="docs/banner.png" alt="Telúrica - monitor sísmico de Panamá en tiempo real" width="100%">
 
 # Telúrica
 
-**Explora los sismos de Panamá. Comprende el entorno. Prepárate mejor.**
+**Sismos en Panamá, en tiempo real.**
 
-[Visitar la web](https://telurica.vercel.app/) · [Guía por secciones](docs/GUIA_PUBLICA.md) · [Fuentes](API_SOURCES.md)
+[Abre Telúrica](https://telurica.vercel.app/)
 
+Detecciones de EMSC y USGS para Panamá y su zona marítima próxima, con mapas, historial, análisis y alertas en el navegador.
+
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154)
+![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white)
+![License](https://img.shields.io/badge/licencia-MIT-green)
 [![CI](https://github.com/pablo2611/telurica/actions/workflows/ci.yml/badge.svg)](https://github.com/pablo2611/telurica/actions/workflows/ci.yml)
+
+[Guía por secciones](docs/GUIA_PUBLICA.md) · [Fuentes](API_SOURCES.md)
+
 </div>
 
 Telúrica es una plataforma informativa y educativa sobre actividad sísmica en Panamá y su zona marítima próxima. Integra registros, mapas, explicaciones y recursos de preparación. Su aporte a la sostenibilidad está en facilitar la comprensión del territorio y la prevención; el impacto ambiental y educativo todavía debe medirse.
